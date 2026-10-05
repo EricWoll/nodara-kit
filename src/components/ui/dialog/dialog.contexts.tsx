@@ -11,26 +11,26 @@ import {
 } from "react";
 import createId from "@/lib/tools/createId.tools";
 
-interface DialogContext {
-    isOpen: boolean;
-    toggleOpen: () => void;
-    setIsOpen: (isOpen: boolean) => void;
+interface DialogProps {
+    isOpen?: boolean;
+    setOpen: (isOpen: boolean) => void;
     isControlled?: boolean | undefined;
     dialogId?: string;
     isDisabled?: boolean;
+    disableEscapeKey?: boolean;
+    ignoreElementRefs: React.RefObject<
+        React.RefObject<HTMLElement | null>[] | undefined
+    >;
+    zIndex?: number;
 }
 
-const DialogContext = createContext<DialogContext | undefined>(undefined);
+const DialogContext = createContext<DialogProps | undefined>(undefined);
 
-interface DialogContextProps {
+interface DialogContextProps extends DialogProps {
     children: React.ReactNode;
     defaultOpen?: boolean;
-    isOpen?: boolean;
     onOpen?: () => void;
     onClose?: () => void;
-    onToggle?: (isOpen: boolean) => void;
-    dialogId?: string;
-    isDisabled?: boolean;
 }
 
 /**
@@ -50,11 +50,14 @@ function DialogProvider({
     children,
     defaultOpen = false,
     isOpen,
+    setOpen,
     onOpen,
     onClose,
-    onToggle,
     dialogId,
     isDisabled,
+    disableEscapeKey,
+    ignoreElementRefs = useRef([]),
+    zIndex,
 }: DialogContextProps) {
     const [uncontrolled, setUncontrolled] = useState<boolean>(defaultOpen);
 
@@ -73,36 +76,31 @@ function DialogProvider({
         }
     }, [open, onOpen, onClose, isDisabled]);
 
-    const toggleOpen = useCallback(() => {
-        if (isDisabled) return;
-
-        const next = !open;
-        onToggle?.(next);
-
-        if (!isControlled) {
-            setUncontrolled(next);
-        }
-    }, [open, isControlled, onToggle, isDisabled]);
-
     const setIsOpen = useCallback(
         (isOpen: boolean) => {
             if (isDisabled) return;
 
-            setUncontrolled(isOpen);
+            if (isControlled) {
+                setOpen?.(isOpen);
+            } else {
+                setUncontrolled(isOpen);
+            }
         },
-        [isControlled, isDisabled],
+        [isControlled, isDisabled, setOpen],
     );
 
     const value = useMemo(
         () => ({
             isOpen: open,
-            toggleOpen,
-            setIsOpen: isControlled ? () => {} : setIsOpen,
+            setOpen: setIsOpen,
             isControlled,
             dialogId: dialogIdRef.current,
             isDisabled,
+            disableEscapeKey,
+            ignoreElementRefs,
+            zIndex,
         }),
-        [open, toggleOpen, isControlled, isDisabled],
+        [open, isControlled, isDisabled, disableEscapeKey, zIndex],
     );
 
     return (
@@ -129,4 +127,4 @@ function useDialog() {
 }
 useDialog.displayName = "useDialog";
 
-export { DialogProvider, useDialog };
+export { DialogProvider, useDialog, type DialogProps, type DialogContextProps };

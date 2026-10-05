@@ -47,6 +47,8 @@ type SelectBaseProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  portalZIndex?: number;
+  portalLayerName?: string;
 };
 
 type SingleSelectProps = SelectBaseProps & {
@@ -118,6 +120,8 @@ function Select(props: SelectProps) {
     open: controlledOpen,
     defaultOpen = false,
     onOpenChange,
+    portalZIndex = 100,
+    portalLayerName = "Select",
   } = props;
 
   const controlledValue = props.value;
@@ -289,6 +293,8 @@ function Select(props: SelectProps) {
         open={isOpen}
         onOpenChange={handleOpenChange}
         disabled={disabled}
+        portalZIndex={portalZIndex}
+        portalLayerName={portalLayerName}
       >
         {children}
       </Dropdown>

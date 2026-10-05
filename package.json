@@ -7,7 +7,12 @@
         "build": "next build",
         "start": "next start",
         "lint": "eslint",
-        "registry:build": "shadcn build --output ./public/components"
+        "registry:build": "npm run registry:components && npm run registry:hooks && npm run registry:contexts && npm run registry:engines && npm run registry:tools",
+        "registry:components": "shadcn build ./registries/components.registry.json --output ./public/components",
+        "registry:hooks": "shadcn build ./registries/hooks.registry.json --output ./public/hooks",
+        "registry:contexts": "shadcn build ./registries/contexts.registry.json --output ./public/contexts",
+        "registry:engines": "shadcn build ./registries/engines.registry.json --output ./public/engines",
+        "registry:tools": "shadcn build ./registries/tools.registry.json --output ./public/tools"
     },
     "dependencies": {
         "class-variance-authority": "^0.7.1",

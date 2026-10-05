@@ -20,15 +20,16 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { Portal } from "@/components/ui/portal/portal.components";
+import { cn } from "@/lib/tools/cn.tools";
 import {
   useAutoPosition,
   type Align,
   type Placement,
   type PositionStrategy,
 } from "@/hooks/useAutoPosition.hooks";
-import { Portal } from "@/components/ui/portal/portal.components";
-import { cn } from "@/lib/tools/cn.tools";
 import { mergeRefs } from "@/lib/tools/react/mergeRefs.tools.react";
+import { useKeyboard } from "@/hooks/useKeyboard.hooks";
 import { useDismissableLayer } from "@/lib/contexts/reactContexts/dismissal.contexts";
 
 type ItemRecord = {
@@ -285,7 +286,7 @@ export type DropdownContentProps = {
   gap?: number;
   viewportPadding?: number;
   role?: "menu" | "listbox" | "dialog";
-  matchContentWidth?: boolean;
+  matchTriggerWidth?: boolean;
   style?: React.CSSProperties;
 };
 function Content({
@@ -297,7 +298,7 @@ function Content({
   gap = 8,
   viewportPadding = 8,
   role = "menu",
-  matchContentWidth = true,
+  matchTriggerWidth = true,
   style,
 }: DropdownContentProps) {
   const ctx = useDropdown();
@@ -331,7 +332,7 @@ function Content({
         return;
       }
 
-      if (matchContentWidth) {
+      if (matchTriggerWidth) {
         content.style.width = `${Math.round(
           trigger.getBoundingClientRect().width,
         )}px`;
@@ -353,7 +354,7 @@ function Content({
 
       const content = ctx.contentRef.current;
 
-      if (content && matchContentWidth) {
+      if (content && matchTriggerWidth) {
         content.style.width = "";
       }
     };
@@ -361,7 +362,7 @@ function Content({
     ctx.isOpen,
     ctx.triggerRef,
     ctx.contentRef,
-    matchContentWidth,
+    matchTriggerWidth,
     updatePosition,
   ]);
 
@@ -380,38 +381,48 @@ function Content({
     item.element.focus({ preventScroll: true });
     item.element.scrollIntoView({ block: "nearest" });
   };
-  const key = (e: KeyboardEvent<HTMLDivElement>) => {
-    const all = ctx.items();
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      move(1);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      move(-1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      move(0, "first");
-    } else if (e.key === "End") {
-      e.preventDefault();
-      move(0, "last");
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      ctx.close();
-      ctx.triggerRef.current?.focus();
-    } else if (e.key === "Tab") {
-      ctx.close();
-    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      search.current += e.key.toLocaleLowerCase();
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => (search.current = ""), 500);
-      const found = all.find((x) => x.text().startsWith(search.current));
-      if (found) {
-        e.preventDefault();
-        ctx.setHighlightedId(found.id);
-        found.element.focus();
-      }
-    }
+
+  const findElement = (id: string | null) => {
+    if (!id || id.trim() === "") return null;
+    const item = ctx.items().find((x) => x.id === id);
+    if (!item) return null;
+    return item.element;
   };
+
+  // !!! keyboard hook is a work in progress !!!
+  useKeyboard(
+    [
+      {
+        chord: [{ key: "ArrowDown" }],
+        handler: () => move(1),
+        preventDefault: true,
+      },
+      {
+        chord: [{ key: "ArrowUp" }],
+        handler: () => move(-1),
+        preventDefault: true,
+      },
+      {
+        chord: [{ key: "Escape" }],
+        handler: () => {
+          ctx.close();
+          ctx.triggerRef.current?.focus();
+        },
+        preventDefault: true,
+      },
+      {
+        chord: [{ key: "Enter" }],
+        handler: () => {
+          findElement(ctx.highlightedId)?.click();
+        },
+      },
+    ],
+    {
+      target: document.body ?? undefined,
+      when: ctx.isOpen,
+    },
+  );
+
   if (!ctx.isOpen) return null;
   const node = (
     <div
@@ -420,11 +431,10 @@ function Content({
       role={role}
       aria-labelledby={ctx.triggerId}
       tabIndex={-1}
-      onKeyDown={key}
       data-open="true"
       className={cn(
         "pointer-events-auto",
-        "min-w-40",
+        "min-w-0",
         "max-h-[min(320px,var(--dropdown-available-height,calc(100dvh-16px)))]",
         "overflow-y-auto overflow-x-hidden",
         "rounded-lg border border-zinc-200",
@@ -506,7 +516,8 @@ function Item({
       if (!disabled) ctx.setHighlightedId(id);
     },
     className: cn(
-      "flex w-full cursor-default select-none items-center gap-2 rounded-md px-2.5 py-1.5 outline-none data-[highlighted]:bg-zinc-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      "flex w-full select-none items-center gap-2 rounded-md px-2.5 py-1.5 outline-none data-[highlighted]:bg-zinc-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+      disabled ? "cursor-default" : "cursor-pointer",
       className,
     ),
   };

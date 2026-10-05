@@ -220,7 +220,7 @@ function Content({
   const ac = useAutocomplete();
   if (isEmpty && disableOnEmpty && !ac.query.trim()) return null;
   return (
-    <Dropdown.Content {...rest} role="listbox" matchContentWidth>
+    <Dropdown.Content {...rest} role="listbox" matchTriggerWidth>
       {isEmpty
         ? (emptyState ?? (
             <p className="px-2.5 py-4 text-center text-zinc-500">

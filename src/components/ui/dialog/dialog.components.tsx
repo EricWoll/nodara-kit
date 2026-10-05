@@ -1,6 +1,10 @@
 "use client";
 
-import { DialogProvider, useDialog } from "./dialog.contexts";
+import {
+    DialogContextProps,
+    DialogProvider,
+    useDialog,
+} from "./dialog.contexts";
 import { useCallback, useRef, useEffect } from "react";
 import { Portal } from "@/components/ui/portal/portal.components";
 import { useBodyScrollLock } from "@/hooks/bodyScrollLock/useBodyScrollLock.hooks";
@@ -8,60 +12,45 @@ import { useKeyboard } from "@/hooks/useKeyboard.hooks";
 import { cn } from "@/lib/tools/cn.tools";
 import { useDismissableLayer } from "@/lib/contexts/reactContexts/dismissal.contexts";
 
-interface DialogProps {
-    children: React.ReactNode;
-    dialogId: string;
-    defaultOpen?: boolean;
-    isOpen?: boolean;
-    onOpen?: () => void;
-    onClose?: () => void;
-    onToggle?: (isOpen: boolean) => void;
-    isDisabled?: boolean;
+interface DialogProps
+    extends Omit<
+        DialogContextProps,
+        "isControlled" | "setOpen" | "ignoreElementRefs"
+    > {
+    setOpen?: (isOpen: boolean) => void;
+    ignoreElementRefs?: React.RefObject<HTMLElement | null>[];
 }
 
-/**
- * A dialog container component that manages expandable/collapsible content.
- * Can be used in both controlled and uncontrolled modes.
- *
- * @param {React.ReactNode} children - Child components to render within the dialog
- * @param {string} dialogId - Unique identifier
- * @param {boolean} [defaultOpen] - Initial open state (uncontrolled mode)
- * @param {boolean} [isControlled] - Enable controlled mode
- * @param {boolean} [controlledIsOpen] - Open state in controlled mode
- * @param {() => void} [onOpen] - Callback when component opens (closed -> open transition only)
- * @param {() => void} [onClose] - Callback when component closes (open -> closed transition only)
- * @param {(isOpen: boolean) => void} [onToggle] - Callback when toggle is attempted (useful for controlled mode)
- *
- * @example
- * ```tsx
- * <Dialog dialogId="my-dialog">
- *   <DialogTrigger>Click to expand</DialogTrigger>
- *   <DialogContent>
- *     <h2>Dialog Content</h2>
- *     <DialogClose>Close</DialogClose>
- *   </DialogContent>
- * </Dialog>
- * ```
- */
 function Dialog({
     children,
     defaultOpen,
     isOpen,
+    setOpen,
     onOpen,
     onClose,
-    onToggle,
     dialogId,
     isDisabled,
+    disableEscapeKey = false,
+    ignoreElementRefs,
+    zIndex = 100,
 }: DialogProps) {
+    const ignoreElementRefsRef = useRef(ignoreElementRefs);
+    useEffect(() => {
+        ignoreElementRefsRef.current = ignoreElementRefs;
+    }, [ignoreElementRefs]);
+
     return (
         <DialogProvider
             defaultOpen={defaultOpen}
             isOpen={isOpen}
+            setOpen={setOpen ?? (() => {})}
             onOpen={onOpen}
             onClose={onClose}
-            onToggle={onToggle}
             dialogId={dialogId}
             isDisabled={isDisabled}
+            disableEscapeKey={disableEscapeKey}
+            ignoreElementRefs={ignoreElementRefsRef}
+            zIndex={zIndex}
         >
             {children}
         </DialogProvider>
@@ -71,11 +60,7 @@ Dialog.displayName = "Dialog";
 
 interface iDialogContent extends React.HTMLAttributes<HTMLDivElement> {
     children: React.ReactNode;
-    controlledOutsideClick?: () => void;
     windowContainerClasssName?: string;
-    captureScroll?: boolean;
-    disableEscapeKey?: boolean;
-    ignoreElementRefs?: React.RefObject<HTMLElement | null>[];
 }
 
 /**
@@ -89,28 +74,28 @@ interface iDialogContent extends React.HTMLAttributes<HTMLDivElement> {
  */
 function DialogContent({
     children,
-    controlledOutsideClick,
     windowContainerClasssName,
-    captureScroll = true,
-    disableEscapeKey = false,
     className,
-    ignoreElementRefs,
     onClick,
     ...props
 }: iDialogContent) {
-    const { isOpen, isControlled, dialogId, setIsOpen } = useDialog();
-    useBodyScrollLock(isOpen && captureScroll);
+    const {
+        isOpen,
+        isControlled,
+        dialogId,
+        setOpen,
+        disableEscapeKey,
+        ignoreElementRefs,
+        zIndex,
+    } = useDialog();
+    useBodyScrollLock(isOpen ?? false);
 
     const dialogRef = useRef<HTMLDivElement>(null);
-    const ignoreElementRefsRef = useRef(ignoreElementRefs);
-    useEffect(() => {
-        ignoreElementRefsRef.current = ignoreElementRefs;
-    }, [ignoreElementRefs]);
 
     const getRoots = useCallback(
         () => [
             dialogRef.current,
-            ...(ignoreElementRefsRef.current?.map((r) => r.current) ?? []),
+            ...(ignoreElementRefs.current?.map((r) => r.current) ?? []),
         ],
         [],
     );
@@ -118,7 +103,7 @@ function DialogContent({
     useDismissableLayer({
         enabled: isOpen ?? false,
         getRoots,
-        onDismiss: () => controlledOutsideClick,
+        onDismiss: () => setOpen(false),
     });
 
     const handleInnerClick = useCallback(
@@ -129,44 +114,36 @@ function DialogContent({
         [onClick],
     );
 
-    const handleOutsideClick = useCallback(() => {
-        if (isControlled) {
-            controlledOutsideClick?.();
-        } else {
-            setIsOpen(false);
-        }
-    }, [isControlled, controlledOutsideClick, setIsOpen]);
-
     useKeyboard(
         [
             {
                 chord: [{ key: "Escape" }],
-                handler: disableEscapeKey ? () => {} : handleOutsideClick,
+                handler: () => setOpen(false),
             },
         ],
         {
             target: document.body ?? undefined,
-            when: isOpen,
+            when: isOpen && !disableEscapeKey,
         },
     );
 
     if (!isOpen) return null;
 
     return (
-        <Portal layer="Dialog" zIndex={1000}>
+        <Portal layer="Dialog" zIndex={zIndex}>
             <div
                 className={cn(
-                    "fixed inset-0 bg-black/50 w-screen h-screen flex justify-center items-center z-100",
+                    "fixed inset-0 bg-black/50 w-screen h-screen flex justify-center items-center",
                     windowContainerClasssName,
                 )}
                 aria-hidden={!isOpen}
-                onClick={handleOutsideClick}
+                onClick={() => setOpen(false)}
                 style={{ pointerEvents: "auto" }}
                 ref={dialogRef}
             >
                 <div
                     className={cn(
-                        "w-150 h-120 bg-white z-102 overflow-y-auto",
+                        "w-150 h-120 bg-white overflow-y-auto",
                         className,
                     )}
                     {...props}
@@ -205,29 +182,24 @@ function DialogButton({
     onClick,
     trigger = "toggle",
     className,
-    ignoreDialogDisable = true,
+    ignoreDialogDisable = false,
     disabled,
     ...props
 }: DialogButtonProps) {
-    const {
-        setIsOpen,
-        toggleOpen,
-        isOpen,
-        isDisabled: dialogIsDisabled,
-    } = useDialog();
+    const { setOpen, isOpen, isDisabled: dialogIsDisabled } = useDialog();
 
     const handleClick = useCallback(
         (e: React.MouseEvent<HTMLButtonElement>) => {
             onClick?.(e);
             switch (trigger) {
                 case "toggle":
-                    toggleOpen();
+                    setOpen(!isOpen);
                     break;
                 case "close":
-                    setIsOpen(false);
+                    setOpen(false);
                     break;
                 case "open":
-                    setIsOpen(true);
+                    setOpen(true);
                     break;
             }
         },

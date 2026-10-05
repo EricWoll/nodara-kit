@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "challenges",
+  "homepage": "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev",
+  "items": [
+    {
+      "name": "useBodyScrollLock",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/bodyScrollLock/useBodyScrollLock.hooks.ts",
+          "type": "registry:hook"
+        },
+        {
+          "path": "src/hooks/bodyScrollLock/bodyScrollLock.styles.css",
+          "type": "registry:style"
+        }
+      ]
+    },
+    {
+      "name": "useAutoPosition",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/useAutoPosition.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "useKeyboard",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/useKeyboard.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "useWindowSize",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/useWindowSize.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    }
+  ]
+}

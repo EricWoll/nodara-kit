@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "mergeRefs",
+  "files": [
+    {
+      "path": "src/lib/tools/react/mergeRefs.tools.react.ts",
+      "content": "import { type Ref, type RefCallback } from \"react\";\n\n/** Merges callback and object refs into one stable-compatible callback ref. */\nexport function mergeRefs<T>(\n  ...refs: readonly (Ref<T> | null | undefined)[]\n): RefCallback<T> {\n  return (node) => {\n    for (const ref of refs) {\n      if (ref == null) continue;\n      if (typeof ref === \"function\") {\n        ref(node);\n      } else {\n        ref.current = node;\n      }\n    }\n  };\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

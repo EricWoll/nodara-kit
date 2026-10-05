@@ -1,202 +1,358 @@
-'use client';
+"use client";
 
-import React, {
-    useState,
+import {
     createContext,
-    useContext,
-    useMemo,
     useCallback,
+    useContext,
     useEffect,
+    useMemo,
     useRef,
-} from 'react';
+    useState,
+    type ReactNode,
+    type RefCallback,
+} from "react";
 
-import useWindowSize from '@/hooks/useWindowSize.hooks';
+import useWindowSize from "@/hooks/useWindowSize.hooks";
 
-type NavBarMode = 'mobile' | 'desktop';
+export type NavBarMode = "mobile" | "desktop";
 
-interface iNavBarContext {
-    isOpen: boolean;
-    toggleOpen: () => void;
-    setIsOpen: (isOpen: boolean) => void;
-
-    mode: NavBarMode;
-    updateMode: (mode: NavBarMode) => void;
-
-    headerElementRef: React.RefObject<HTMLElement | null>;
-    headerHeightPx: number;
-
-    activeNavItemId: string;
-    registerNavItem: (item: iNavItemRegistration) => () => void;
-}
-
-interface iNavItemRegistration {
+export interface NavItemRegistration {
     id: string;
     href: string;
     requireQuery?: boolean;
     requireHash?: boolean;
 }
 
-const NavBarContext = createContext<iNavBarContext | undefined>(undefined);
-
-interface NavBarProviderProps {
-    children: React.ReactNode;
-    currentPath: string;
-    widthSmBreakpointPx?: number;
-    widthMdBreakpointPx?: number;
+interface ParsedPath {
+    pathname: string;
+    search: string;
+    hash: string;
 }
 
-function NavBarProvider({
-    children,
-    currentPath,
-    widthSmBreakpointPx = 768,
-    widthMdBreakpointPx = 1024,
-}: NavBarProviderProps) {
-    const { wSize: width } = useWindowSize({
-        selector: (s) => s.width,
-    });
+interface NavBarContextValue {
+    isOpen: boolean;
+    mode: NavBarMode;
 
-    const [isOpen, setIsOpen] = useState<boolean>(false);
-    const [mode, setMode] = useState<NavBarMode>('mobile');
-    const [headerHeightPx, setHeaderHeightPx] = useState<number>(0);
-    const [activeNavItemId, setActiveNavItemId] = useState<string>('');
+    activeNavItemId: string;
 
-    const headerElementRef = useRef<HTMLElement>(null);
-    const headerObserverRef = useRef<ResizeObserver | null>(null);
-    const navItemsRef = useRef<Map<string, iNavItemRegistration>>(new Map());
+    headerHeightPx: number;
+    headerRef: RefCallback<HTMLElement>;
 
-    const toggleOpen = useCallback(() => {
-        setIsOpen((prev) => !prev);
-    }, []);
+    open: () => void;
+    close: () => void;
+    toggle: () => void;
+    setIsOpen: (isOpen: boolean) => void;
 
-    // FIX: useCallback with no deps is pointless — setMode is stable, so this is fine,
-    // but the original also had this in the memoized value without being in deps. Fixed below.
-    const updateMode = useCallback((newMode: NavBarMode) => {
-        setMode(newMode);
-    }, []);
+    registerNavItem: (item: NavItemRegistration) => () => void;
+}
 
-    const updateActiveItem = useCallback((path: string) => {
-        const { pathname, query, hash } = parsePath(path);
+export interface NavBarProviderProps {
+    children: ReactNode;
+    currentPath: string;
 
-        let bestMatch: { id: string; length: number } | null = null;
+    /**
+     * Width below which navigation uses the mobile drawer.
+     *
+     * @default 768
+     */
+    mobileBreakpointPx?: number;
 
-        for (const item of navItemsRef.current.values()) {
-            const {
-                pathname: itemPathname,
-                query: itemQuery,
-                hash: itemHash,
-            } = parsePath(item.href);
+    /**
+     * Desktop navigation starts expanded at or above this width.
+     *
+     * Between mobileBreakpointPx and expandedBreakpointPx, desktop navigation
+     * starts collapsed.
+     *
+     * @default 1024
+     */
+    expandedBreakpointPx?: number;
+}
 
-            const pathnameMatches =
-                pathname === itemPathname ||
-                pathname.startsWith(itemPathname + '/');
+const NavBarContext = createContext<NavBarContextValue | null>(null);
 
-            if (!pathnameMatches) continue;
-            if (item.requireQuery === true && query !== itemQuery) continue;
-            if (item.requireHash === true && hash !== itemHash) continue;
+function normalizePathname(pathname: string): string {
+    if (!pathname) return "/";
 
-            const length = itemPathname.length;
+    const withLeadingSlash = pathname.startsWith("/")
+        ? pathname
+        : `/${pathname}`;
 
-            if (!bestMatch || length > bestMatch.length) {
-                bestMatch = { id: item.id, length };
-            }
+    if (withLeadingSlash.length === 1) return withLeadingSlash;
+
+    return withLeadingSlash.replace(/\/+$/, "");
+}
+
+function parsePath(path: string): ParsedPath {
+    const hashIndex = path.indexOf("#");
+    const hash = hashIndex >= 0 ? path.slice(hashIndex) : "";
+    const withoutHash = hashIndex >= 0 ? path.slice(0, hashIndex) : path;
+
+    const searchIndex = withoutHash.indexOf("?");
+    const search = searchIndex >= 0 ? withoutHash.slice(searchIndex) : "";
+    const pathname =
+        searchIndex >= 0 ? withoutHash.slice(0, searchIndex) : withoutHash;
+
+    return {
+        pathname: normalizePathname(pathname),
+        search,
+        hash,
+    };
+}
+
+function pathnameMatches(
+    currentPathname: string,
+    itemPathname: string,
+): boolean {
+    if (itemPathname === "/") {
+        return currentPathname === "/";
+    }
+
+    return (
+        currentPathname === itemPathname ||
+        currentPathname.startsWith(`${itemPathname}/`)
+    );
+}
+
+function getActiveNavItemId(
+    currentPath: string,
+    registrations: Iterable<NavItemRegistration>,
+): string {
+    const current = parsePath(currentPath);
+
+    let bestMatch:
+        | {
+              id: string;
+              score: number;
+          }
+        | undefined;
+
+    for (const item of registrations) {
+        const target = parsePath(item.href);
+
+        if (!pathnameMatches(current.pathname, target.pathname)) {
+            continue;
         }
 
-        setActiveNavItemId(bestMatch?.id ?? '');
+        if (item.requireQuery && current.search !== target.search) {
+            continue;
+        }
+
+        if (item.requireHash && current.hash !== target.hash) {
+            continue;
+        }
+
+        /*
+         * Path length provides the primary specificity score.
+         * Query and hash requirements make otherwise-equal routes more specific.
+         */
+        const score =
+            target.pathname.length +
+            (item.requireQuery ? 1_000 : 0) +
+            (item.requireHash ? 2_000 : 0);
+
+        if (!bestMatch || score > bestMatch.score) {
+            bestMatch = {
+                id: item.id,
+                score,
+            };
+        }
+    }
+
+    return bestMatch?.id ?? "";
+}
+
+export function NavBarProvider({
+    children,
+    currentPath,
+    mobileBreakpointPx = 768,
+    expandedBreakpointPx = 1024,
+}: NavBarProviderProps) {
+    const { wSize: width } = useWindowSize({
+        selector: (size) => size.width,
+    });
+
+    /*
+     * Keep mobile and desktop expansion state independent.
+     *
+     * Closing the mobile drawer must not destroy the user's desktop sidebar
+     * preference. Those are separate presentation states.
+     */
+    const [mobileOpen, setMobileOpen] = useState(false);
+    const [desktopOpen, setDesktopOpen] = useState(false);
+
+    /*
+     * Start in mobile mode for deterministic server and hydration output.
+     * The measured viewport updates this after mounting.
+     */
+    const [mode, setMode] = useState<NavBarMode>("mobile");
+    const previousModeRef = useRef<NavBarMode>("mobile");
+
+    const [headerElement, setHeaderElement] = useState<HTMLElement | null>(
+        null,
+    );
+    const [headerHeightPx, setHeaderHeightPx] = useState(0);
+
+    const registrationsRef = useRef(new Map<string, NavItemRegistration>());
+
+    const [activeNavItemId, setActiveNavItemId] = useState("");
+
+    const isOpen = mode === "mobile" ? mobileOpen : desktopOpen;
+
+    const updateActiveItem = useCallback((path: string) => {
+        setActiveNavItemId(
+            getActiveNavItemId(path, registrationsRef.current.values()),
+        );
     }, []);
 
-    const registerNavItem = useCallback((item: iNavItemRegistration) => {
-        navItemsRef.current.set(item.id, item);
-        // Re-run active item detection whenever a new item registers,
-        // so items that mount after the initial path evaluation get matched.
-        updateActiveItem(currentPath);
+    const setIsOpen = useCallback(
+        (nextOpen: boolean) => {
+            if (mode === "mobile") {
+                setMobileOpen(nextOpen);
+                return;
+            }
 
-        return () => {
-            navItemsRef.current.delete(item.id);
-        };
-    }, [currentPath, updateActiveItem]);
+            setDesktopOpen(nextOpen);
+        },
+        [mode],
+    );
+
+    const open = useCallback(() => {
+        setIsOpen(true);
+    }, [setIsOpen]);
+
+    const close = useCallback(() => {
+        setIsOpen(false);
+    }, [setIsOpen]);
+
+    const toggle = useCallback(() => {
+        if (mode === "mobile") {
+            setMobileOpen((current) => !current);
+            return;
+        }
+
+        setDesktopOpen((current) => !current);
+    }, [mode]);
+
+    const headerRef = useCallback<RefCallback<HTMLElement>>((element) => {
+        setHeaderElement(element);
+    }, []);
+
+    const registerNavItem = useCallback(
+        (item: NavItemRegistration) => {
+            const existing = registrationsRef.current.get(item.id);
+
+            if (
+                process.env.NODE_ENV !== "production" &&
+                existing &&
+                existing !== item
+            ) {
+                throw new Error(
+                    `Duplicate navigation item id "${item.id}". ` +
+                        "Every NavItem must have a unique navId.",
+                );
+            }
+
+            registrationsRef.current.set(item.id, item);
+            updateActiveItem(currentPath);
+
+            return () => {
+                const registered = registrationsRef.current.get(item.id);
+
+                /*
+                 * Avoid deleting a newer registration if an older component
+                 * with the same ID happens to clean up afterward.
+                 */
+                if (registered !== item) return;
+
+                registrationsRef.current.delete(item.id);
+                updateActiveItem(currentPath);
+            };
+        },
+        [currentPath, updateActiveItem],
+    );
 
     useEffect(() => {
         updateActiveItem(currentPath);
     }, [currentPath, updateActiveItem]);
 
-    // FIX: ResizeObserver setup was only running on mount and never re-running
-    // if headerElementRef.current changed. Added headerElementRef to the dep array
-    // and used a callback ref pattern via a separate state trigger would be cleaner,
-    // but since the ref is populated before mount this is acceptable. Left as-is
-    // with a note: if the header element is conditionally rendered, this will break.
     useEffect(() => {
-        const el = headerElementRef.current;
-        if (!el) return;
-
-        if (headerObserverRef.current) {
-            headerObserverRef.current.disconnect();
-            headerObserverRef.current = null;
+        if (!headerElement) {
+            setHeaderHeightPx(0);
+            return;
         }
 
         const measure = () => {
-            setHeaderHeightPx(el.getBoundingClientRect().height);
-        };
-        const observer = new ResizeObserver(measure);
-        observer.observe(el);
+            const nextHeight = headerElement.getBoundingClientRect().height;
 
-        requestAnimationFrame(measure);
-        headerObserverRef.current = observer;
+            setHeaderHeightPx((currentHeight) =>
+                currentHeight === nextHeight ? currentHeight : nextHeight,
+            );
+        };
+
+        measure();
+
+        const observer = new ResizeObserver(measure);
+        observer.observe(headerElement);
 
         return () => {
             observer.disconnect();
-            headerObserverRef.current = null;
         };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [headerElement]);
 
-    // FIX: Two separate useEffects doing the same thing merged into one.
-    // The original had modifyWindowMode inlined in a useEffect with [] deps (mount only)
-    // AND another with [width] deps. The [] one is redundant because width initialises
-    // from window on mount anyway and the [width] effect fires immediately. One is enough.
     useEffect(() => {
-        if (width === 0) return;
+        if (width <= 0) return;
 
-        if (width < widthSmBreakpointPx) {
-            setMode('mobile');
-            setIsOpen(false);
-        } else if (width < widthMdBreakpointPx) {
-            // FIX: original condition was `widthSmBreakpointPx < width && width < widthMdBreakpointPx`
-            // which is identical to `width < widthMdBreakpointPx` given the first branch already
-            // excluded width < widthSmBreakpointPx. Simplified.
-            setMode('desktop');
-            setIsOpen(false);
-        } else {
-            setMode('desktop');
-            // NOTE: isOpen is intentionally NOT reset here so a manually-opened
-            // desktop sidebar persists across minor resize events above the lg breakpoint.
+        const nextMode: NavBarMode =
+            width < mobileBreakpointPx ? "mobile" : "desktop";
+
+        const previousMode = previousModeRef.current;
+
+        if (nextMode !== previousMode) {
+            previousModeRef.current = nextMode;
+            setMode(nextMode);
+
+            /*
+             * A drawer must never remain open after switching to desktop.
+             * Its state is presentation-specific.
+             */
+            if (previousMode === "mobile") {
+                setMobileOpen(false);
+            }
         }
-    }, [width, widthSmBreakpointPx, widthMdBreakpointPx]);
 
-    // FIX: toggleOpen, setIsOpen, and updateMode were missing from the deps array.
-    // They are all stable (useCallback / useState setter) so this won't cause extra renders,
-    // but the omission means consumers could get stale references in edge cases.
-    const value = useMemo(
+        /*
+         * Initialize the desktop sidebar from the large breakpoint when
+         * crossing into desktop mode. Do not repeatedly override user input
+         * during ordinary desktop resize events.
+         */
+        if (nextMode === "desktop" && previousMode !== "desktop") {
+            setDesktopOpen(width >= expandedBreakpointPx);
+        }
+    }, [width, mobileBreakpointPx, expandedBreakpointPx]);
+
+    const value = useMemo<NavBarContextValue>(
         () => ({
             isOpen,
-            toggleOpen,
-            setIsOpen,
             mode,
-            updateMode,
-            headerHeightPx,
-            headerElementRef,
             activeNavItemId,
+            headerHeightPx,
+            headerRef,
+            open,
+            close,
+            toggle,
+            setIsOpen,
             registerNavItem,
         }),
         [
             isOpen,
-            toggleOpen,
-            // setIsOpen is a stable useState setter — no need to list it, but being explicit
-            // doesn't hurt and keeps the exhaustive-deps lint rule happy.
             mode,
-            updateMode,
-            headerHeightPx,
-            // headerElementRef is a stable ref object — its identity never changes.
             activeNavItemId,
+            headerHeightPx,
+            headerRef,
+            open,
+            close,
+            toggle,
+            setIsOpen,
             registerNavItem,
         ],
     );
@@ -207,25 +363,15 @@ function NavBarProvider({
         </NavBarContext.Provider>
     );
 }
-NavBarProvider.displayName = 'NavBarProvider';
 
-function useNavBar() {
+NavBarProvider.displayName = "NavBarProvider";
+
+export function useNavBar(): NavBarContextValue {
     const context = useContext(NavBarContext);
+
     if (!context) {
-        throw new Error('useNavBar must be used within a NavBarProvider');
+        throw new Error("useNavBar must be used within a NavBarProvider.");
     }
+
     return context;
 }
-
-const parsePath = (path: string) => {
-    const [pathnameAndQuery, hash = ''] = path.split('#');
-    const [pathname, query = ''] = pathnameAndQuery.split('?');
-
-    return {
-        pathname,
-        query: query ? `?${query}` : '',
-        hash: hash ? `#${hash}` : '',
-    };
-};
-
-export { NavBarProvider, useNavBar };

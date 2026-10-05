@@ -1,0 +1,262 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "challenges",
+  "homepage": "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev",
+  "items": [
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/collapseAble.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/itemsToRender.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/isElement.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/composeEventHandler.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/accordion/accordion.components.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/dropdown.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/autocomplete/autocomplete.components.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapseAble",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/createId.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/collapseAble/collapseAble.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/collapseAble/collapseAble.contexts.tsx",
+          "type": "registry:item"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/portal.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useBodyScrollLock.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useKeyboard.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/createId.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/contexts/dismissableLayer.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/dialog/dialog.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/dialog/dialog.contexts.tsx",
+          "type": "registry:item"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/portal.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/drawer/drawer.components.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/portal.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useAutoPosition.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/mergeRefs.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useKeyboard.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/contexts/dismissableLayer.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/dropdown/dropdown.components.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "navigationBar",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/drawer.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useWindowSize.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/navigationBar/navigationBar.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/navigationBar/navigationBar.contexts.tsx",
+          "type": "registry:item"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useAutoPosition.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/portal.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useKeyboard.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/contexts/dismissableLayer.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/popover/popover.components.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "portal",
+      "type": "registry:ui",
+      "files": [
+        {
+          "path": "src/components/ui/portal/portal.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/portal/portal.contexts.tsx",
+          "type": "registry:item"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/progress/progress.components.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "searchbar",
+      "type": "registry:ui",
+      "dependencies": ["lucide-react"],
+      "files": [
+        {
+          "path": "src/components/ui/searchbar/searchbar.components.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/dropdown.json",
+
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/select/select.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/select/select.contexts.tsx",
+          "type": "registry:item"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/itemsToRender.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/tabs/tabs.components.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "typewriter",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/typewriter/components/typewriter.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/typewriter/components/animatedCursor.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/typewriter/css/cursorBlink.typeWriter.css",
+          "type": "registry:style"
+        },
+        {
+          "path": "src/components/ui/typewriter/hooks/useTypewriterEffect.hooks.tsx",
+          "type": "registry:hook"
+        }
+      ]
+    }
+  ]
+}

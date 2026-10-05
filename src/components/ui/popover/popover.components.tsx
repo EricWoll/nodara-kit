@@ -3,9 +3,7 @@ import {
   useRef,
   useEffect,
   useCallback,
-  useState,
   HTMLAttributes,
-  useLayoutEffect,
 } from "react";
 import {
   Align,
@@ -38,7 +36,7 @@ export function Popover({
   className,
   children,
   layer = "popovers",
-  zIndex = 300,
+  zIndex = 100,
   style,
   ignoreElementRefs,
   ...rest
@@ -47,9 +45,10 @@ export function Popover({
 
   const dismiss = useCallback(() => onOpenChange?.(false), [onOpenChange]);
 
-  const { updatePosition } = useAutoPosition(anchorRef, popoverRef, {
+  useAutoPosition(anchorRef, popoverRef, {
     placement,
     align,
+    enabled: isOpen,
     strategy: "fixed",
     onClose: dismiss,
   });
@@ -78,10 +77,6 @@ export function Popover({
     getRoots,
     onDismiss: dismiss,
   });
-
-  useLayoutEffect(() => {
-    if (isOpen) updatePosition();
-  }, [isOpen, updatePosition]);
 
   if (!isOpen) return null;
 

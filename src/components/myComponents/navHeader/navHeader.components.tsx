@@ -1,7 +1,7 @@
 import { useNavBar } from '@/components/ui/navigationBar/navigationBar.contexts';
 
 export default function NavHeader({ children }: { children: React.ReactNode }) {
-    const { headerElementRef } = useNavBar();
+    const { headerRef } = useNavBar();
 
-    return <header ref={headerElementRef}></header>;
+    return <header ref={headerRef}></header>;
 }
