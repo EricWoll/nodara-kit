@@ -13,7 +13,9 @@ const CASES: { label: string; side: DrawerSide; size: string; sizeClass: string 
 ];
 
 export default function Demo() {
-  const [current, setCurrent] = useState<(typeof CASES)[number] | null>(null);
+  const [open, setOpen] = useState(false);
+  // Kept after the drawer closes: it slides out at this size and from this side, so neither can reset while it does.
+  const [current, setCurrent] = useState(CASES[1]);
 
   return (
     <>
@@ -22,7 +24,10 @@ export default function Demo() {
           <button
             key={c.label}
             type="button"
-            onClick={() => setCurrent(c)}
+            onClick={() => {
+              setCurrent(c);
+              setOpen(true);
+            }}
             className="cursor-pointer rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-50"
           >
             {c.label}
@@ -31,16 +36,16 @@ export default function Demo() {
       </div>
 
       <Drawer
-        open={current !== null}
-        onOpenChange={(open) => !open && setCurrent(null)}
+        open={open}
+        onOpenChange={setOpen}
         label="Size example"
-        side={current?.side ?? "right"}
+        side={current.side}
         // Slower, so the slide is easy to see.
         duration={450}
-        className={`${current?.sizeClass ?? "w-[20rem]"} p-5`}
+        className={`${current.sizeClass} p-5`}
       >
         <p className="text-sm">
-          Size <b>{current?.size}</b>, from the <b>{current?.side}</b>. A drawer never covers more than 85% of the window.
+          Size <b>{current.size}</b>, from the <b>{current.side}</b>. A drawer never covers more than 85% of the window.
         </p>
       </Drawer>
     </>

@@ -112,7 +112,11 @@ export function Drawer({
             ref={ref}
             aria-label={label}
             style={{ "--duration": `${duration}ms` } as CSSProperties}
-            className="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-transparent"
+            // `overflow-clip`, not `overflow-hidden`. A closed right or bottom panel sits off-screen, outside the
+            // shell, and `showModal()` focuses a control inside it. A hidden-overflow box is still scrollable by
+            // the browser, so it scrolls the shell to reveal that control: the panel is already in place when
+            // the slide starts, and the scroll unwinds with the slide, so it never moves. Clip can't be scrolled.
+            className="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none overflow-clip bg-transparent p-0 backdrop:bg-transparent"
         >
             {backdrop && (
                 <div

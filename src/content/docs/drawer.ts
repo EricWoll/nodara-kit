@@ -38,6 +38,7 @@ export const drawer: ComponentDoc = {
   ],
   notes: [
     "The children are mounted while the drawer is open (and while it slides out), and unmounted when it is closed, as in Dialog: heavy content costs nothing while closed and forms start fresh on each open. Set `keepMounted` to keep them, and their state, in the DOM.",
+    "A drawer takes `duration` milliseconds to slide out after `open` turns false, and it slides toward the `side` it has at that moment. Keep `side`, and anything the panel shows, in state of its own and leave it alone until the drawer has gone. Deriving it from `open` (`side={open ? side : \"left\"}`, or clearing it when you close) makes the drawer jump to the other edge as it leaves.",
     "For site navigation that stays reachable on the page, use `NavBar`: it is a disclosure, not a modal.",
     "Drawer ships unstyled: the `<dialog>` covers the window and the panel sits against its edge. Every part has a `data-slot` (`drawer`, `drawer-backdrop`, `drawer-panel`, `drawer-body`), the side is `data-side`, and the open state is `data-state` on `drawer`, so the slide is `[data-slot=\"drawer\"][data-state=\"open\"] [data-slot=\"drawer-panel\"]`.",
   ],

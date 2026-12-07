@@ -9,25 +9,20 @@
  * `use-registry-name.ts`.
  */
 
-export const DEFAULT_REGISTRY_NAME =
-    process.env.NEXT_PUBLIC_REGISTRY_NAME || 'nodara-kit';
+export const DEFAULT_REGISTRY_NAME = process.env.NEXT_PUBLIC_REGISTRY_NAME || "challenges";
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** `@challenges` in the text, but not the start of a longer name (`@challenges-ui`). */
-const REGISTRY_NAME = new RegExp(
-    `@${escape(DEFAULT_REGISTRY_NAME)}(?![\\w-])`,
-    'g',
-);
+const REGISTRY_NAME = new RegExp(`@${escape(DEFAULT_REGISTRY_NAME)}(?![\\w-])`, "g");
 
 /** Does the text have the registry's name in it that `withRegistryName` would change? */
-export const hasRegistryName = (text: string) =>
-    text.search(REGISTRY_NAME) !== -1;
+export const hasRegistryName = (text: string) => text.search(REGISTRY_NAME) !== -1;
 
 /** The text with the viewer's registry name where the pages say the site's. */
 export function withRegistryName(text: string, registryName: string): string {
-    if (registryName === DEFAULT_REGISTRY_NAME) return text;
-    return text.replace(REGISTRY_NAME, () => `@${registryName}`);
+  if (registryName === DEFAULT_REGISTRY_NAME) return text;
+  return text.replace(REGISTRY_NAME, () => `@${registryName}`);
 }
 
 /** A name is letters, digits, `-` and `_`, starting with a letter or digit, the way the CLI reads `@name/item`. */
@@ -35,6 +30,6 @@ const VALID = /^[A-Za-z0-9][\w-]{0,38}$/;
 
 /** What a viewer typed as the name to store (`@acme` is `acme`), or `null` when it can't be one. */
 export function normalizeRegistryName(raw: string): string | null {
-    const typed = raw.trim().replace(/^@/, '');
-    return VALID.test(typed) ? typed : null;
+  const typed = raw.trim().replace(/^@/, "");
+  return VALID.test(typed) ? typed : null;
 }
