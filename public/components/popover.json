@@ -2,13 +2,13 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "popover",
   "registryDependencies": [
-    "http://localhost:5000/components/slot.json",
-    "http://localhost:5000/hooks/use-anchored-position.json",
-    "http://localhost:5000/hooks/use-controllable-state.json",
-    "http://localhost:5000/hooks/use-outside-press.json",
-    "http://localhost:5000/hooks/use-popover-visibility.json",
-    "http://localhost:5000/tools/cn.json",
-    "http://localhost:5000/tools/merge-refs.json"
+    "https://nodara-kit.netlify.app/components/slot.json",
+    "https://nodara-kit.netlify.app/hooks/use-anchored-position.json",
+    "https://nodara-kit.netlify.app/hooks/use-controllable-state.json",
+    "https://nodara-kit.netlify.app/hooks/use-outside-press.json",
+    "https://nodara-kit.netlify.app/hooks/use-popover-visibility.json",
+    "https://nodara-kit.netlify.app/tools/cn.json",
+    "https://nodara-kit.netlify.app/tools/merge-refs.json"
   ],
   "files": [
     {

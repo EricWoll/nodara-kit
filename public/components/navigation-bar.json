@@ -5,15 +5,15 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "http://localhost:5000/components/accordion.json",
-    "http://localhost:5000/components/popover.json",
-    "http://localhost:5000/components/slot.json",
-    "http://localhost:5000/hooks/use-controllable-state.json",
-    "http://localhost:5000/hooks/use-media-query.json",
-    "http://localhost:5000/tools/cn.json",
-    "http://localhost:5000/tools/match-media.json",
-    "http://localhost:5000/tools/merge-refs.json",
-    "http://localhost:5000/tools/scroll-lock.json"
+    "https://nodara-kit.netlify.app/components/accordion.json",
+    "https://nodara-kit.netlify.app/components/popover.json",
+    "https://nodara-kit.netlify.app/components/slot.json",
+    "https://nodara-kit.netlify.app/hooks/use-controllable-state.json",
+    "https://nodara-kit.netlify.app/hooks/use-media-query.json",
+    "https://nodara-kit.netlify.app/tools/cn.json",
+    "https://nodara-kit.netlify.app/tools/match-media.json",
+    "https://nodara-kit.netlify.app/tools/merge-refs.json",
+    "https://nodara-kit.netlify.app/tools/scroll-lock.json"
   ],
   "files": [
     {

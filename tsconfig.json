@@ -17,5 +17,7 @@
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  // The React Router versions of the demos are shown in the docs, never built. They are checked by tsconfig.snippets.json
+  // (`npm run typecheck`), so `next build` doesn't need `react-router`, a dev dependency, to be installed.
+  "exclude": ["node_modules", "src/**/*.react.snippet.tsx"]
 }

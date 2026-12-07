@@ -1,6 +1,8 @@
 # Native UI
 
-React components built on what the browser already does: the native `<dialog>`, the Popover API, no portals and no z-index. This repository is the component library **and** its documentation site, a [Next.js](https://nextjs.org) (App Router) app written in TypeScript with Tailwind CSS v4.
+React components built on what the browser already does: the native `<dialog>`, the Popover API, no portals and no z-index. They work in any React app, with React Router or with Next.js. This repository is the component library **and** its documentation site, a [Next.js](https://nextjs.org) (App Router) app written in TypeScript with Tailwind CSS v4.
+
+The docs are written once for both. Where React and Next.js differ (how the route is read, what the router's `Link` is called, the alias setup, the client boundary) the example has a tab for each, and the reader's choice is kept in their browser.
 
 Every page of the site is prerendered: live demos, the exact source behind each one, and an API reference generated from the library's own JSDoc.
 
@@ -51,7 +53,29 @@ A page is **server-rendered at build time**. The server reads the demo's file, h
 
 ## Configuration
 
-| Variable                | Used for                                                                                                                           |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_BASE_PATH` | Host the site under a path, e.g. `/docs`. Set it for `next build`.                                                                 |
-| `PROJECT_REGISTRY_URL`  | Where the registries are served, as the install commands say. Keep it equal to `REGISTRY_URL` when running `npm run registry:gen`. |
+Settings are in `.env` (Next.js reads it for `next dev` and `next build`; `src/scripts/env.mjs` reads it, by the same rules, for the registry scripts). Put your own values in `.env.local`, which is not committed. A variable set in the shell wins over both.
+
+| Variable                | Used for                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PROJECT_REGISTRY_URL`  | **Where the registries are served**, such as `https://registry.example.com`, with no trailing slash. It is the address in every `shadcn add` command, URL and `components.json` entry in the docs, and `npm run registry:gen` writes it into the registry files for the items that need other items. Change it, then run `npm run build`: the docs and the registry files (`registries/`, `public/`) follow, and there is nowhere else to edit. `npm run dev` shows the new address in the docs after a restart; the files in `public/` are only rebuilt by `npm run build`. `REGISTRY_URL` is read too, for older setups. |
+| `PROJECT_REGISTRY_NAME` | **The name a project registers the library under** in `components.json`: the `@challenges` of `shadcn add @challenges/components/dialog`. Letters, digits, `-` and `_`; default `challenges`. The docs' commands and examples say it, and `npm run registry:gen` writes it into the registry files. A visitor can type another name (see below).                                                                                                                                                                                                                                                                           |
+| `NEXT_PUBLIC_BASE_PATH` | Optional. Host the site under a path, e.g. `/docs`. It is Next.js's `basePath`: it moves the site's own pages and the demo iframes. It does not change the registry address. Set it for `next build`.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+The two registry settings in `.env` are what the site says. Two things on the site are **the visitor's** to change, from the **Setup** button in the header (and the fields in the Guide):
+
+- the **import path**: what their imports start with, `@/` in `@/components/ui/dialog/dialog.components`;
+- the **registry name**: the key they gave the library in their own `components.json`, so `@challenges/components/dialog` becomes `@their-name/components/dialog` everywhere it is shown or copied.
+
+The registry **address** is not the visitor's: it is where the registry files are, so it is the same in every command and URL.
+
+Both are kept in the visitor's browser (`localStorage`, keys `import-path` and `registry-name`) and change nothing in the build. Typing the site's own value, or **Reset**, forgets the choice, so a later change in `.env` shows.
+
+**The first part of the Guide is pinned to `.env`.** The "This site's registry" block (`pinned` in `src/app/(docs)/guide/page.tsx`) always shows the address and name from `.env`, on screen and in what Copy copies, whatever the visitor has set. From the setup fields on, and on every other page, what is shown is the visitor's.
+
+### Where the visitor's setup is applied
+
+`src/site/import-path.ts` has the rule for the import path: `@/` before `components/`, `hooks/` or `lib/`, the `"@/*"` alias in a `tsconfig.json` example, and the `"@"` key of Vite's `resolve.alias`. `src/site/registry-name.ts` has the rule for the name: the site's `@challenges` where it is not the start of a longer name. `src/site/setup.ts` puts both in. They are applied by `CodeBlock` (code that has either in it is drawn by a small client component, so the rest of the page ships no extra JavaScript), by `Rich` (a `code` span in a sentence), by the install command boxes, and by `CopyButton`, so what is pasted matches what is shown. `pinned` on `CodeBlock`, `Rich` and `CopyButton` turns it off.
+
+### React and Next.js tabs
+
+`FrameworkTabs` (`src/site/framework.tsx`) shows one of two server-rendered panels, and every pair on the page follows the same choice. A demo that has a router in it takes a `react: true` in its section and a second file, `src/demos/<id>.react.snippet.tsx`, with the React Router version. The demo file itself is what runs on this site, so it is the Next.js one. The React ones are type-checked by `npm run typecheck` (`tsconfig.snippets.json`; `react-router` is a dev dependency for that) and are left out of `next build`, so a build never needs `react-router`.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "challenges",
-  "homepage": "http://localhost:5000",
+  "name": "nodara-kit",
+  "homepage": "https://nodara-kit.netlify.app",
   "items": [
     {
       "name": "use-anchored-position",
@@ -27,7 +27,7 @@
       "name": "use-drag",
       "type": "registry:hook",
       "registryDependencies": [
-        "http://localhost:5000/tools/drag.json"
+        "https://nodara-kit.netlify.app/tools/drag.json"
       ],
       "files": [
         {
@@ -40,7 +40,7 @@
       "name": "use-file-drop-target",
       "type": "registry:hook",
       "registryDependencies": [
-        "http://localhost:5000/tools/files.json"
+        "https://nodara-kit.netlify.app/tools/files.json"
       ],
       "files": [
         {
@@ -63,7 +63,7 @@
       "name": "use-media-query",
       "type": "registry:hook",
       "registryDependencies": [
-        "http://localhost:5000/tools/match-media.json"
+        "https://nodara-kit.netlify.app/tools/match-media.json"
       ],
       "files": [
         {
@@ -76,8 +76,8 @@
       "name": "use-modal-dialog",
       "type": "registry:hook",
       "registryDependencies": [
-        "http://localhost:5000/tools/match-media.json",
-        "http://localhost:5000/tools/scroll-lock.json"
+        "https://nodara-kit.netlify.app/tools/match-media.json",
+        "https://nodara-kit.netlify.app/tools/scroll-lock.json"
       ],
       "files": [
         {

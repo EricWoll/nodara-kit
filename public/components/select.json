@@ -2,8 +2,8 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "select",
   "registryDependencies": [
-    "http://localhost:5000/components/dropdown.json",
-    "http://localhost:5000/hooks/use-controllable-state.json"
+    "https://nodara-kit.netlify.app/components/dropdown.json",
+    "https://nodara-kit.netlify.app/hooks/use-controllable-state.json"
   ],
   "files": [
     {

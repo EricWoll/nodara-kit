@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "use-file-drop-target",
   "registryDependencies": [
-    "http://localhost:5000/tools/files.json"
+    "https://nodara-kit.netlify.app/tools/files.json"
   ],
   "files": [
     {

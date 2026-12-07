@@ -2,10 +2,10 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "accordion",
   "registryDependencies": [
-    "http://localhost:5000/components/collapsible.json",
-    "http://localhost:5000/components/slot.json",
-    "http://localhost:5000/hooks/use-controllable-state.json",
-    "http://localhost:5000/tools/merge-refs.json"
+    "https://nodara-kit.netlify.app/components/collapsible.json",
+    "https://nodara-kit.netlify.app/components/slot.json",
+    "https://nodara-kit.netlify.app/hooks/use-controllable-state.json",
+    "https://nodara-kit.netlify.app/tools/merge-refs.json"
   ],
   "files": [
     {

@@ -1,15 +1,15 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "challenges",
-  "homepage": "http://localhost:5000",
+  "name": "nodara-kit",
+  "homepage": "https://nodara-kit.netlify.app",
   "items": [
     {
       "name": "basic-json",
       "type": "registry:lib",
       "registryDependencies": [
-        "http://localhost:5000/states/collections.json",
-        "http://localhost:5000/states/defaultable.json",
-        "http://localhost:5000/tools/read-json-file.json"
+        "https://nodara-kit.netlify.app/states/collections.json",
+        "https://nodara-kit.netlify.app/states/defaultable.json",
+        "https://nodara-kit.netlify.app/tools/read-json-file.json"
       ],
       "files": [
         {

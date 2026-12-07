@@ -5,8 +5,8 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "http://localhost:5000/hooks/use-controllable-state.json",
-    "http://localhost:5000/tools/merge-refs.json"
+    "https://nodara-kit.netlify.app/hooks/use-controllable-state.json",
+    "https://nodara-kit.netlify.app/tools/merge-refs.json"
   ],
   "files": [
     {

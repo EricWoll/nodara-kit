@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "progress",
   "registryDependencies": [
-    "http://localhost:5000/tools/cn.json"
+    "https://nodara-kit.netlify.app/tools/cn.json"
   ],
   "files": [
     {

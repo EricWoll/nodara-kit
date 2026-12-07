@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "challenges",
-  "homepage": "http://localhost:5000",
+  "name": "nodara-kit",
+  "homepage": "https://nodara-kit.netlify.app",
   "items": [
     {
       "name": "cn",
@@ -41,8 +41,8 @@
       "name": "drag",
       "type": "registry:lib",
       "registryDependencies": [
-        "http://localhost:5000/tools/drag-lock.json",
-        "http://localhost:5000/tools/report-error.json"
+        "https://nodara-kit.netlify.app/tools/drag-lock.json",
+        "https://nodara-kit.netlify.app/tools/report-error.json"
       ],
       "files": [
         {
@@ -65,7 +65,7 @@
       "name": "files",
       "type": "registry:lib",
       "registryDependencies": [
-        "http://localhost:5000/tools/report-error.json"
+        "https://nodara-kit.netlify.app/tools/report-error.json"
       ],
       "files": [
         {
@@ -88,7 +88,7 @@
       "name": "guard",
       "type": "registry:lib",
       "registryDependencies": [
-        "http://localhost:5000/tools/primitives.json"
+        "https://nodara-kit.netlify.app/tools/primitives.json"
       ],
       "files": [
         {
@@ -111,7 +111,7 @@
       "name": "items-to-render",
       "type": "registry:lib",
       "registryDependencies": [
-        "http://localhost:5000/tools/is-element.json"
+        "https://nodara-kit.netlify.app/tools/is-element.json"
       ],
       "files": [
         {

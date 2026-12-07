@@ -2,9 +2,9 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "basic-json",
   "registryDependencies": [
-    "http://localhost:5000/states/collections.json",
-    "http://localhost:5000/states/defaultable.json",
-    "http://localhost:5000/tools/read-json-file.json"
+    "https://nodara-kit.netlify.app/states/collections.json",
+    "https://nodara-kit.netlify.app/states/defaultable.json",
+    "https://nodara-kit.netlify.app/tools/read-json-file.json"
   ],
   "files": [
     {

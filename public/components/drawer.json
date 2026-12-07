@@ -2,8 +2,8 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "drawer",
   "registryDependencies": [
-    "http://localhost:5000/hooks/use-modal-dialog.json",
-    "http://localhost:5000/tools/cn.json"
+    "https://nodara-kit.netlify.app/hooks/use-modal-dialog.json",
+    "https://nodara-kit.netlify.app/tools/cn.json"
   ],
   "files": [
     {

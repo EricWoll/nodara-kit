@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "guard",
   "registryDependencies": [
-    "http://localhost:5000/tools/primitives.json"
+    "https://nodara-kit.netlify.app/tools/primitives.json"
   ],
   "files": [
     {

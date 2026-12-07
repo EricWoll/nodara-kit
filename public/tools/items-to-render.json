@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "items-to-render",
   "registryDependencies": [
-    "http://localhost:5000/tools/is-element.json"
+    "https://nodara-kit.netlify.app/tools/is-element.json"
   ],
   "files": [
     {

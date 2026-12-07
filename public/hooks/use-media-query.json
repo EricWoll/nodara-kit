@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "use-media-query",
   "registryDependencies": [
-    "http://localhost:5000/tools/match-media.json"
+    "https://nodara-kit.netlify.app/tools/match-media.json"
   ],
   "files": [
     {

@@ -5,12 +5,12 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "http://localhost:5000/components/slot.json",
-    "http://localhost:5000/hooks/use-controllable-state.json",
-    "http://localhost:5000/tools/cn.json",
-    "http://localhost:5000/tools/drag.json",
-    "http://localhost:5000/tools/merge-refs.json",
-    "http://localhost:5000/tools/report-error.json"
+    "https://nodara-kit.netlify.app/components/slot.json",
+    "https://nodara-kit.netlify.app/hooks/use-controllable-state.json",
+    "https://nodara-kit.netlify.app/tools/cn.json",
+    "https://nodara-kit.netlify.app/tools/drag.json",
+    "https://nodara-kit.netlify.app/tools/merge-refs.json",
+    "https://nodara-kit.netlify.app/tools/report-error.json"
   ],
   "files": [
     {

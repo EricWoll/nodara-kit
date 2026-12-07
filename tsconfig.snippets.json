@@ -1,0 +1,8 @@
+{
+  // Only the React Router versions of the demos (`src/demos/<id>.react.snippet.tsx`), with the app's settings.
+  // They import `react-router`, which is in devDependencies for this check alone: `next build` leaves them out.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": ["src/**/*.react.snippet.tsx"],
+  "exclude": ["node_modules"]
+}
