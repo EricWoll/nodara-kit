@@ -1,0 +1,206 @@
+{
+  "interfaces": {
+    "iFileJsonState": {
+      "file": "lib/contexts/jsonContexts/basicJson.contexts.tsx",
+      "description": "What `useFileState()` returns.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "data",
+          "type": "T",
+          "required": true,
+          "default": null,
+          "description": "Always a real value, never null. Starts as the defaults."
+        },
+        {
+          "name": "defaults",
+          "type": "T",
+          "required": true,
+          "default": null,
+          "description": "What `reset()` restores."
+        },
+        {
+          "name": "file",
+          "type": "File | null",
+          "required": true,
+          "default": null,
+          "description": "The file `data` was loaded from, if any."
+        },
+        {
+          "name": "status",
+          "type": "FileJsonStatus",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "error",
+          "type": "string | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "iFileJsonActions": {
+      "file": "lib/contexts/jsonContexts/basicJson.contexts.tsx",
+      "description": "What `useFileActions()` returns. Every function is stable, so it is safe in a dependency list.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "loadFile",
+          "type": "(file: File) => Promise<void>",
+          "required": true,
+          "default": null,
+          "description": "Read, validate, and apply a file. A failed load keeps the previous data."
+        },
+        {
+          "name": "loadFromText",
+          "type": "(text: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setData",
+          "type": "(next: T) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "updateData",
+          "type": "(updater: (prev: T) => T) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "reset",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Back to the defaults; forgets the file and cancels any load in flight."
+        },
+        {
+          "name": "setDefaults",
+          "type": "(next?: T, apply?: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": "Replace the defaults. No arg = use current data. `apply` also applies them now."
+        }
+      ]
+    },
+    "FileJsonOptions": {
+      "file": "lib/contexts/jsonContexts/basicJson.contexts.tsx",
+      "description": "What a file context is made from.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Used in error messages, devtools and hook names."
+        },
+        {
+          "name": "initialData",
+          "type": "T",
+          "required": true,
+          "default": null,
+          "description": "Defaults on page load. Can be overridden per Provider via `initialData`."
+        },
+        {
+          "name": "parse",
+          "type": "(raw: unknown) => T",
+          "required": true,
+          "default": null,
+          "description": "Turn parsed JSON into T. THROW to reject the file. This is the one place for validation and normalization (fill in ids, drop unknown keys, ...)."
+        },
+        {
+          "name": "maxBytes",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Reject files larger than this. Defaults to 10 MB."
+        }
+      ]
+    },
+    "FileJsonProviderProps": {
+      "file": "lib/contexts/jsonContexts/basicJson.contexts.tsx",
+      "description": "The props of the `Provider` that `createFileJsonContext` makes.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "initialData",
+          "type": "T",
+          "required": false,
+          "default": null,
+          "description": "Defaults applied on page load. Overrides the factory's `initialData`."
+        }
+      ]
+    },
+    "iFileListActions": {
+      "file": "lib/contexts/jsonContexts/basicJson.contexts.tsx",
+      "description": "What `useListActions()` returns. Each one changes the list through `updateData`.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "add",
+          "type": "(item: Item) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "update",
+          "type": "(id: string, patch: Partial<Omit<Item, \"id\">>) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "remove",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "createFileJsonState": {
+      "file": "lib/contexts/jsonContexts/basicJson.contexts.tsx",
+      "description": "The state of a file context before anything is loaded: `initialData` as both the data and the defaults.",
+      "tags": {}
+    },
+    "fileJsonReducer": {
+      "file": "lib/contexts/jsonContexts/basicJson.contexts.tsx",
+      "description": "The reducer behind every file context, pure so that it can be tested without React. A failed load keeps the data that was there, and an action that changes nothing returns the same state.",
+      "tags": {}
+    },
+    "createFileJsonContext": {
+      "file": "lib/contexts/jsonContexts/basicJson.contexts.tsx",
+      "description": "Makes a context for one JSON value that can be loaded from a file or from text, changed, and put back. It returns the `Provider`, `useFileState` for what is held (and whether a load is under way or went wrong), and `useFileActions` for loading, changing and resetting. The two hooks are separate contexts, so a button that only loads never re-renders when the data changes.",
+      "tags": {}
+    },
+    "createFileListContext": {
+      "file": "lib/contexts/jsonContexts/basicJson.contexts.tsx",
+      "description": "`createFileJsonContext` for a list of records that have an `id`, with `useListActions` added: `add`, `update` and `remove` on the list as it is held. A list that is loaded from a file starts as `initialData`, or empty.",
+      "tags": {}
+    }
+  }
+}

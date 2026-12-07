@@ -1,0 +1,327 @@
+{
+  "interfaces": {
+    "PopoverContextValue": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "triggerId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "contentId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "triggerRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "anchorRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "positionRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": true,
+          "default": null,
+          "description": "What the content is positioned against: the Anchor if any, else the Trigger."
+        },
+        {
+          "name": "contentRef",
+          "type": "RefObject<HTMLDivElement | null>",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "restoreFocusRef",
+          "type": "RefObject<boolean>",
+          "required": true,
+          "default": null,
+          "description": "Return focus to the trigger after hiding. Read once, then reset."
+        },
+        {
+          "name": "restoringFocusRef",
+          "type": "RefObject<boolean>",
+          "required": true,
+          "default": null,
+          "description": "True while focus is being handed back to the trigger: that must not re-open it."
+        },
+        {
+          "name": "pressingRef",
+          "type": "RefObject<boolean>",
+          "required": true,
+          "default": null,
+          "description": "True from a pointer press until its click. A press moves focus too, to whatever is under the pointer or, when that can't take focus, to its nearest ancestor that can (a scrollable region, a tab panel). That is not focus leaving by keyboard, so the blur handlers leave it alone: a press outside is dismissed by `useOutsidePress`, and a press on the trigger, the anchor or the content is not a reason to close."
+        },
+        {
+          "name": "hover",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Opens on hover (the default) rather than on click."
+        },
+        {
+          "name": "hoverOpen",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Hover mode: open after `openDelay`, unless something cancels it first."
+        },
+        {
+          "name": "hoverClose",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Hover mode: close after `closeDelay`, unless something cancels it first."
+        },
+        {
+          "name": "hoverCancel",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Cancel a pending hover open or close."
+        },
+        {
+          "name": "open",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "toggle",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "close",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Close, and put focus back on the trigger if it was inside the content."
+        },
+        {
+          "name": "dismiss",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Close without touching focus (outside clicks, focus left, anchor scrolled away)."
+        }
+      ]
+    },
+    "PopoverProps": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Controlled open state. A button that toggles it must be a <PopoverTrigger> (anywhere inside the <Popover>): a press on any other element is a press outside, which closes the popover before the click of that button opens it again."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Initial open state when uncontrolled."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": "Called whenever it opens or closes, controlled or not."
+        },
+        {
+          "name": "clickToOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Open on click instead of on hover. By default it opens when the pointer rests on the trigger, stays open while the pointer is on the trigger or the content, and closes shortly after it leaves both. On touch screens a tap toggles it either way."
+        },
+        {
+          "name": "openDelay",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "description": "Hover only: ms the pointer must rest on the trigger before it opens."
+        },
+        {
+          "name": "closeDelay",
+          "type": "number",
+          "required": false,
+          "default": "150",
+          "description": "Hover only: ms after the pointer leaves before it closes. Long enough to cross the gap to the content."
+        }
+      ]
+    },
+    "PopoverTriggerProps": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"button\">, \"id\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Render your own element (e.g. your <Button>) instead of a <button>."
+        }
+      ]
+    },
+    "PopoverAnchorProps": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Use your own element instead of a <div>."
+        }
+      ]
+    },
+    "PopoverContentProps": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"popover\" | \"id\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "side",
+          "type": "Side",
+          "required": false,
+          "default": "\"bottom\"",
+          "description": "Side of the anchor to open on. Flips to the opposite side if it doesn't fit."
+        },
+        {
+          "name": "align",
+          "type": "Align",
+          "required": false,
+          "default": "\"center\"",
+          "description": "Alignment along the anchor's edge."
+        },
+        {
+          "name": "sideOffset",
+          "type": "number",
+          "required": false,
+          "default": "8",
+          "description": "Gap between anchor and content, in px."
+        },
+        {
+          "name": "collisionPadding",
+          "type": "number",
+          "required": false,
+          "default": "8",
+          "description": "Minimum distance kept from the viewport edges, in px."
+        },
+        {
+          "name": "focusOnOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "true with `clickToOpen`, false for hover (opening it by hovering must not steal focus)",
+          "description": "Move focus into the content when it opens (to `autofocus`, else the first focusable element, else the content itself). Turn it off for popovers that only display information next to the thing you're using."
+        }
+      ]
+    },
+    "PopoverCloseProps": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "usePopover": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "Read and control the nearest <Popover> from anywhere inside it.",
+      "tags": {}
+    },
+    "Popover": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "Floating, non-modal content anchored to an element. For lists of actions, use <Dropdown>. For a blocking modal, use <Dialog>. It renders in the browser's top layer via the Popover API, in place: no portal, no layer name, no z-index. Anything shown after it (a <Dropdown>, a nested <Popover>) stacks above it automatically, and it works inside a modal <Dialog>. It anchors to <Popover.Trigger>, or to <Popover.Anchor> if you render one (use that when the thing it points at isn't what opens it). It opens on hover by default, and keyboard focus on the trigger opens it too. Content you can interact with stays open while the pointer is on it, or while focus is inside it. Add `clickToOpen` for the click-to-toggle behavior.",
+      "tags": {
+        "example": "// Click <Popover clickToOpen> <Popover.Trigger>Share</Popover.Trigger> <Popover.Content aria-label=\"Share\" className=\"w-72 p-4\"> <ShareForm /> </Popover.Content> </Popover>"
+      }
+    },
+    "PopoverTrigger": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "The element that opens the popover: on hover or keyboard focus by default, on click with `<Popover clickToOpen>`. Escape closes it.",
+      "tags": {}
+    },
+    "PopoverAnchor": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "Optional. Positions the content against this element instead of the trigger. Needed when the popover points at something that isn't what opens it.",
+      "tags": {
+        "example": "<Popover clickToOpen> <Popover.Trigger>Explain</Popover.Trigger> <Popover.Anchor asChild><p>Highlighted text</p></Popover.Anchor> <Popover.Content>Definition</Popover.Content> </Popover>"
+      }
+    },
+    "PopoverContent": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "The floating panel. Children are only mounted while it is open. Give it an accessible name with `aria-label` or `aria-labelledby`. Closes on: Escape (focus returns to the trigger), a press outside, focus moving outside by keyboard, or the anchor scrolling out of view. Pressing the anchor or the content does not close it. When opened by hover, also when the pointer has left the trigger and the content (unless focus is inside the content). Unstyled, apart from what placing it needs. Style hooks: `data-slot` (`popover-trigger`, `popover-anchor`, `popover-content`, `popover-close`), `data-state=\"open|closed\"`, `data-side=\"top|bottom|left|right\"`, and the CSS variables `--anchor-width`, `--available-height`, `--available-width`. It is a native popover, so a skin can animate its entrance with `:popover-open` and `@starting-style`.",
+      "tags": {}
+    },
+    "PopoverClose": {
+      "file": "components/ui/popover/popover.components.tsx",
+      "description": "Closes the popover when clicked.",
+      "tags": {}
+    }
+  }
+}

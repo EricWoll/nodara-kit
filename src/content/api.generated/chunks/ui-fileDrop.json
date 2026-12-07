@@ -1,0 +1,344 @@
+{
+  "interfaces": {
+    "FileDropEvent": {
+      "file": "components/ui/fileDrop/fileDrop.components.tsx",
+      "description": "What one drop, pick or paste came to.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "accepted",
+          "type": "File[]",
+          "required": true,
+          "default": null,
+          "description": "The files that were taken, in order. They have been added to what is held."
+        },
+        {
+          "name": "rejected",
+          "type": "FileRejection[]",
+          "required": true,
+          "default": null,
+          "description": "The files that were turned away, with the reasons."
+        },
+        {
+          "name": "source",
+          "type": "FileSource",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "FileDropProps": {
+      "file": "components/ui/fileDrop/fileDrop.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"defaultValue\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "readonly File[]",
+          "required": false,
+          "default": null,
+          "description": "The files held, controlled. Pair it with `onValueChange`."
+        },
+        {
+          "name": "defaultValue",
+          "type": "readonly File[]",
+          "required": false,
+          "default": "[]",
+          "description": "The files to start with, when uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(files: File[]) => void",
+          "required": false,
+          "default": null,
+          "description": "The files held changed: some were added, or let go of with `remove()` or `clear()`. It carries the whole list. A controlled list that doesn't update `value` stays as it was."
+        },
+        {
+          "name": "onFiles",
+          "type": "(event: FileDropEvent) => void",
+          "required": false,
+          "default": null,
+          "description": "Files arrived, by drop, picker or paste, and were sorted. It runs once per arrival, even if every file was turned away, so it is the place to upload, or to show why. Wait for it, not for `onValueChange`, to react to only what is new."
+        },
+        {
+          "name": "accept",
+          "type": "FileAccept",
+          "required": false,
+          "default": "\"any file\"",
+          "description": "What types are accepted, as in `<input accept>`: `\".pdf\"`, `\"image/png\"`, `\"image/*\"`, separated by commas (or a list of them). It is also given to the picker, so the picker starts out showing only those."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Several files can be held, and new ones are added. Without it a new file replaces the old one."
+        },
+        {
+          "name": "maxFiles",
+          "type": "number",
+          "required": false,
+          "default": "Infinity",
+          "description": "The most files held at once, counting those already held. Only with `multiple`."
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "required": false,
+          "default": "Infinity",
+          "description": "The largest a file can be, in bytes."
+        },
+        {
+          "name": "minSize",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "The smallest a file can be, in bytes. Use `1` to turn away empty files."
+        },
+        {
+          "name": "allowDuplicates",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "The same file can be held twice. By default it is turned away as a `\"duplicate\"`."
+        },
+        {
+          "name": "validate",
+          "type": "(file: File) => FileValidation",
+          "required": false,
+          "default": null,
+          "description": "Your own rule. Return a reason to turn the file away (it arrives in `rejections`), or nothing to take it."
+        },
+        {
+          "name": "directories",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "A dropped folder is opened and the files in it are taken, each with its path in `webkitRelativePath`. Without it a dropped folder is turned away (`\"directory\"`): it can't be read as a file. It also gives `<FileDrop.Trigger directory>` a folder picker to open."
+        },
+        {
+          "name": "paste",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Files pasted (a screenshot, a file copied in a file manager) are taken as if dropped, when focus is in the zone, or anywhere with `page`. A paste of text into a field is left to the field."
+        },
+        {
+          "name": "page",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Take drops anywhere on the page, not only on the zone, and show the drag everywhere: the zone is then the place to put an overlay (`<FileDrop.Indicator>`). It also stops a file dropped beside the zone from making the browser leave the page to open it."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Nothing can be dropped, picked or pasted, and the browser does what it does without us."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The name the files go under when a form is sent. Without one they aren't part of it."
+        },
+        {
+          "name": "form",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The `id` of a form that isn't an ancestor, as on any input."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "The form can't be sent without a file. It is the file input that says so."
+        },
+        {
+          "name": "capture",
+          "type": "boolean | \"user\" | \"environment\"",
+          "required": false,
+          "default": null,
+          "description": "On a phone, take the picture with the camera: `\"user\"` is the front one, `\"environment\"` the back."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render as the one child element, for a zone of your own markup."
+        }
+      ]
+    },
+    "FileDropTriggerProps": {
+      "file": "components/ui/fileDrop/fileDrop.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "directory",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Open the folder picker, to choose a folder in place of files. It needs `directories` on `<FileDrop>`."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render as the one child element, for a button of your own, or a bigger target."
+        }
+      ]
+    },
+    "FileDropIndicatorProps": {
+      "file": "components/ui/fileDrop/fileDrop.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "when",
+          "type": "\"dragging\" | \"accepting\" | \"rejecting\"",
+          "required": false,
+          "default": "\"dragging\"",
+          "description": "When it is shown. `\"dragging\"` is whenever files are over the zone, `\"accepting\"` is when none of them look like they'll be turned away, `\"rejecting\"` is when some do."
+        },
+        {
+          "name": "forceMount",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keep it in the page when it isn't shown, with `data-active` off, to animate it in and out."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render as the one child element."
+        }
+      ]
+    },
+    "FileDropContextValue": {
+      "file": "components/ui/fileDrop/fileDrop.contexts.tsx",
+      "description": "What `<FileDrop>` shares with everything inside it. It changes when the files, the rejections or the drag do.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "files",
+          "type": "readonly File[]",
+          "required": true,
+          "default": null,
+          "description": "The files held now: accepted ones, in the order they came."
+        },
+        {
+          "name": "rejections",
+          "type": "readonly FileRejection[]",
+          "required": true,
+          "default": null,
+          "description": "The files the last drop, pick or paste turned away, and why. Empty after one that turned none away, and after `clear()`."
+        },
+        {
+          "name": "isDragging",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Files are being dragged over the zone (over the page, with `page`)."
+        },
+        {
+          "name": "isRejecting",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "...and some of them probably won't be taken: there is no room for them, or their type isn't accepted. Only what the browser tells during a drag is known: a file too big, or one with a wrong extension, is turned away at the drop. Use it to style, never to stop anything."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "open",
+          "type": "(options?: { directory?: boolean }) => void",
+          "required": true,
+          "default": null,
+          "description": "Open the file picker, or with `directory`, the folder picker. It must come from a click or a key press, like any picker."
+        },
+        {
+          "name": "remove",
+          "type": "(file: File) => void",
+          "required": true,
+          "default": null,
+          "description": "Let go of a file. It goes through `onValueChange` like everything else."
+        },
+        {
+          "name": "clear",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Let go of every file, and forget the rejections."
+        },
+        {
+          "name": "clearRejections",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Forget the rejections, once they have been shown."
+        }
+      ]
+    }
+  },
+  "components": {
+    "FileDrop": {
+      "file": "components/ui/fileDrop/fileDrop.components.tsx",
+      "description": "A place that takes files, dropped on it, picked with a button or pasted, with no styling of its own. It does the parts that are hard to get right and leaves what it looks like to you: the drag state that doesn't flicker over children, the rules (types, sizes, how many, duplicates), folders, and a real file input that stays in step so it works inside a plain `<form>`. It holds the files, so a list of them is yours to draw (`useFileDrop()`), and it tells you what it did: `onFiles` for each arrival, `onValueChange` for the list. Its parts are `FileDrop.Trigger`, a button that opens the picker, and `FileDrop.Indicator`, which is there only while files are over the zone. The state is on the element for styling: `data-dragging`, `data-rejecting`, `data-disabled`, `data-filled`. Style hooks: `data-slot=\"file-drop\"` on the zone, `file-drop-trigger` and `file-drop-indicator` on its parts (the hidden file inputs beside it are `file-drop-input`). The zone itself isn't a control: a keyboard or screen reader user gets in through the trigger, which is a button. Say what is accepted in text near it, and put the result (the list, the errors) in an element with `role=\"status\"`, so that it is announced.",
+      "tags": {
+        "example": "// Part of a form: the files are sent under `name`, and `required` stops the submit without one. <form action={save}> <FileDrop name=\"avatar\" accept=\"image/*\" required> <FileDrop.Trigger>Choose a picture</FileDrop.Trigger> </FileDrop> </form>"
+      }
+    },
+    "FileDropTrigger": {
+      "file": "components/ui/fileDrop/fileDrop.components.tsx",
+      "description": "The button that opens the file picker. It is how a keyboard or screen reader user adds files, and how anyone does on a phone, so it should always be there. It can be as large as you like: `<FileDrop.Trigger className=\"block w-full\">` makes the whole zone a button.",
+      "tags": {
+        "example": "<FileDrop directories> <FileDrop.Trigger>Choose files</FileDrop.Trigger> <FileDrop.Trigger directory>Choose a folder</FileDrop.Trigger> </FileDrop>"
+      }
+    },
+    "FileDropIndicator": {
+      "file": "components/ui/fileDrop/fileDrop.components.tsx",
+      "description": "Something that is only there while files are being dragged over the zone: a \"Drop to upload\" message, or a covering overlay with `<FileDrop page>`. Use two, with `when`, to say something else when the files won't be taken.",
+      "tags": {
+        "example": "<FileDrop page accept=\"image/*\"> <FileDrop.Indicator className=\"fixed inset-0 grid place-items-center bg-white/80\">Drop to upload</FileDrop.Indicator> <FileDrop.Indicator when=\"rejecting\" className=\"fixed inset-x-0 top-0\">Only pictures, please</FileDrop.Indicator> </FileDrop>"
+      }
+    },
+    "useFileDropContext": {
+      "file": "components/ui/fileDrop/fileDrop.contexts.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "useFileDrop": {
+      "file": "components/ui/fileDrop/fileDrop.contexts.tsx",
+      "description": "For components inside a `<FileDrop>`: the files it holds, what it turned away, whether files are being dragged over it, and the means to open the picker or let go of a file. Your own file list, error message or \"browse\" button reads from here.",
+      "tags": {
+        "example": "function FileList() { const { files, remove } = useFileDrop(); return ( <ul> {files.map((file) => ( <li key={`${file.name}${file.lastModified}`}> {file.name} <button onClick={() => remove(file)}>Remove</button> </li> ))} </ul> ); }"
+      }
+    }
+  }
+}

@@ -1,0 +1,93 @@
+import type { ComponentDoc } from "../types";
+
+export const breadcrumb: ComponentDoc = {
+  slug: "breadcrumb",
+  name: "Breadcrumb",
+  icon: "breadcrumb",
+  tagline: "The path to the current page, that fits whatever box it is in.",
+  intro: [
+    "Pass the trail as `items`, root first and the current page last. The component measures its levels once, and from then on a resize is arithmetic on those numbers: the middle levels fold into a “…” just as far as needed, and whatever still doesn’t fit is truncated with an ellipsis and shows its full name on hover.",
+    "It only depends on the width it is given, not on the window, so it works in sidebars, dialogs and flex rows. The one above this page’s title is this component: its last level has a menu of every other component.",
+  ],
+  file: "components/ui/breadcrumb/breadcrumb.components.tsx",
+  importNames: ["Breadcrumb"],
+  parts: [
+    { name: "Breadcrumb", interfaces: ["BreadcrumbProps"] },
+    { name: "BreadcrumbItemData", interfaces: ["BreadcrumbItemData"] },
+    { name: "BreadcrumbSibling", interfaces: ["BreadcrumbSibling"] },
+    { name: "breadcrumbsFromPath", interfaces: ["BreadcrumbsFromPathOptions"] },
+    { name: "BreadcrumbProvider", interfaces: ["BreadcrumbProviderProps", "BreadcrumbDefaults"] },
+    { name: "BreadcrumbLabels", interfaces: ["BreadcrumbLabels"] },
+    { name: "BreadcrumbClassNames", interfaces: ["BreadcrumbClassNames"] },
+    { name: "BreadcrumbLink", interfaces: ["BreadcrumbLinkProps"] },
+    { name: "BreadcrumbEllipsis", interfaces: ["BreadcrumbEllipsisProps"] },
+    { name: "useBreadcrumbFit", interfaces: ["UseBreadcrumbFitOptions"] },
+  ],
+  sections: [
+    {
+      id: "breadcrumb/basic",
+      title: "A trail",
+      text: "Each item has a `label` and usually an `href`. The last one is the current page: it renders as text with `aria-current=\"page\"`. A level can have an `icon`, and `hideLabel` keeps only the icon on screen while screen readers still hear the name. `onItemClick` runs for every level, including the ones inside menus.",
+      uses: ["items", "icon", "hideLabel", "onItemClick"],
+    },
+    {
+      id: "breadcrumb/collapse",
+      title: "Fits the box it is in",
+      text: "Drag the slider. The trail hides the levels next to the root first, because the pages closest to where you are matter most, and only as many as it has to. When even that is not enough it becomes “… / current page”, and then the labels truncate. There are no breakpoints: the width of the box is the only input.",
+      uses: ["collapse", "maxItemWidth", "itemsBefore", "itemsAfter"],
+    },
+    {
+      id: "breadcrumb/ellipsis",
+      title: "Menu or expand",
+      text: "The “…” opens a menu of the hidden levels by default; with `ellipsis=\"expand\"` it shows the whole trail in place instead, wrapping onto more lines, and moves focus to the first revealed level. `maxItems` caps how many levels show whatever the width, and since it needs no measuring, the server renders it already collapsed.",
+      uses: ["ellipsis", "maxItems", "itemsBefore", "itemsAfter", "expanded"],
+    },
+    {
+      id: "breadcrumb/siblings",
+      title: "Other pages at this level",
+      text: "Give a level `siblings` and a small chevron after it opens a menu of its neighbours, the way file managers and cloud consoles do. The row that matches the level’s `href` is marked as current, and a row can be `disabled` or run `onSelect` instead of linking.",
+      uses: ["siblings", "onItemClick"],
+    },
+    {
+      id: "breadcrumb/path",
+      title: "From the URL",
+      text: "`breadcrumbsFromPath(pathname)` turns a path into items, so a file-based router gets breadcrumbs with no per-page work. Segments are decoded and turned into sentence case; `labels` overrides them by full path or segment, and `basePath`, `hide` and route groups like `(marketing)` are handled.",
+      uses: ["items"],
+    },
+    {
+      id: "breadcrumb/provider",
+      title: "Your router, set once",
+      text: "`BreadcrumbProvider` sets the link component, separator and translations for every breadcrumb below it, and a prop on a single breadcrumb still wins. `linkComponent` takes anything that accepts `href`, Next.js’s `Link` among them; for a router that calls it something else, as React Router’s `Link` calls it `to`, use `renderLink`. The Code tab has both. The preview runs the Next.js one, with real links to sections of this page.",
+      uses: ["linkComponent", "renderLink", "separator", "labels"],
+      react: true,
+    },
+    {
+      id: "breadcrumb/styling",
+      title: "Separators, type size and your own parts",
+      text: "`separator` is a preset (`chevron`, `slash`, `dot`, `arrow`) or any element. The trail takes the font size of its `<nav>` and its gaps and icons are in `em`, so a `text-xs` or `text-base` class scales everything together. Every part has a `data-slot` to style, and `classNames` reaches each inner part with classes. For full control, compose the trail by hand from `Breadcrumb.Item`, `.Link`, `.Page`, `.Separator` and `.Ellipsis`, for instance to hang your own menu on the “…”.",
+      uses: ["separator", "classNames"],
+    },
+    {
+      id: "breadcrumb/seo",
+      title: "Structured data",
+      text: "`structuredData` adds schema.org `BreadcrumbList` JSON-LD next to the nav, which search engines use to show the trail in results. Pass the site’s origin so the URLs are absolute. The same data is available from `breadcrumbJsonLd()` if you want it in your page’s `<head>`.",
+      uses: ["structuredData"],
+    },
+  ],
+  keyboard: [
+    ["Tab", "Move through the links. Levels hidden behind the “…” are skipped until you open it."],
+    ["Enter, Space, ArrowDown", "On the “…” or a level’s chevron: open the menu and focus its first row."],
+    ["ArrowUp, ArrowDown, Home, End", "Move through a menu. Typing jumps to a matching row."],
+    ["Escape", "Close the menu and return focus to the button that opened it."],
+  ],
+  notes: [
+    "The `<nav>` needs a width to measure: put it in a block parent, or give it `min-w-0` in a flex row. It fills its container by default, so it never depends on its own content width.",
+    "Every level stays in the DOM, and collapsing only toggles an attribute: on a resize nothing mounts or unmounts, and nothing at all is touched while the answer stays the same. React is only told when the set of hidden levels changes, and that update is applied before the browser paints, so there is no flash of overflow.",
+    "Widths are measured when the items or separator change, when a web font finishes loading, and when the font size changes along with the width, in one batch. Give a level a `key` if its label is not a string and the trail can change.",
+    "Server rendering shows every level (the labels truncate until the page hydrates), except with `maxItems`, which is applied on the server too.",
+    "The current page is never hidden. Screen readers get a labelled `nav` landmark with an ordered list, the current page is announced as such, and separators are hidden from them.",
+    "Layout uses logical properties, so right-to-left pages work, and the chevron separator mirrors itself.",
+    "The menus are `Dropdown`s: they use the Popover API, so they open above everything, including inside a modal `Dialog`.",
+  ],
+  related: ["dropdown", "navbar", "tabs"],
+};

@@ -1,0 +1,27 @@
+/* Select: the docs site look. Its trigger and list are also Dropdown parts, which have a look of their own (dropdown.css). */
+@layer components {
+  /* The default content: the label and the arrow, on both ends. */
+  [data-slot~="select-trigger"]:has(> [data-slot="select-value"]) {
+    @apply inline-flex items-center justify-between gap-2;
+  }
+
+  [data-slot="select-value"] {
+    @apply truncate;
+  }
+
+  [data-slot~="select-trigger"][data-placeholder] > [data-slot="select-value"] {
+    @apply text-zinc-500;
+  }
+
+  [data-slot="select-chevron"] {
+    @apply shrink-0;
+  }
+
+  [data-slot="select-chevron-icon"] {
+    @apply size-4;
+  }
+
+  [data-slot~="select-item"][data-selected="true"] {
+    @apply font-medium;
+  }
+}

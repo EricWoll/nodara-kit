@@ -1,0 +1,8 @@
+/* Popover: the docs site look. Dropdown, Select, Autocomplete and the navigation bar's flyout are popovers too. */
+@layer components {
+  [data-slot~="popover-content"] {
+    @apply rounded-lg border border-zinc-200 bg-white text-zinc-800 shadow-lg outline-none;
+    /* Enter animation only: nothing to unmount-wait on close. */
+    @apply transition-[opacity,scale] duration-100 starting:open:scale-95 starting:open:opacity-0 motion-reduce:transition-none;
+  }
+}

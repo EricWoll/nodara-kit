@@ -1,0 +1,11 @@
+/* Progress: the docs site look. */
+@layer components {
+  [data-slot="progress"] {
+    @apply relative h-2 w-full bg-gray-200;
+  }
+
+  [data-slot="progress-indicator"] {
+    @apply bg-blue-500 transition-[translate] duration-200 ease-out motion-reduce:transition-none;
+    @apply data-[state=indeterminate]:animate-pulse motion-reduce:data-[state=indeterminate]:animate-none;
+  }
+}

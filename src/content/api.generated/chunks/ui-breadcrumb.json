@@ -1,0 +1,861 @@
+{
+  "interfaces": {
+    "BreadcrumbListProps": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"ol\">"
+      ],
+      "native": "ol",
+      "props": []
+    },
+    "BreadcrumbItemProps": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"li\">"
+      ],
+      "native": "li",
+      "props": []
+    },
+    "BreadcrumbLinkProps": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"a\">"
+      ],
+      "native": "a",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Render your own element (e.g. your router's `<Link>`) instead of an `<a>`."
+        }
+      ]
+    },
+    "BreadcrumbPageProps": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"span\">"
+      ],
+      "native": "span",
+      "props": []
+    },
+    "BreadcrumbSeparatorProps": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"span\">"
+      ],
+      "native": "span",
+      "props": []
+    },
+    "BreadcrumbEllipsisProps": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": []
+    },
+    "BreadcrumbClassNames": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "list",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "item",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "link",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "separator",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ellipsis",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "siblingsTrigger",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "menu",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "menuItem",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "BreadcrumbProps": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"nav\">, \"children\">"
+      ],
+      "native": "nav",
+      "props": [
+        {
+          "name": "items",
+          "type": "readonly BreadcrumbItemData[]",
+          "required": false,
+          "default": null,
+          "description": "The trail, root first, current page last. The component measures and collapses it for you. Pass either `items` or `children`."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Compose the trail by hand from `Breadcrumb.Item`, `.Link`, `.Page`, `.Separator` and `.Ellipsis`. Nothing is measured or collapsed."
+        },
+        {
+          "name": "separator",
+          "type": "BreadcrumbSeparatorPreset | ReactNode",
+          "required": false,
+          "default": "\"chevron\"",
+          "description": "The mark between levels: `\"chevron\"`, `\"slash\"`, `\"dot\"`, `\"arrow\"`, or any element."
+        },
+        {
+          "name": "collapse",
+          "type": "\"auto\" | \"never\"",
+          "required": false,
+          "default": "\"auto\"",
+          "description": "What to do when the trail is wider than its container. - `\"auto\"`: hide the middle levels behind a \"…\" just as much as needed. - `\"never\"`: never measure; levels only truncate. `maxItems` still applies."
+        },
+        {
+          "name": "maxItems",
+          "type": "number",
+          "required": false,
+          "default": "Infinity",
+          "description": "The most levels to show, however much room there is. Also the way to collapse on the server: it needs no measuring, so the first paint is right."
+        },
+        {
+          "name": "itemsBefore",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Leading levels kept visible the longest. Set `0` to let the root collapse too."
+        },
+        {
+          "name": "itemsAfter",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "Trailing levels kept visible the longest. The current page is always kept."
+        },
+        {
+          "name": "ellipsis",
+          "type": "\"menu\" | \"expand\"",
+          "required": false,
+          "default": "\"menu\"",
+          "description": "What the \"…\" does. - `\"menu\"`: opens a menu of the hidden levels. - `\"expand\"`: shows the whole trail in place, wrapping onto more lines."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Controlled: the trail has been expanded (see `ellipsis=\"expand\"`)."
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Initial expanded state when uncontrolled."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the user expands the trail. Set `expanded` back to `false` to collapse it again."
+        },
+        {
+          "name": "maxItemWidth",
+          "type": "string",
+          "required": false,
+          "default": "\"16rem\"",
+          "description": "The widest an ancestor level may be before its label is truncated. Any CSS length. The current page may use the full width."
+        },
+        {
+          "name": "linkComponent",
+          "type": "ElementType<BreadcrumbLinkRenderProps>",
+          "required": false,
+          "default": null,
+          "description": "Link component that takes `href`, such as Next.js `Link`. Set it once for the whole app with `<BreadcrumbProvider>`."
+        },
+        {
+          "name": "renderLink",
+          "type": "BreadcrumbRenderLink",
+          "required": false,
+          "default": null,
+          "description": "Full control over how a link is rendered. Wins over `linkComponent`."
+        },
+        {
+          "name": "onItemClick",
+          "type": "(item: BreadcrumbItemData, index: number, event: MouseEvent<HTMLElement>) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when a level is chosen, from the trail or from a menu. For analytics."
+        },
+        {
+          "name": "structuredData",
+          "type": "boolean | { baseUrl?: string }",
+          "required": false,
+          "default": "false",
+          "description": "Also emit schema.org `BreadcrumbList` JSON-LD, which search engines use to show the trail in results. Pass an object to give the site URL."
+        },
+        {
+          "name": "labels",
+          "type": "BreadcrumbLabels",
+          "required": false,
+          "default": null,
+          "description": "Translations of the built-in labels."
+        },
+        {
+          "name": "classNames",
+          "type": "BreadcrumbClassNames",
+          "required": false,
+          "default": null,
+          "description": "Classes for the inner parts. `className` goes on the `<nav>`."
+        }
+      ]
+    },
+    "BreadcrumbLinkRenderProps": {
+      "file": "components/ui/breadcrumb/breadcrumb.contexts.tsx",
+      "description": "The props handed to `renderLink`: everything a link needs, ready to spread.",
+      "extends": [
+        "Omit<ComponentProps<\"a\">, \"href\" | \"ref\">"
+      ],
+      "native": "a",
+      "props": [
+        {
+          "name": "href",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "BreadcrumbLabels": {
+      "file": "components/ui/breadcrumb/breadcrumb.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "navigation",
+          "type": "string",
+          "required": false,
+          "default": "\"Breadcrumb\"",
+          "description": "Name of the navigation landmark."
+        },
+        {
+          "name": "more",
+          "type": "(count: number) => string",
+          "required": false,
+          "default": "(count) => `Show ${count} more levels`",
+          "description": "Name of the \"…\" button."
+        },
+        {
+          "name": "siblings",
+          "type": "(name: string) => string",
+          "required": false,
+          "default": "(name) => `Other pages at ${name}`",
+          "description": "Name of the chevron button that opens a level's siblings."
+        }
+      ]
+    },
+    "BreadcrumbDefaults": {
+      "file": "components/ui/breadcrumb/breadcrumb.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "linkComponent",
+          "type": "ElementType<BreadcrumbLinkRenderProps>",
+          "required": false,
+          "default": null,
+          "description": "Link component that takes `href`, such as Next.js `Link`."
+        },
+        {
+          "name": "renderLink",
+          "type": "BreadcrumbRenderLink",
+          "required": false,
+          "default": null,
+          "description": "Full control over link rendering. Wins over `linkComponent`."
+        },
+        {
+          "name": "separator",
+          "type": "BreadcrumbSeparatorPreset | ReactNode",
+          "required": false,
+          "default": "\"chevron\"",
+          "description": ""
+        },
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Origin for structured data, e.g. `\"https://example.com\"`."
+        },
+        {
+          "name": "labels",
+          "type": "BreadcrumbLabels",
+          "required": false,
+          "default": null,
+          "description": "Translations."
+        }
+      ]
+    },
+    "BreadcrumbProviderProps": {
+      "file": "components/ui/breadcrumb/breadcrumb.contexts.tsx",
+      "description": "",
+      "extends": [
+        "BreadcrumbDefaults"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "UseBreadcrumbFitOptions": {
+      "file": "components/ui/breadcrumb/breadcrumb.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "How many items there are."
+        },
+        {
+          "name": "measureKey",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Changes whenever the items' widths could have changed (labels, icons, separator). The widths are measured again when it does, and when the trail's font size changes along with its width."
+        },
+        {
+          "name": "collapse",
+          "type": "\"auto\" | \"never\"",
+          "required": false,
+          "default": "\"auto\"",
+          "description": "`\"auto\"` measures and collapses to fit. `\"never\"` only applies `maxItems`, which needs no measuring and works on the server."
+        },
+        {
+          "name": "itemsBefore",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": ""
+        },
+        {
+          "name": "itemsAfter",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": ""
+        },
+        {
+          "name": "maxItems",
+          "type": "number",
+          "required": false,
+          "default": "Infinity",
+          "description": ""
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show everything and stop measuring (the trail has been expanded)."
+        }
+      ]
+    },
+    "UseBreadcrumbFitResult": {
+      "file": "components/ui/breadcrumb/breadcrumb.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "rootRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": true,
+          "default": null,
+          "description": "Put on the element whose width is the room available (the `<nav>`)."
+        },
+        {
+          "name": "listRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": true,
+          "default": null,
+          "description": "Put on the list. Its children must be the items in order, each marked `data-bc-item`, plus one entry marked `data-bc-ellipsis`. Collapsed entries carry `data-collapsed`."
+        },
+        {
+          "name": "fit",
+          "type": "BreadcrumbFit",
+          "required": true,
+          "default": null,
+          "description": "The run of items to hide."
+        }
+      ]
+    },
+    "Measured": {
+      "file": "components/ui/breadcrumb/breadcrumb.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "items",
+          "type": "number[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ellipsis",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "BreadcrumbSibling": {
+      "file": "components/ui/breadcrumb/breadcrumb.tools.ts",
+      "description": "One entry of the menu that opens from a breadcrumb's chevron.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": "What to show in the menu."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Where it goes. Without it the row only runs `onSelect`."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Leading icon."
+        },
+        {
+          "name": "onSelect",
+          "type": "(event: MouseEvent<HTMLElement>) => void",
+          "required": false,
+          "default": null,
+          "description": "Runs when the row is chosen. Call `event.preventDefault()` to cancel navigation."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Skip in keyboard navigation and ignore clicks."
+        },
+        {
+          "name": "current",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Mark it as the page you are on (check mark, `aria-current`). By default the row whose `href` equals the item's own `href` is marked."
+        }
+      ]
+    },
+    "BreadcrumbItemData": {
+      "file": "components/ui/breadcrumb/breadcrumb.tools.ts",
+      "description": "One level of the trail.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": "What to show. Keep it short: long labels are truncated with an ellipsis."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Where it goes. Leave it out for a level that is not a page (a plain label)."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Plain-text name. Used for structured data, tooltips and accessible names when `label` is not a string."
+        },
+        {
+          "name": "key",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Stable identity. Give one if `label` is not a string and the trail can change."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Leading icon. Decorative: it is hidden from screen readers."
+        },
+        {
+          "name": "hideLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show only the icon and keep the label for screen readers and the tooltip. Meant for a \"Home\" level."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Native tooltip. By default a truncated label shows its full text on hover or focus, and an untruncated one shows nothing."
+        },
+        {
+          "name": "current",
+          "type": "boolean",
+          "required": false,
+          "default": "true for the last item",
+          "description": "Marks this level as the current page (`aria-current=\"page\"`)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show it as unavailable: not focusable, not clickable."
+        },
+        {
+          "name": "onClick",
+          "type": "(event: MouseEvent<HTMLElement>) => void",
+          "required": false,
+          "default": null,
+          "description": "Runs when the level is clicked. Without an `href` it makes the level a button."
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Link target, e.g. `\"_blank\"`. `rel=\"noopener noreferrer\"` is added for `\"_blank\"`."
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Link `rel`."
+        },
+        {
+          "name": "siblings",
+          "type": "readonly BreadcrumbSibling[]",
+          "required": false,
+          "default": null,
+          "description": "Other pages at this level. Adds a small chevron button after the level that opens a menu of them (the way file managers and cloud consoles do)."
+        },
+        {
+          "name": "data",
+          "type": "unknown",
+          "required": false,
+          "default": null,
+          "description": "Anything of your own, passed back to `renderLink`."
+        }
+      ]
+    },
+    "BreadcrumbFit": {
+      "file": "components/ui/breadcrumb/breadcrumb.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "start",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Index of the first collapsed item."
+        },
+        {
+          "name": "end",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "One past the last collapsed item. `start === end` means nothing is collapsed."
+        }
+      ]
+    },
+    "FitBreadcrumbsInput": {
+      "file": "components/ui/breadcrumb/breadcrumb.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "widths",
+          "type": "readonly number[]",
+          "required": true,
+          "default": null,
+          "description": "Width of each item in px, including its trailing separator."
+        },
+        {
+          "name": "ellipsisWidth",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Width of the \"…\" entry in px, including its trailing separator."
+        },
+        {
+          "name": "available",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Room in px. `Infinity` means \"no width limit\": only `maxItems` applies."
+        },
+        {
+          "name": "itemsBefore",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Leading items to keep for as long as possible."
+        },
+        {
+          "name": "itemsAfter",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Trailing items to keep for as long as possible. The last one is never collapsed."
+        },
+        {
+          "name": "maxItems",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Most items that may stay visible, whatever the width. `Infinity` for no limit."
+        }
+      ]
+    },
+    "BreadcrumbsFromPathOptions": {
+      "file": "components/ui/breadcrumb/breadcrumb.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "home",
+          "type": "false | string | Partial<BreadcrumbItemData>",
+          "required": false,
+          "default": "{ label: \"Home\" }",
+          "description": "The first level. `false` leaves it out, a string is its label, an object is the whole item (its `href` defaults to the base path)."
+        },
+        {
+          "name": "labels",
+          "type": "| Readonly<Record<string, ReactNode>> | ((segment: string, info: { path: string; index: number; segments: readonly string[] }) => ReactNode | undefined)",
+          "required": false,
+          "default": null,
+          "description": "Better labels than the URL gives. Either a map, keyed by the full path (`\"/docs/api\"`) or by the segment (`\"api\"`), the path winning, or a function. Return `undefined` to fall back to the automatic label."
+        },
+        {
+          "name": "basePath",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "A prefix to drop first, such as a locale or Next.js `basePath`. Kept in the links."
+        },
+        {
+          "name": "hide",
+          "type": "readonly (string | RegExp)[]",
+          "required": false,
+          "default": "[]",
+          "description": "Segments to leave out, by exact name or pattern. Route groups like `(marketing)` are always left out."
+        },
+        {
+          "name": "format",
+          "type": "(segment: string) => string",
+          "required": false,
+          "default": "sentence case: `getting-started` -> `Getting started`",
+          "description": "Turn a raw segment into a label."
+        },
+        {
+          "name": "trailingSlash",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Give every link a trailing slash."
+        }
+      ]
+    },
+    "BreadcrumbJsonLdOptions": {
+      "file": "components/ui/breadcrumb/breadcrumb.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "baseUrl",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Origin to make relative `href`s absolute, e.g. `\"https://example.com\"`. Search engines want absolute URLs."
+        }
+      ]
+    }
+  },
+  "components": {
+    "BreadcrumbList": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "The `<ol>`. Needed only when you compose the trail by hand.",
+      "tags": {}
+    },
+    "BreadcrumbItem": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "One `<li>`: a link or the current page, followed by its separator.",
+      "tags": {}
+    },
+    "BreadcrumbLink": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "A link to an ancestor page.",
+      "tags": {
+        "example": "<Breadcrumb.Link href=\"/docs\">Docs</Breadcrumb.Link> <Breadcrumb.Link asChild><NextLink href=\"/docs\">Docs</NextLink></Breadcrumb.Link>"
+      }
+    },
+    "BreadcrumbPage": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "The current page: text, not a link, announced as \"current page\" by screen readers.",
+      "tags": {}
+    },
+    "BreadcrumbSeparator": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "The mark between two levels. Hidden from screen readers, which already announce the list structure. Defaults to a chevron that flips in right-to-left layouts.",
+      "tags": {}
+    },
+    "BreadcrumbEllipsis": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "The \"…\" button for hidden levels. It is a plain button: wrap it in a `<Dropdown.Trigger asChild>` to list the hidden levels, or give it an `onClick` to reveal them.",
+      "tags": {
+        "example": "<Dropdown> <Dropdown.Trigger asChild><Breadcrumb.Ellipsis /></Dropdown.Trigger> <Dropdown.Content>...</Dropdown.Content> </Dropdown>"
+      }
+    },
+    "MenuLinkRow": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "A menu row that is a link. Choosing it always closes the menu, even when a handler called `preventDefault()` to cancel the navigation (a router's own link does exactly that), which would otherwise leave the menu open.",
+      "tags": {}
+    },
+    "Breadcrumb": {
+      "file": "components/ui/breadcrumb/breadcrumb.components.tsx",
+      "description": "A breadcrumb trail. Semantic (`<nav>` + `<ol>`, `aria-current=\"page\"`), responsive without media queries, and fast: the entries are measured once, and a resize is arithmetic on those numbers, with the DOM only touched when the answer changes. When the trail is too wide, the middle levels fold into a \"…\" menu, nearest the root first. Whatever still doesn't fit is truncated with an ellipsis and shows its full name on hover. Collapsing only uses the width the `<nav>` actually gets, so it works in sidebars, dialogs and flex rows just as well as full width. Needs a width to measure: a block parent, or `min-w-0` in a flex row. Unstyled: it keeps only the layout the folding needs. Style hooks: `data-slot` (`breadcrumb` on the `<nav>`, `breadcrumb-list`, `breadcrumb-item`, `breadcrumb-entry` on every link, page and text with `breadcrumb-link`, `breadcrumb-page` or `breadcrumb-text`, `breadcrumb-icon`, `breadcrumb-label`, `breadcrumb-separator`, `breadcrumb-ellipsis`, `breadcrumb-siblings-trigger`, and for the menus `breadcrumb-menu`, `breadcrumb-menu-item`, `breadcrumb-menu-icon`, `breadcrumb-menu-label`, `breadcrumb-menu-check`). A `data-slot` can hold several names, so select with `~=`: `[data-slot~=\"breadcrumb-link\"]`. Also `data-expanded`, `data-collapsed`, and `data-disabled` on a disabled entry. `classNames` reaches each part with classes.",
+      "tags": {
+        "example": "// Other pages at a level <Breadcrumb items={[ { label: \"Projects\", href: \"/projects\" }, { label: \"Website redesign\", siblings: [ { label: \"Website redesign\", href: \"/projects/web\" }, { label: \"Mobile app\", href: \"/projects/app\" }, ], }, ]} />"
+      }
+    },
+    "BreadcrumbProvider": {
+      "file": "components/ui/breadcrumb/breadcrumb.contexts.tsx",
+      "description": "Sets the defaults for every `<Breadcrumb>` below it. Mount it once, in your layout, and each breadcrumb in the app picks up your router link, separator, translations and site URL. A prop on a `<Breadcrumb>` still wins.",
+      "tags": {
+        "example": "<BreadcrumbProvider linkComponent={Link} baseUrl=\"https://example.com\"> {children} </BreadcrumbProvider>"
+      }
+    },
+    "useBreadcrumbDefaults": {
+      "file": "components/ui/breadcrumb/breadcrumb.contexts.tsx",
+      "description": "The defaults from the nearest `<BreadcrumbProvider>`, or `{}`.",
+      "tags": {}
+    },
+    "useBreadcrumbFit": {
+      "file": "components/ui/breadcrumb/breadcrumb.hooks.ts",
+      "description": "Measures every entry once and keeps the arithmetic in memory, so a resize is a subtraction, not a layout. The DOM is only read when the items change or a web font arrives, in one batch: all entries are shown at their natural width for the duration of a synchronous read, which the browser never paints. React is only told when the *answer* changes. Use it directly to build a breadcrumb of your own with the same collapsing.",
+      "tags": {
+        "example": "const { rootRef, listRef, fit } = useBreadcrumbFit({ count: items.length, measureKey: items.map((item) => item.label).join(), });"
+      }
+    }
+  }
+}

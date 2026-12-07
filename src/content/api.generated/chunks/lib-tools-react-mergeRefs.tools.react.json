@@ -1,0 +1,12 @@
+{
+  "interfaces": {},
+  "components": {
+    "mergeRefs": {
+      "file": "lib/tools/react/mergeRefs.tools.react.ts",
+      "description": "Combines several refs into one ref callback: `ref={mergeRefs(mine, forwarded)}`. Object refs, callback refs and `null`/`undefined` are all accepted. Callback refs may return a cleanup function (React 19). The merged ref keeps those, and runs them when the element goes away; a ref that returns none is called with `null` then, as React would have. Dropping a cleanup would leak whatever it releases, for example the observer behind `useResizeObserver()`. Memoise the result (`useMemo`) when the refs are stable: a new function each render makes React detach and re-attach the element every time.",
+      "tags": {
+        "example": "const { ref: sizeRef } = useElementSize(); const merged = useMemo(() => mergeRefs(sizeRef, forwardedRef), [sizeRef, forwardedRef]);"
+      }
+    }
+  }
+}

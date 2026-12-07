@@ -1,0 +1,58 @@
+/* Breadcrumb: the docs site look. Sizes are in em, so the type size of the <nav> scales everything. */
+@layer components {
+  [data-slot~="breadcrumb"] {
+    @apply text-sm text-zinc-500;
+  }
+
+  [data-slot~="breadcrumb-list"] {
+    @apply m-0 list-none p-0 data-expanded:gap-y-1;
+  }
+
+  [data-slot~="breadcrumb-entry"] {
+    @apply gap-[0.4em] rounded-[0.35em] px-[0.4em] py-[0.15em];
+  }
+
+  [data-slot~="breadcrumb-link"]:not([data-disabled]) {
+    @apply cursor-pointer transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400;
+  }
+
+  [data-slot~="breadcrumb-link"][data-disabled] {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  [data-slot~="breadcrumb-page"] {
+    @apply font-medium text-zinc-900;
+  }
+
+  [data-slot~="breadcrumb-separator"] {
+    @apply px-[0.2em] text-zinc-400 select-none [&>svg]:size-[1em];
+  }
+
+  [data-slot~="breadcrumb-icon"] {
+    @apply [&>svg]:size-[1.15em];
+  }
+
+  [data-slot~="breadcrumb-ellipsis"] {
+    @apply inline-flex size-[1.8em] cursor-pointer items-center justify-center rounded-[0.35em] text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 [&>svg]:size-[1.1em];
+  }
+
+  [data-slot~="breadcrumb-siblings-trigger"] {
+    @apply -ms-[0.2em] inline-flex size-[1.6em] cursor-pointer items-center justify-center rounded-[0.35em] text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 [&>svg]:size-[0.95em];
+  }
+
+  [data-slot~="breadcrumb-menu"] {
+    @apply max-w-[min(20rem,calc(100vw-1rem))] text-sm text-zinc-800;
+  }
+
+  [data-slot~="breadcrumb-menu-item"] {
+    @apply [&>svg]:size-4 [&>svg]:shrink-0;
+  }
+
+  [data-slot~="breadcrumb-menu-label"] {
+    @apply flex-1;
+  }
+
+  [data-slot~="breadcrumb-menu-check"] {
+    @apply ms-auto;
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "interfaces": {
+    "AccordionContextValue": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "type",
+          "type": "\"single\" | \"multiple\"",
+          "required": true,
+          "default": null,
+          "description": "Whether one item can be open or several."
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "required": true,
+          "default": null,
+          "description": "The `value` of every open item. With `type=\"single\"` it holds at most one."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Every item is disabled. (An item can also be disabled on its own.)"
+        },
+        {
+          "name": "canClose",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "An open item may be closed. False for the last open one when `collapsible` is off: its trigger is then `aria-disabled`."
+        },
+        {
+          "name": "setItemOpen",
+          "type": "(item: string, open: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": "Open or close an item by its `value`. Opening one in a `single` accordion closes the rest. Calls `onValueChange` if that is a change, and does nothing if `canClose` forbids it."
+        }
+      ]
+    },
+    "AccordionItemContextValue": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The item's `value`. Whether it is open, or disabled, is `useCollapsible()`'s."
+        },
+        {
+          "name": "triggerId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "`id` of the item's trigger, which names its content."
+        }
+      ]
+    },
+    "AccordionProps": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"defaultValue\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "type",
+          "type": "\"single\" | \"multiple\"",
+          "required": false,
+          "default": "\"single\"",
+          "description": "`\"single\"` opens one item and closes the rest, `\"multiple\"` lets any number stay open."
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "required": false,
+          "default": null,
+          "description": "Controlled: the `value` of each open item. An array in both modes; with `type=\"single\"` only the first counts. Pair it with `onValueChange`."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Initially open items when uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string[]) => void",
+          "required": false,
+          "default": null,
+          "description": "Called with the open items whenever they change. Not called on mount."
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Whether an open item can be closed. Off, a `single` accordion always has one open once it has been opened, and a `multiple` one always keeps its last open item. The trigger that can't close says so with `aria-disabled`."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Disable every item. Items can also be disabled one by one."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render your own element (a `<ul>`) instead of a <div>."
+        }
+      ]
+    },
+    "AccordionItemProps": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<CollapsibleProps, \"open\" | \"defaultOpen\" | \"onOpenChange\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Names the item in the accordion's `value`. Unique within it."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "This item's trigger can't be used, and arrow-key navigation skips it. An item that is open stays open."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render your own element (an `<li>`) instead of a <div>."
+        }
+      ]
+    },
+    "AccordionHeaderProps": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"h3\">"
+      ],
+      "native": "h3",
+      "props": [
+        {
+          "name": "level",
+          "type": "1 | 2 | 3 | 4 | 5 | 6",
+          "required": false,
+          "default": "3",
+          "description": "Which heading, so the accordion fits the page's outline: 3 under an `<h2>` section title."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render your own element instead of a heading. Then give it `role=\"heading\"` and an `aria-level`."
+        }
+      ]
+    },
+    "AccordionTriggerProps": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "Everything a <CollapsibleTrigger> takes, except `id`: the accordion sets that, so the content can be named by it.",
+      "extends": [
+        "Omit<CollapsibleTriggerProps, \"id\">"
+      ],
+      "native": "button",
+      "props": []
+    },
+    "AccordionContentProps": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "",
+      "extends": [
+        "CollapsibleContentProps"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "hiddenUntilFound",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keep it hidden in the way that the browser's find-in-page (and a link to an `#anchor` inside it) can still see: a match opens this item, and in a `single` accordion closes the other. Implies `keepMounted`."
+        },
+        {
+          "name": "role",
+          "type": "ComponentProps<\"div\">[\"role\"]",
+          "required": false,
+          "default": null,
+          "description": "What the content is to assistive technology. Left out, it is a `region` named by its trigger with `type=\"single\"`, and has no role with `\"multiple\"`."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useAccordion": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "Read and control the nearest <Accordion> from anywhere inside it.",
+      "tags": {}
+    },
+    "useAccordionItem": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "Read the nearest <AccordionItem>, from inside it.",
+      "tags": {}
+    },
+    "Accordion": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "A stack of <AccordionItem>s, each a section that folds. Built on <Collapsible>, so each item slides, renders its content only while open (`keepMounted` and `hiddenUntilFound` work on <AccordionContent>), and follows the same rules for reduced motion and focus. Keyboard, from a trigger: ArrowDown and ArrowUp move to the next and previous trigger (wrapping), Home and End to the first and last. Disabled items are skipped. Enter and Space toggle, as on any button. Put each trigger in an <AccordionHeader>: a screen reader finds sections by their headings.",
+      "tags": {
+        "example": "// Several open at once, and controlled <Accordion type=\"multiple\" value={open} onValueChange={setOpen}>…</Accordion>"
+      }
+    },
+    "AccordionItem": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "One section: a header with its trigger, and the content. It is a <Collapsible>, with its state kept by the <Accordion>, so `disabled`, `asChild` and the `data-state` and `data-disabled` style hooks work as there. Style the open one with `data-[state=open]:`, or give it `group` and style its parts with `group-data-[state=open]:`. Unstyled. Every part has a `data-slot`: `accordion`, `accordion-item`, `accordion-header`, `accordion-trigger`, `accordion-content`. The item, trigger and content are Collapsibles and also carry `collapsible`, `collapsible-trigger` and `collapsible-content`; a `data-slot` can hold several names, so select with `~=`: `[data-slot~=\"accordion-trigger\"]`.",
+      "tags": {}
+    },
+    "AccordionHeader": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "The heading around a trigger. A screen reader lists and jumps between headings, so a trigger outside one is a button nobody finds. Marked with `data-state` and `data-disabled` like the item.",
+      "tags": {
+        "example": "<AccordionHeader level={2}> <AccordionTrigger>Shipping</AccordionTrigger> </AccordionHeader>"
+      }
+    },
+    "AccordionTrigger": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "The button that opens and closes its item. Everything a <CollapsibleTrigger> does, and it is `aria-disabled` while it is the item that `collapsible={false}` won't let close.",
+      "tags": {}
+    },
+    "AccordionContent": {
+      "file": "components/ui/accordion/accordion.components.tsx",
+      "description": "What an item shows. A <CollapsibleContent>: it is not rendered while closed, it slides, and `keepMounted`, `hiddenUntilFound` and `duration` are its props. With `type=\"single\"` it is a `region` named by its trigger, which is a landmark people can jump to. With `\"multiple\"` it has no role, because any number of landmarks can be open at once and a long list of them is noise. Give `role` yourself to choose.",
+      "tags": {}
+    }
+  }
+}

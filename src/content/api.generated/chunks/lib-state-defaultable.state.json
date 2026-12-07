@@ -1,0 +1,53 @@
+{
+  "interfaces": {
+    "iDefaultable": {
+      "file": "lib/state/defaultable.state.ts",
+      "description": "\"Defaultable\" state: the live value plus the baseline it resets to. State is immutable, so `reset` just points `current` back at `defaults`. No cloning, no deep copies, and unchanged branches keep their identity.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "current",
+          "type": "S",
+          "required": true,
+          "default": null,
+          "description": "What the UI renders from."
+        },
+        {
+          "name": "defaults",
+          "type": "S",
+          "required": true,
+          "default": null,
+          "description": "What `reset` restores."
+        }
+      ]
+    }
+  },
+  "components": {
+    "createDefaultableState": {
+      "file": "lib/state/defaultable.state.ts",
+      "description": "",
+      "tags": {}
+    },
+    "withDefaults": {
+      "file": "lib/state/defaultable.state.ts",
+      "description": "Wraps a plain domain reducer with the shared reset / setDefaults / hydrate behaviour. The domain reducer only ever sees its own actions.",
+      "tags": {}
+    },
+    "useDefaultsActions": {
+      "file": "lib/state/defaultable.state.ts",
+      "description": "Stable reset / setDefaults / hydrate callbacks bound to a dispatch.",
+      "tags": {}
+    },
+    "useLatest": {
+      "file": "lib/state/defaultable.state.ts",
+      "description": "Ref that always holds the latest value. Lets actions expose a stable `getSnapshot()` without subscribing consumers to every state change.",
+      "tags": {}
+    },
+    "useRequiredContext": {
+      "file": "lib/state/defaultable.state.ts",
+      "description": "",
+      "tags": {}
+    }
+  }
+}

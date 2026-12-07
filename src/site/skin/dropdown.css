@@ -1,0 +1,39 @@
+/* Dropdown: the docs site look. */
+@layer components {
+  [data-slot~="dropdown-content"] {
+    @apply rounded-lg border border-zinc-200 bg-white p-1 text-sm text-zinc-800 shadow-md outline-none;
+    /* The component never lets it grow past the space available; this caps it lower. */
+    --content-max-height: 20rem;
+    /* Enter animation only: nothing to unmount-wait on close. */
+    @apply transition-[opacity,scale] duration-100 starting:open:scale-95 starting:open:opacity-0 motion-reduce:transition-none;
+  }
+
+  /* Sized to its content: at least as wide as the trigger, and at least 8rem. */
+  [data-slot~="dropdown-content"]:not([data-match-trigger-width]) {
+    @apply min-w-[max(8rem,var(--anchor-width))];
+  }
+
+  [data-slot~="dropdown-item"] {
+    @apply flex w-full cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-1.5 outline-none focus:bg-zinc-100 data-disabled:opacity-40;
+  }
+
+  [data-slot~="dropdown-sub-trigger"][data-state="open"] {
+    @apply bg-zinc-100;
+  }
+
+  [data-slot~="dropdown-sub-chevron"] {
+    @apply ml-auto shrink-0;
+  }
+
+  [data-slot~="dropdown-sub-chevron-icon"] {
+    @apply size-4;
+  }
+
+  [data-slot~="dropdown-label"] {
+    @apply px-2.5 pb-1 pt-2 text-xs font-medium text-zinc-500;
+  }
+
+  [data-slot~="dropdown-separator"] {
+    @apply my-1 h-px bg-zinc-200;
+  }
+}

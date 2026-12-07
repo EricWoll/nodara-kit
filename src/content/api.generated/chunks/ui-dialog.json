@@ -1,0 +1,290 @@
+{
+  "interfaces": {
+    "DialogContextValue": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "contentId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "titleId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "descriptionId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "open",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "close",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setOpen",
+          "type": "(open: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DialogProps": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Controlled open state."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Initial open state when uncontrolled."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": "Called whenever it opens or closes, controlled or not."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Prevent it from being opened. It can still be closed."
+        }
+      ]
+    },
+    "DialogTriggerProps": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Render your own element (e.g. your <Button>) instead of a <button>."
+        }
+      ]
+    },
+    "DialogContentProps": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name. Only needed if you don't render a <Dialog.Title>; with a title, the dialog is named by it automatically."
+        },
+        {
+          "name": "closeOnEscape",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Let Escape close it."
+        },
+        {
+          "name": "closeOnOutsideClick",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Let a click on the dimmed area close it."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": "200",
+          "description": "How long the dialog stays mounted after closing, in ms: the time your exit transition needs. It is also set on the dialog as the CSS variable `--duration`."
+        },
+        {
+          "name": "overlayClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes for the full-screen area behind the panel."
+        }
+      ]
+    },
+    "DialogCloseProps": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DialogHeaderProps": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "showClose",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Show a close (×) button at the end of the row."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "default": "\"Close\"",
+          "description": "Accessible name of the close button."
+        },
+        {
+          "name": "closeIcon",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Replace the default × icon."
+        },
+        {
+          "name": "closeButtonClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DialogTitleProps": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"h2\">"
+      ],
+      "native": "h2",
+      "props": []
+    },
+    "DialogDescriptionProps": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"p\">"
+      ],
+      "native": "p",
+      "props": []
+    }
+  },
+  "components": {
+    "useDialog": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "Read and control the nearest <Dialog> from anywhere inside it.",
+      "tags": {}
+    },
+    "Dialog": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "A modal dialog built on the native `<dialog>` element. The browser provides the top layer (no portal, no z-index), the focus trap, an inert page behind it, and focus restoration to whatever opened it. So anything shown *after* the dialog (a <Dropdown>, a nested <Dialog>) stacks above it with no configuration, and it needs no provider or layer setup.",
+      "tags": {
+        "example": "<Dialog> <Dialog.Trigger>Delete project</Dialog.Trigger> <Dialog.Content className=\"max-w-sm\"> <Dialog.Header> <Dialog.Title>Delete project?</Dialog.Title> </Dialog.Header> <Dialog.Description>This cannot be undone.</Dialog.Description> <Dialog.Close>Cancel</Dialog.Close> </Dialog.Content> </Dialog>"
+      }
+    },
+    "DialogTrigger": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "Opens the dialog.",
+      "tags": {}
+    },
+    "DialogContent": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "The dialog panel, over a full-screen area that catches outside clicks. Children are mounted only while it is open (and while it animates out), so heavy content costs nothing when closed and forms reset on every open. Unstyled: the `<dialog>` only covers the viewport, transparent, and the panel scrolls when it is taller than the viewport. `className` and every other prop apply to the panel. Style hooks: `data-slot` (`dialog-overlay` on the `<dialog>`, `dialog-content` on the panel, `dialog-trigger`, `dialog-close`, `dialog-header`, `dialog-header-body`, `dialog-header-close`, `dialog-title`, `dialog-description`), `data-state=\"open|closed\"` on the `<dialog>` (it flips after the dialog is on screen, so transitions run: style the panel with `[data-slot=\"dialog-overlay\"][data-state=\"open\"] [data-slot=\"dialog-content\"]`), and `--duration` on the `<dialog>`.",
+      "tags": {}
+    },
+    "DialogClose": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "Closes the dialog when clicked.",
+      "tags": {}
+    },
+    "DialogHeader": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "Title row with an optional close button.",
+      "tags": {}
+    },
+    "DialogTitle": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "The dialog's name for screen readers. Wired to `aria-labelledby`.",
+      "tags": {}
+    },
+    "DialogDescription": {
+      "file": "components/ui/dialog/dialog.components.tsx",
+      "description": "Supporting text. The dialog's `aria-describedby` points at it while it is rendered.",
+      "tags": {}
+    }
+  }
+}

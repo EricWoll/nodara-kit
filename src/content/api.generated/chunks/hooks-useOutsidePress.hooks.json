@@ -1,0 +1,12 @@
+{
+  "interfaces": {},
+  "components": {
+    "useOutsidePress": {
+      "file": "hooks/useOutsidePress.hooks.ts",
+      "description": "Calls `onOutsidePress` when a pointer press lands outside every element returned by `getRoots`. Use it for light-dismiss of popups. Presses are checked with `event.composedPath()` in the capture phase, so an element that calls `stopPropagation()` can't hide a press from it, and a root that was removed from the DOM by the same press still counts as hit. Anything rendered *inside* a root (including nested popups, since none of these components portal) counts as inside. `getRoots` and `onOutsidePress` are read fresh on every press, so passing inline functions is fine and never re-subscribes the listener.",
+      "tags": {
+        "example": "useOutsidePress(open, () => [triggerRef.current, contentRef.current], close);"
+      }
+    }
+  }
+}

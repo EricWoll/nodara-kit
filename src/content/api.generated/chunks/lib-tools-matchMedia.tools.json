@@ -1,0 +1,12 @@
+{
+  "interfaces": {},
+  "components": {
+    "matchMediaSafe": {
+      "file": "lib/tools/matchMedia.tools.ts",
+      "description": "`window.matchMedia`, or `null` where there isn't one (jsdom, some embedded web views, the server). Callers treat `null` as \"the query doesn't match\" and have nothing to subscribe to.",
+      "tags": {
+        "example": "const reduceMotion = matchMediaSafe(\"(prefers-reduced-motion: reduce)\")?.matches ?? false;"
+      }
+    }
+  }
+}

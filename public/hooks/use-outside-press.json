@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-outside-press",
+  "files": [
+    {
+      "path": "src/hooks/useOutsidePress.hooks.ts",
+      "content": "// @docs-page\n\"use client\";\n\nimport { useEffect, useEffectEvent } from \"react\";\n\n/**\n * Calls `onOutsidePress` when a pointer press lands outside every element\n * returned by `getRoots`. Use it for light-dismiss of popups.\n *\n * Presses are checked with `event.composedPath()` in the capture phase, so an\n * element that calls `stopPropagation()` can't hide a press from it, and a\n * root that was removed from the DOM by the same press still counts as hit.\n * Anything rendered *inside* a root (including nested popups, since none of\n * these components portal) counts as inside.\n *\n * `getRoots` and `onOutsidePress` are read fresh on every press, so passing\n * inline functions is fine and never re-subscribes the listener.\n *\n * @example\n * useOutsidePress(open, () => [triggerRef.current, contentRef.current], close);\n */\nexport function useOutsidePress(\n    enabled: boolean,\n    getRoots: () => ReadonlyArray<Element | null | undefined>,\n    onOutsidePress: (event: PointerEvent) => void,\n): void {\n    const readRoots = useEffectEvent(getRoots);\n    const handlePress = useEffectEvent(onOutsidePress);\n\n    useEffect(() => {\n        if (!enabled) return;\n\n        const onPointerDown = (event: PointerEvent) => {\n            const path = event.composedPath();\n\n            if (readRoots().some((root) => root != null && path.includes(root))) {\n                return;\n            }\n\n            handlePress(event);\n        };\n\n        document.addEventListener(\"pointerdown\", onPointerDown, true);\n        return () =>\n            document.removeEventListener(\"pointerdown\", onPointerDown, true);\n    }, [enabled]);\n}\n",
+      "type": "registry:hook"
+    }
+  ],
+  "type": "registry:hook"
+}

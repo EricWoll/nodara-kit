@@ -1,0 +1,26 @@
+/* SearchBar: the docs site look. The wrapper is the field; the input inside has no border of its own. */
+@layer components {
+  [data-slot="search-bar"] {
+    @apply flex w-full items-center gap-2 rounded-md border border-gray-200 bg-white px-4 ring-transparent focus-within:ring-1 focus-within:ring-gray-400 data-disabled:opacity-60;
+  }
+
+  [data-slot="search-bar-search"] {
+    @apply cursor-pointer text-gray-400 hover:text-gray-600 disabled:cursor-not-allowed disabled:hover:text-gray-400;
+  }
+
+  [data-slot="search-bar-search"] > [data-slot="search-bar-icon"] {
+    @apply size-[15px];
+  }
+
+  [data-slot="search-bar-input"] {
+    @apply min-w-0 flex-1 bg-transparent text-gray-700 outline-none placeholder:text-gray-400 placeholder:select-none disabled:cursor-not-allowed;
+  }
+
+  [data-slot="search-bar-clear"] {
+    @apply cursor-pointer font-semibold text-red-400 hover:text-red-600;
+  }
+
+  [data-slot="search-bar-clear"] > [data-slot="search-bar-icon"] {
+    @apply size-[18px];
+  }
+}

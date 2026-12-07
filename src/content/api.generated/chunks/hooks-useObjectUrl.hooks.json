@@ -1,0 +1,12 @@
+{
+  "interfaces": {},
+  "components": {
+    "useObjectUrl": {
+      "file": "hooks/useObjectUrl.hooks.ts",
+      "description": "A URL for showing a file you hold (`<img src>`, `<video src>`, `<a href download>`), which is given back when it is no longer needed. `URL.createObjectURL` keeps the file in memory until it is revoked, so a preview made in render, or in an effect that forgets to clean up, holds every file it was ever shown. It is `null` on the server, on the first render and whenever there is no file, and it is never a URL that has been revoked: when the file changes, the old URL is gone in the same render the file is.",
+      "tags": {
+        "example": "function Thumbnail({ file }: { file: File }) { const src = useObjectUrl(file); return src ? <img src={src} alt=\"\" /> : null; }"
+      }
+    }
+  }
+}

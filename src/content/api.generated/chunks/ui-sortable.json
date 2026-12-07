@@ -1,0 +1,1159 @@
+{
+  "interfaces": {
+    "SortableProps": {
+      "file": "components/ui/sortable/sortable.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"defaultValue\" | \"children\" | \"onDragStart\" | \"onDragEnd\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "readonly string[]",
+          "required": false,
+          "default": null,
+          "description": "The order of the items: the `value` of each `<Sortable.Item>`, first to last. Controlled. It changes live while an item is dragged; pair it with `onValueChange`."
+        },
+        {
+          "name": "defaultValue",
+          "type": "readonly string[]",
+          "required": false,
+          "default": "[]",
+          "description": "The order to start with, when uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(next: string[], change: SortChange) => void",
+          "required": false,
+          "default": null,
+          "description": "The order should change. It runs on every step of a drag (each time the item takes another place), not once at the end: use `onSortEnd` to save. A controlled list that doesn't update `value` simply stays as it was."
+        },
+        {
+          "name": "onSortStart",
+          "type": "(event: SortStartEvent) => void",
+          "required": false,
+          "default": null,
+          "description": "A drag, or a pick-up with the keyboard, begins."
+        },
+        {
+          "name": "onSortEnd",
+          "type": "(event: SortEndEvent) => void",
+          "required": false,
+          "default": null,
+          "description": "It ends, even if nothing moved. `cancelled` is Escape (or the browser): the order has been put back."
+        },
+        {
+          "name": "orientation",
+          "type": "SortOrientation",
+          "required": false,
+          "default": "\"both\"",
+          "description": "Which arrow keys move a picked-up item: `\"vertical\"` is up and down, `\"horizontal\"` left and right (and flipped in right-to-left text), `\"both\"` all four. The pointer doesn't care: it works in any layout."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Nothing can be moved."
+        },
+        {
+          "name": "threshold",
+          "type": "number",
+          "required": false,
+          "default": "4",
+          "description": "How far, in px, the pointer must move before a press becomes a drag. Until then it is a click (and a link or a button in the item keeps working)."
+        },
+        {
+          "name": "axis",
+          "type": "DragAxis",
+          "required": false,
+          "default": "free",
+          "description": "Hold the dragged item to one axis."
+        },
+        {
+          "name": "bounds",
+          "type": "DragBounds | false",
+          "required": false,
+          "default": "\"scroll\"",
+          "description": "Keep the dragged item inside an area: an element (or a ref to one), a rectangle, `\"parent\"` or `\"viewport\"`. Same as `bounds` of `useDrag`. Whatever you give, the item also stays inside the scrollable area of the nearest ancestor that clips it (the page if none does): a dragged item that is moved with `translate` counts towards that area, so one dragged past the end of a scrolling row would give the row a scrollbar, and make it longer for as long as the pointer stayed there. That is `\"scroll\"`, which is what you get when you leave this out. Pass `false` to let it leave."
+        },
+        {
+          "name": "animate",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Slide the other items to their new places, and the dragged one home when it is dropped. Always off for people who ask for less motion."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": "200",
+          "description": "How long that takes, in ms."
+        },
+        {
+          "name": "autoScroll",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Scroll the page or a scrolling parent when the pointer is near its edge."
+        },
+        {
+          "name": "getTarget",
+          "type": "SortTarget",
+          "required": false,
+          "default": null,
+          "description": "Decide yourself which item the dragged one takes the place of, for a layout the default can't read. Called on each pointer move: return an id, or `null` to leave things as they are. By default it is the item under the pointer, once the pointer is past the middle of it, so the dragged item swaps places with a neighbour that is any size and in any direction: a column, a row or a wrapping grid."
+        },
+        {
+          "name": "messages",
+          "type": "Partial<SortableMessages>",
+          "required": false,
+          "default": null,
+          "description": "What screen readers are told. Define it outside the component, or memoize it. Any part can be replaced."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode | ((order: readonly string[]) => ReactNode)",
+          "required": false,
+          "default": null,
+          "description": "What is inside: the items, or a function of the order that returns them. Use the function when uncontrolled, for the items to be rendered in the new order."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render as the one child element (a `<ul>`, a `<ol>`) instead of a `<div>`."
+        }
+      ]
+    },
+    "SortableItemProps": {
+      "file": "components/ui/sortable/sortable.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"value\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "This item's id: a string that is in the list's `value`, and the `key` you give React."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "This item can't be picked up (the others can still be moved past it)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "its text",
+          "description": "What screen readers call it, when it is moved."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render as the one child element (an `<li>`) instead of a `<div>`."
+        }
+      ]
+    },
+    "SortableHandleProps": {
+      "file": "components/ui/sortable/sortable.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render as the one child element, for a handle of your own design."
+        }
+      ]
+    },
+    "SortableContextValue": {
+      "file": "components/ui/sortable/sortable.contexts.tsx",
+      "description": "What `<Sortable>` shares with its parts. It changes when `disabled`, `orientation` or the messages do.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "store",
+          "type": "SortableStore",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "instructionsId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The id of the hidden instructions that each item points to."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "orientation",
+          "type": "SortOrientation",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "messages",
+          "type": "SortableMessages",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SortableOrderValue": {
+      "file": "components/ui/sortable/sortable.contexts.tsx",
+      "description": "The order, and where each id is in it. It changes when the order does.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "order",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "indexes",
+          "type": "ReadonlyMap<string, number>",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SortableItemContextValue": {
+      "file": "components/ui/sortable/sortable.contexts.tsx",
+      "description": "What `<Sortable.Item>` shares with its handle.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "registerHandle",
+          "type": "(handle: HTMLElement | null) => () => void",
+          "required": true,
+          "default": null,
+          "description": "The handle says it is there (or gone), so the item stops (or starts) taking presses itself."
+        }
+      ]
+    },
+    "UseSortableResult": {
+      "file": "components/ui/sortable/sortable.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "order",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "The order on screen."
+        },
+        {
+          "name": "activeId",
+          "type": "string | null",
+          "required": true,
+          "default": null,
+          "description": "The item that is being dragged or has been picked up with the keyboard."
+        },
+        {
+          "name": "sorting",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Something is being moved."
+        },
+        {
+          "name": "move",
+          "type": "(id: string, to: number) => boolean",
+          "required": true,
+          "default": null,
+          "description": "Move an item to an index. Goes through `onValueChange` like a drag does (`source: \"api\"`). Returns `false` if nothing moved."
+        }
+      ]
+    },
+    "UseSortableItemResult": {
+      "file": "components/ui/sortable/sortable.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Where the item is in the order, from 0."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "How many items there are."
+        },
+        {
+          "name": "dragging",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "It is being dragged, or has been picked up with the keyboard."
+        },
+        {
+          "name": "picked",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "It has been picked up with the keyboard."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "move",
+          "type": "(to: number) => boolean",
+          "required": true,
+          "default": null,
+          "description": "Move this item to an index."
+        },
+        {
+          "name": "moveBy",
+          "type": "(places: number) => boolean",
+          "required": true,
+          "default": null,
+          "description": "Move this item up or down the order by some places (`-1` is one earlier)."
+        }
+      ]
+    },
+    "SortableDragStart": {
+      "file": "components/ui/sortable/sortable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "\"pointer\" | \"keyboard\"",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SortableDragEnd": {
+      "file": "components/ui/sortable/sortable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "from",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "The index it had when the drag began, and the one it has now."
+        },
+        {
+          "name": "to",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "cancelled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Escape (or the browser) cancelled it: the order was put back."
+        },
+        {
+          "name": "source",
+          "type": "\"pointer\" | \"keyboard\"",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "required": true,
+          "default": null,
+          "description": "The order after the drag."
+        }
+      ]
+    },
+    "SortTargetArgs": {
+      "file": "components/ui/sortable/sortable.store.ts",
+      "description": "What a `getTarget` function is told.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "activeId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The item being dragged."
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Where the pointer is, in viewport coordinates."
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "order",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "The order right now."
+        },
+        {
+          "name": "getElement",
+          "type": "(id: string) => HTMLElement | null",
+          "required": true,
+          "default": null,
+          "description": "An item's element, or `null` if it isn't rendered."
+        }
+      ]
+    },
+    "SortableStoreOptions": {
+      "file": "components/ui/sortable/sortable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "orientation",
+          "type": "SortOrientation",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "threshold",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "axis",
+          "type": "DragAxis | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "bounds",
+          "type": "DragBounds | false | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "animate",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "autoScroll",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getTarget",
+          "type": "SortTarget | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "messages",
+          "type": "SortableMessages",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onReorder",
+          "type": "(next: string[], change: SortChange) => void",
+          "required": true,
+          "default": null,
+          "description": "Asks for a new order. The owner decides whether to take it."
+        },
+        {
+          "name": "onDragStart",
+          "type": "((event: SortableDragStart) => void) | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onDragEnd",
+          "type": "((event: SortableDragEnd) => void) | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SortableStore": {
+      "file": "components/ui/sortable/sortable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "attachRoot",
+          "type": "(element: HTMLElement | null) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "attachLive",
+          "type": "(element: HTMLElement | null) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setOptions",
+          "type": "(options: SortableStoreOptions) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "register",
+          "type": "(id: string, element: HTMLElement) => () => void",
+          "required": true,
+          "default": null,
+          "description": "An item's element. Returns what undoes it."
+        },
+        {
+          "name": "setEntry",
+          "type": "(id: string, entry: { disabled: boolean; label: string | undefined }) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setHandle",
+          "type": "(id: string, handle: HTMLElement | null) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "handleOf",
+          "type": "(id: string) => HTMLElement | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "willChange",
+          "type": "(next: readonly string[]) => void",
+          "required": true,
+          "default": null,
+          "description": "Called while rendering with an order about to be committed: notes where everything is, to animate from."
+        },
+        {
+          "name": "committed",
+          "type": "(next: readonly string[]) => void",
+          "required": true,
+          "default": null,
+          "description": "Called after each commit, with the order that is now on screen."
+        },
+        {
+          "name": "press",
+          "type": "(event: DragStartEvent, id: string, pressed: HTMLElement) => void",
+          "required": true,
+          "default": null,
+          "description": "A press on an item. Starts a drag once the pointer has moved `threshold` px."
+        },
+        {
+          "name": "pick",
+          "type": "(id: string) => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "step",
+          "type": "(by: number | \"start\" | \"end\") => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "drop",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "cancel",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "blurred",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "stop",
+          "type": "(id?: string) => void",
+          "required": true,
+          "default": null,
+          "description": "Ends what is going on as cancelled (a list or an item was disabled). Only if it is `id`'s, when given."
+        },
+        {
+          "name": "move",
+          "type": "(id: string, to: number) => boolean",
+          "required": true,
+          "default": null,
+          "description": "Moves an item to an index, as code asked to."
+        },
+        {
+          "name": "indexOf",
+          "type": "(id: string) => number",
+          "required": true,
+          "default": null,
+          "description": "Where an item is in the order that is on screen or about to be (`-1` if it isn't in it)."
+        },
+        {
+          "name": "getActiveId",
+          "type": "() => string | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isPicked",
+          "type": "(id: string) => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isSorting",
+          "type": "() => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "subscribe",
+          "type": "(listener: () => void) => () => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "destroy",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Lets go of everything. The store stays usable (StrictMode remounts it)."
+        }
+      ]
+    },
+    "Scroller": {
+      "file": "components/ui/sortable/sortable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "element",
+          "type": "Element",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "page",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "The page itself (`document.scrollingElement`)."
+        }
+      ]
+    },
+    "Active": {
+      "file": "components/ui/sortable/sortable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "\"pointer\" | \"keyboard\"",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "element",
+          "type": "HTMLElement",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "from",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "startOrder",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "cancelled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ending",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "scrollers",
+          "type": "Scroller[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "scrolled",
+          "type": "Point",
+          "required": true,
+          "default": null,
+          "description": "What the scrollers had scrolled when the drag began."
+        },
+        {
+          "name": "shift",
+          "type": "Point",
+          "required": true,
+          "default": null,
+          "description": "How far the item's place in the layout has moved since then."
+        },
+        {
+          "name": "unlisten",
+          "type": "(() => void) | null",
+          "required": true,
+          "default": null,
+          "description": "Stops listening for scrolling."
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Where the pointer is held to be: the press plus the distance moved, so `axis`, `bounds` and `snap` apply."
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "rx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Where the pointer really is, for scrolling."
+        },
+        {
+          "name": "ry",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "area",
+          "type": "ScrollArea | null",
+          "required": true,
+          "default": null,
+          "description": "What the item can't make bigger by being moved: the scrollable area it is in. `null`: nothing holds it."
+        },
+        {
+          "name": "dx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "dy",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "tx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ty",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "transition",
+          "type": "TransitionStyle | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "autoScroll",
+          "type": "{ x: Scroller | null; y: Scroller | null; vx: number; vy: number; frame: number }",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "Before": {
+      "file": "components/ui/sortable/sortable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "order",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "rects",
+          "type": "Map<string, { left: number; top: number }>",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "tx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ty",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SortChange": {
+      "file": "components/ui/sortable/sortable.tools.ts",
+      "description": "What changed the order.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The item that moved."
+        },
+        {
+          "name": "from",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Where it was and where it went."
+        },
+        {
+          "name": "to",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "SortSource",
+          "required": true,
+          "default": null,
+          "description": "What moved it: a drag, the keyboard, or code (`useSortable().move`)."
+        }
+      ]
+    },
+    "Point": {
+      "file": "components/ui/sortable/sortable.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SortableMessages": {
+      "file": "components/ui/sortable/sortable.tools.ts",
+      "description": "What is said to screen reader users. Every part can be replaced.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "instructions",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Read once with each item or handle: how to use it."
+        },
+        {
+          "name": "roleDescription",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "`aria-roledescription` of an item or handle."
+        },
+        {
+          "name": "handleLabel",
+          "type": "(label: string | undefined) => string",
+          "required": true,
+          "default": null,
+          "description": "The accessible name of a drag handle. `label` is the item's `label`, when it has one."
+        },
+        {
+          "name": "pickedUp",
+          "type": "(label: string, position: number, total: number) => string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "moved",
+          "type": "(label: string, position: number, total: number) => string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "dropped",
+          "type": "(label: string, position: number, total: number) => string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "cancelled",
+          "type": "(label: string, position: number, total: number) => string",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "Sortable": {
+      "file": "components/ui/sortable/sortable.components.tsx",
+      "description": "A list, grid, row, or any other arrangement of items that can be put in a new order by dragging, or with the keyboard. It knows nothing about the layout. Style the list and the items however you like (a column, a row, a wrapping grid) and it works out what is under the pointer. The order is the `value`: the ids of the items, as strings. Render the items in that order yourself, which is what makes it work with anything: the DOM, the CSS and your data are all in the new order together. Each item gets `--sortable-index` and `--sortable-count` (for styles that depend on its place), `data-dragging` while it is moved, `data-settling` while it goes home, and the list gets `data-sorting`. Unstyled: the list and its items carry no look (not even a grab cursor or a focus ring). Style hooks: `data-slot` (`sortable` on the list, `sortable-item`, `sortable-handle` and `sortable-handle-icon`), `data-orientation` and `data-disabled` on the list, and on an item `data-dragging`, `data-settling`, `data-disabled`, `data-has-handle` and `data-index`. Dragging a whole item blocks scrolling by touch on it. If a list must scroll with a finger, add a `<Sortable.Handle>` to each item: only the handle then starts a drag.",
+      "tags": {
+        "example": "// Uncontrolled, with a handle, saving when it's dropped. <Sortable defaultValue={ids} onSortEnd={({ cancelled, value }) => !cancelled && save(value)}> {(order) => order.map((id) => ( <Sortable.Item key={id} value={id} className=\"flex items-center gap-2\"> <Sortable.Handle /> {titles[id]} </Sortable.Item> )) } </Sortable>"
+      }
+    },
+    "SortableItem": {
+      "file": "components/ui/sortable/sortable.components.tsx",
+      "description": "One thing in the list. Drag it, or focus it and press Space to pick it up, the arrow keys to move it, Space to drop it and Escape to put it back. Links, buttons and fields inside it keep working (a press on them is not a drag); mark anything else that should with `data-sortable-ignore`. With a `<Sortable.Handle>` inside, the item can only be dragged by that. An item that moves with `translate` of its own, or `transition: all`, loses it for the length of a drag: the item is being placed with `translate`.",
+      "tags": {
+        "example": "// Your own element. <Sortable.Item value=\"a\" asChild> <li className=\"rounded border p-2\">A</li> </Sortable.Item>"
+      }
+    },
+    "SortableHandle": {
+      "file": "components/ui/sortable/sortable.components.tsx",
+      "description": "The part of an item that drags it, when the rest of the item shouldn't: text that can be selected, or a list that scrolls by touch. It is a button, so the keyboard can pick it up too (Space, arrows, Space). Style hooks: `data-slot=\"sortable-handle\"` (`sortable-handle-icon` for the default grip icon), `data-disabled`, and `data-dragging`.",
+      "tags": {
+        "example": "<Sortable.Handle className=\"text-blue-600\">Move</Sortable.Handle>"
+      }
+    },
+    "useSortableContext": {
+      "file": "components/ui/sortable/sortable.contexts.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "useSortableOrder": {
+      "file": "components/ui/sortable/sortable.contexts.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "useSortableItemContext": {
+      "file": "components/ui/sortable/sortable.contexts.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "useSortable": {
+      "file": "components/ui/sortable/sortable.contexts.tsx",
+      "description": "For components inside a `<Sortable>`: the order, and whether something is being moved. It re-renders when the order changes and when a move starts or ends, never per pointer move.",
+      "tags": {
+        "example": "function Counter() { const { order, sorting } = useSortable(); return <p>{sorting ? \"Moving…\" : `${order.length} items`}</p>; }"
+      }
+    },
+    "useSortableItem": {
+      "file": "components/ui/sortable/sortable.contexts.tsx",
+      "description": "For components inside a `<Sortable.Item>`: its place in the order and whether it is being moved. Handy for your own \"move up\" and \"move down\" buttons, which keyboard and screen reader users can reach too.",
+      "tags": {
+        "example": "function MoveButtons() { const { index, count, moveBy } = useSortableItem(); return ( <> <button disabled={index === 0} onClick={() => moveBy(-1)}>Up</button> <button disabled={index === count - 1} onClick={() => moveBy(1)}>Down</button> </> ); }"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "interfaces": {},
+  "components": {
+    "updateById": {
+      "file": "lib/state/collections.state.ts",
+      "description": "Immutable list helpers. Both return the ORIGINAL array reference when nothing changed, so reducers can bail out and React skips the re-render. They default to an `id` key. Pass a key as the last argument for records identified by something else (e.g. `dailyId`).",
+      "tags": {}
+    },
+    "removeById": {
+      "file": "lib/state/collections.state.ts",
+      "description": "",
+      "tags": {}
+    }
+  }
+}

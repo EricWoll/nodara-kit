@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "guard",
+  "registryDependencies": [
+    "http://localhost:5000/tools/primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/lib/tools/guard.tools.ts",
+      "content": "// @docs-page\nimport { isRecord } from \"@/lib/tools/primitives.tools\";\n\n/**\n * Tiny composable runtime guards. The static type is INFERRED from the\n * runtime check, so the two can never drift apart, and there is no `as any`.\n *\n *   const isRow = shape({ name: isString, ext: optional(isString) });\n *   const isFile = arrayOf(isRow);\n *   // isFile: Guard<Array<{ name: string; ext: string | undefined }>>\n */\nexport type Guard<T> = (value: unknown) => value is T;\n\nexport const isString: Guard<string> = (value): value is string =>\n  typeof value === \"string\";\n\nexport const isNumber: Guard<number> = (value): value is number =>\n  typeof value === \"number\" && Number.isFinite(value);\n\nexport const isBoolean: Guard<boolean> = (value): value is boolean =>\n  typeof value === \"boolean\";\n\n/** Accepts the value or `undefined`, i.e. a missing key. */\nexport function optional<T>(guard: Guard<T>): Guard<T | undefined> {\n  return (value): value is T | undefined => value === undefined || guard(value);\n}\n\nexport function arrayOf<T>(guard: Guard<T>): Guard<T[]> {\n  return (value): value is T[] => Array.isArray(value) && value.every(guard);\n}\n\ntype Schema = Record<string, Guard<unknown>>;\n\ntype Infer<S extends Schema> = {\n  [K in keyof S]: S[K] extends Guard<infer U> ? U : never;\n};\n\n/** Object with at least these keys. Extra keys are allowed (and ignored). */\nexport function shape<S extends Schema>(schema: S): Guard<Infer<S>> {\n  const entries = Object.entries(schema);\n  return (value): value is Infer<S> =>\n    isRecord(value) && entries.every(([key, guard]) => guard(value[key]));\n}\n\n/** Throws `message` unless `value` passes `guard`. Narrows `value` afterwards. */\nexport function assertIs<T>(\n  guard: Guard<T>,\n  value: unknown,\n  message: string,\n): asserts value is T {\n  if (!guard(value)) throw new Error(message);\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

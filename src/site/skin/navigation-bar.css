@@ -1,0 +1,124 @@
+/*
+ * Navigation bar: the docs site look.
+ * The library places the bar (off-canvas drawer below `md`, sticky sidebar from `md` up, the icon rail) and leaves
+ * everything else to this file. Rules that need "the sidebar is collapsed" read `data-expanded="false"` on the <nav>
+ * and sit behind `md:`, since the rail only exists from `md` up. `data-in-flyout` keeps the popover's links out of it.
+ */
+@layer components {
+  [data-slot="navigation-bar-layout"] {
+    @apply min-h-0 w-full;
+  }
+
+  /* The bar. Its mobile width is a look: the library only anchors the drawer to the left edge. */
+  [data-slot="navigation-bar"] {
+    @apply bg-gray-100 shadow-none transition-[translate,width,box-shadow] duration-300 ease-in-out max-md:w-72 max-md:max-w-[85vw] motion-reduce:transition-none;
+    scrollbar-width: thin;
+  }
+
+  /* Its shadow would peek in from the screen edge while closed. */
+  [data-slot="navigation-bar"][data-mobile-open="true"] {
+    @apply shadow-xl;
+  }
+
+  /* The border is an inset ring, so it takes no room and the icon column is the rail's whole inside. */
+  [data-slot="navigation-bar"][data-floating="true"] {
+    @apply rounded-2xl inset-ring inset-ring-black/5 md:shadow-lg;
+  }
+
+  [data-slot="navigation-bar-content"] {
+    @apply flex min-h-full flex-col gap-1;
+  }
+
+  [data-slot="navigation-bar-scrim"] {
+    @apply bg-black/40 opacity-0 transition-opacity duration-300 motion-reduce:transition-none;
+  }
+
+  [data-slot="navigation-bar-scrim"][data-mobile-open="true"] {
+    @apply opacity-100;
+  }
+
+  [data-slot="navigation-bar-toggle"] {
+    @apply cursor-pointer select-none disabled:cursor-not-allowed;
+  }
+
+  /* Links */
+  [data-slot~="navigation-bar-item"] {
+    @apply gap-3 rounded-md py-2 text-sm font-medium text-gray-700 outline-none transition-colors hover:bg-gray-200 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-blue-500 data-[active=true]:bg-gray-200 data-[active=true]:text-gray-950;
+  }
+
+  /* The icon cell supplies the left padding; the label needs its own right one. */
+  [data-slot~="navigation-bar-item"]:not([data-has-icon="true"]) {
+    @apply px-3;
+  }
+
+  [data-slot~="navigation-bar-item"][data-has-icon="true"] {
+    @apply pe-3;
+  }
+
+  [data-slot="navigation-bar"][data-expanded="false"] [data-slot~="navigation-bar-item"][data-has-icon="true"][data-in-flyout="false"] {
+    @apply md:pe-0;
+  }
+
+  [data-slot="navigation-bar-item-icon"] > svg,
+  [data-slot="navigation-bar-group-icon"] > svg {
+    @apply size-5;
+  }
+
+  [data-slot="navigation-bar-item-label"],
+  [data-slot="navigation-bar-group-label"] {
+    @apply truncate;
+  }
+
+  /* Groups: the button, on the sidebar and on the icon rail */
+  [data-slot~="navigation-bar-group-trigger"] {
+    @apply cursor-pointer gap-3 rounded-md py-2 text-start text-sm font-semibold text-gray-900 outline-none transition-colors hover:bg-gray-200 focus-visible:ring-2 focus-visible:ring-blue-500;
+  }
+
+  [data-slot~="navigation-bar-group-trigger"]:not([data-has-icon="true"]) {
+    @apply px-3;
+  }
+
+  [data-slot~="navigation-bar-group-trigger"][data-has-icon="true"] {
+    @apply pe-3;
+  }
+
+  [data-slot="navigation-bar"][data-expanded="false"] [data-slot~="navigation-bar-group-trigger"][data-has-icon="true"] {
+    @apply md:pe-0;
+  }
+
+  /* On the rail: the group holding this page, and the one whose popover is showing. */
+  [data-slot="navigation-bar"][data-expanded="false"] [data-slot~="navigation-bar-group-trigger"][data-here="true"],
+  [data-slot="navigation-bar"][data-expanded="false"] [data-slot~="navigation-bar-group-trigger"][data-state="open"] {
+    @apply md:bg-gray-200;
+  }
+
+  [data-slot="navigation-bar-group-chevron"] {
+    @apply size-4 text-gray-500 transition-transform duration-200 motion-reduce:transition-none;
+  }
+
+  [data-slot~="navigation-bar-group-trigger"][data-state="open"] [data-slot="navigation-bar-group-chevron"] {
+    @apply rotate-180;
+  }
+
+  [data-slot~="navigation-bar-group-item"] {
+    @apply flex flex-col gap-1;
+  }
+
+  /* The indent: half the (narrower) icon column, so the guide line sits under the group's icon. */
+  [data-slot="navigation-bar-group-links"] {
+    @apply ms-[calc(var(--nav-icon-cell)/2)] flex flex-col gap-1 border-s border-gray-300 ps-1;
+  }
+
+  /* The popover beside a group's icon on the rail. Its box (border, shadow, radius) is the popover's. */
+  [data-slot~="navigation-bar-flyout"] {
+    @apply min-w-48 p-1;
+  }
+
+  [data-slot="navigation-bar-flyout-title"] {
+    @apply px-3 pt-1.5 pb-1 text-xs font-semibold text-gray-500;
+  }
+
+  [data-slot="navigation-bar-flyout-links"] {
+    @apply flex flex-col gap-1;
+  }
+}

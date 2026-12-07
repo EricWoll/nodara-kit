@@ -1,0 +1,37 @@
+{
+  "interfaces": {
+    "Hold": {
+      "file": "lib/tools/scrollLock.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "How many locks are holding this scroller."
+        },
+        {
+          "name": "restore",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Puts back what the first lock changed."
+        }
+      ]
+    }
+  },
+  "components": {
+    "lockBodyScroll": {
+      "file": "lib/tools/scrollLock.tools.ts",
+      "description": "Stops the page scrolling behind an overlay, and counts the locks. The lock goes on whatever really scrolls the page, and nothing shifts when it does. Two layouts are covered without being told which one you have: - The page scrolls itself (the common case). `<html>` gets `overflow: hidden` and the width the scrollbar took becomes right padding, so the content stays where it was. No `scrollbar-gutter` is added or kept on `<html>`: a reserved gutter is a strip the overlay's backdrop can't paint over, so it would show as a pale line down the right edge. The padding is also published as `--scroll-lock-gap`, for a `position: fixed` bar that has to hold its right-hand content still: `padding-right: var(--scroll-lock-gap, 0px)`. - An element scrolls the page and the document doesn't (`body { overflow: hidden }` with a `#root` that has `overflow-y: auto`). That element gets `overflow: hidden`, and keeps its scrollbar's space with `scrollbar-gutter: stable` if it had a scrollbar and didn't already reserve it. It is found by looking for the first element that fills the window and scrolls. Put `data-scroll-root` on the one (or more) that should be locked to name it yourself, or pass it as `target`. Several overlays can lock at once; the page unlocks only after the last one releases. The scroll position is kept. A scroller inside the overlay still scrolls: give it `overscroll-behavior: contain`. Browser-only: call it from effects or event handlers, never during render.",
+      "tags": {
+        "param": "The element that scrolls the page, or a selector for it. When it isn't given, or a selector finds nothing, the tool looks for it as above.",
+        "returns": "The function that releases this lock. Calling it twice does nothing.",
+        "example": "useEffect(() => (isOpen ? lockBodyScroll() : undefined), [isOpen]);"
+      }
+    }
+  }
+}

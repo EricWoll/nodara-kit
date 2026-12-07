@@ -1,0 +1,514 @@
+{
+  "interfaces": {
+    "NavBarProps": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"nav\">"
+      ],
+      "native": "nav",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "\"Main\"",
+          "description": "Accessible name of the navigation landmark."
+        },
+        {
+          "name": "width",
+          "type": "string",
+          "required": false,
+          "default": "\"12rem\"",
+          "description": "Desktop width when expanded. Any CSS length."
+        },
+        {
+          "name": "collapsedWidth",
+          "type": "string",
+          "required": false,
+          "default": "\"3.75rem\"",
+          "description": "Desktop width when collapsed to icons. Any CSS length."
+        },
+        {
+          "name": "padding",
+          "type": "string",
+          "required": false,
+          "default": "\"0.5rem\"",
+          "description": "Padding between the nav's edge and its items. Any CSS length. Use this rather than a padding class in `contentClassName`: the icons are placed from it, so they sit centred in the collapsed rail. (The icon column is the collapsed width minus twice this: if your styling gives the nav a border, take its width off by setting `--nav-icon-cell` in `style`.)"
+        },
+        {
+          "name": "top",
+          "type": "string",
+          "required": false,
+          "default": "\"0px\"",
+          "description": "Space reserved above the nav, normally your sticky header's height. Any CSS length, including `var(--header-height)`. Plain CSS, so it works on the server and never shifts after hydration."
+        },
+        {
+          "name": "floating",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "A floating panel instead of an edge-to-edge bar: set in from the window edges and from the header by `inset`, in the mobile drawer too. Its look (rounded corners, border, shadow) is yours: `data-floating` is on the nav."
+        },
+        {
+          "name": "inset",
+          "type": "string",
+          "required": false,
+          "default": "\"0.5rem\"",
+          "description": "Floating only: the gap to the window edges and to `top`. Any CSS length."
+        },
+        {
+          "name": "mobileTop",
+          "type": "\"header\" | \"page\"",
+          "required": false,
+          "default": "\"header\"",
+          "description": "Mobile drawer only: where its top edge sits. - `\"header\"`: below the header (at `top`), so the header stays visible. - `\"page\"`: at the very top of the page, covering the header. Put a `<NavBarToggle action=\"close\">` inside the drawer, since the header's toggle is then covered. The desktop sidebar always sits below `top`."
+        },
+        {
+          "name": "contentClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes for the inner wrapper around your children (gap, ...). Its padding is `padding`."
+        }
+      ]
+    },
+    "NavBarToggleProps": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "action",
+          "type": "\"toggle\" | \"open\" | \"close\"",
+          "required": false,
+          "default": "\"toggle\"",
+          "description": "What a click does."
+        }
+      ]
+    },
+    "NavBarSectionProps": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "only",
+          "type": "\"mobile\" | \"desktop\"",
+          "required": false,
+          "default": null,
+          "description": "Render only in one presentation. Pure CSS, so the server and client agree and nothing flashes."
+        },
+        {
+          "name": "hideWhenCollapsed",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Hide when the desktop sidebar is collapsed to its icon rail."
+        }
+      ]
+    },
+    "NavGroupProps": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"title\" | \"defaultValue\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The group's name. It is the button's text, and on the icon rail, where only the icon shows, its tooltip and accessible name."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Icon beside the label. It keeps its place when the sidebar collapses, and is what opens the group's popover there. Give one: without it the rail shows only an arrow."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Controlled open state. Leave it out and the group keeps it itself."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Whether it starts open, when uncontrolled. A group that holds the current page (see `base`) is always open when it first shows."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the user opens or closes the group, or when navigating into it opens it."
+        },
+        {
+          "name": "base",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The route this group's links live under, for example `\"/components\"`. It is how the group knows the current page is one of its own: it starts open when the page is under `base`, even in the server-rendered HTML, and opens by itself when you navigate into it from somewhere else. Closing it by hand sticks until then. On the icon rail it marks the group's icon when the current page is one of its own. Without `base` the group never opens by itself."
+        },
+        {
+          "name": "headingLevel",
+          "type": "AccordionHeaderProps[\"level\"]",
+          "required": false,
+          "default": "3",
+          "description": "Which heading level the group's button sits in (an `<h3>` by default), so the group fits the page's outline. An <Accordion> keeps each trigger in a heading so a screen reader can find it."
+        },
+        {
+          "name": "headerClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes for the button."
+        },
+        {
+          "name": "contentClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes for the box around the links. Style the indent here: the links inside have a narrower icon column of their own (`--nav-icon-cell`, 2rem)."
+        }
+      ]
+    },
+    "NavItemProps": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"a\">, \"href\">"
+      ],
+      "native": "a",
+      "props": [
+        {
+          "name": "href",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Internal route. Used for active matching and, without `asChild`, as the anchor's `href`. Include a query string to match it exactly."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": "Label. Visually hidden, but still announced, when the sidebar is collapsed. With `asChild`, pass your router link here instead."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Icon shown beside the label. Stays visible when collapsed."
+        },
+        {
+          "name": "exact",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Active only on this exact pathname, not on its sub-routes. Use it on a parent whose children also appear in the nav, e.g. `/settings` next to `/settings/billing`."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render your router's link instead of a plain `<a>`. Pass exactly one link element as the child; its text becomes the label."
+        }
+      ]
+    },
+    "NavLocation": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "pathname",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "NavBarContextValue": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "navId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "`id` of the <nav>, used for `aria-controls`."
+        },
+        {
+          "name": "isDesktop",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "True at `md` and above (sidebar), false below (drawer)."
+        },
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "\"Is the navigation showing?\" in whichever presentation is active: desktop → sidebar expanded, mobile → drawer open."
+        },
+        {
+          "name": "desktopExpanded",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Desktop sidebar state. Kept separate so closing the drawer never touches it."
+        },
+        {
+          "name": "mobileOpen",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Mobile drawer state. Always false on desktop."
+        },
+        {
+          "name": "location",
+          "type": "NavLocation",
+          "required": true,
+          "default": null,
+          "description": "Parsed current route."
+        },
+        {
+          "name": "open",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Expand the sidebar (desktop) or open the drawer (mobile)."
+        },
+        {
+          "name": "close",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Collapse the sidebar (desktop) or close the drawer (mobile)."
+        },
+        {
+          "name": "toggle",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "NavBarProviderProps": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "boolean",
+          "required": false,
+          "default": "follows the window size (see `expandAt`)",
+          "description": "Whether the desktop sidebar starts expanded. The mobile drawer always starts closed. Leave it out to start from the window size: expanded at `expandAt` and wider, collapsed to the icon rail below it."
+        },
+        {
+          "name": "expandAt",
+          "type": "string | false",
+          "required": false,
+          "default": "\"64rem\"",
+          "description": "The window width where the sidebar expands: at this width and wider it opens, between `md` and this width it collapses to the icon rail. It reacts as the window is resized, and the toggle button can still change it by hand until the window next crosses this width. Any CSS length. Match your `lg` breakpoint if you changed it. Pass `false` to turn this off, so only the toggle button changes the sidebar."
+        },
+        {
+          "name": "rememberWide",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Remember whether the sidebar was open or on the icon rail the last time the window was wide, and go back to that when it is wide again. Without it, every time the window grows past `expandAt` the sidebar opens, so someone who chose the rail has to close it again after each resize. With it, a rail stays a rail and an open sidebar stays open. Only changes made while the window is at `expandAt` or wider count: opening or closing it on a narrower window does not change what is remembered. Until the window has been wide, what is remembered is `defaultExpanded`, or open when that is left out. Does nothing when `expandAt` is `false`, since nothing resizes it then. Pass `false` to open the sidebar at `expandAt` every time instead."
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "(expanded: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the user expands or collapses the sidebar with the toggle. Persist it here. Not called for the automatic change at `expandAt`."
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The current location, from whatever router you use. Required, so the navigation never guesses and works in any framework. Pass the pathname. If any `<NavItem href>` includes a query string, pass `pathname + search` instead so it can be matched exactly."
+        }
+      ]
+    },
+    "UseNavItemOptions": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "exact",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Match only this exact pathname, not its children."
+        }
+      ]
+    },
+    "NavGroupContextValue": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Is the group this link sits in showing its links?"
+        },
+        {
+          "name": "popover",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "The links are in the popover of the icon rail, not under the group's button. They show their labels there, and the sidebar does not scroll to the one that is current."
+        },
+        {
+          "name": "dismiss",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": "Close the popover. Only there is a popover to close; selecting a link calls it."
+        }
+      ]
+    }
+  },
+  "components": {
+    "NavLayout": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "Flex row that holds the <NavBar> beside your <NavMain>. Style hook: `data-slot=\"navigation-bar-layout\"`.",
+      "tags": {}
+    },
+    "NavMain": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "The page's <main> landmark. It takes the width the <NavBar> leaves. Style hook: `data-slot=\"navigation-bar-main\"`.",
+      "tags": {}
+    },
+    "useSnapOnBreakpoint": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "Crossing the `md` breakpoint swaps the whole layout (off-canvas fixed drawer <-> in-flow sticky sidebar). Without this, the CSS transition on `translate` and `width` would animate that swap: the sidebar visibly slides away and stretches as the window shrinks. Transitions are for the user opening and closing the navigation, not for resizing the window. It listens to the same media query as the layout, so it runs in the same frame, before the browser computes the new styles. `data-snap` turns the transition off until two frames after the change.",
+      "tags": {}
+    },
+    "NavBar": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "One navigation tree, two presentations, chosen by CSS alone. - below `md`: an off-canvas drawer with a backdrop (a scrim) - `md` and up: a sticky sidebar that collapses to an icon rail Because it is the same DOM in both, your children are authored once, never remount when the window is resized, and render identically on the server. Mobile uses the disclosure pattern (button + `aria-expanded`), not a modal: Escape closes it, focus moves in and returns to the trigger, background scroll is locked, and it is `inert` while closed. If you need a true focus-trapping modal, use <Drawer> instead. Unstyled: it only places itself (the off-canvas drawer, the sticky sidebar, the icon rail, scrolling) and leaves colours, spacing, the width of the mobile drawer and transitions to you. Style hooks: `data-slot` (`navigation-bar` on the `<nav>`, `navigation-bar-content` inside it, `navigation-bar-scrim` behind the mobile drawer, and the parts below), `data-expanded` (the desktop sidebar is wide, not collapsed), `data-mobile-open` (also on the scrim), `data-floating`, and `data-snap` while the window crosses the `md` breakpoint (it turns transitions off, so the layout swap doesn't animate). The `<nav>` carries the CSS variables `--nav-width` (its current desktop width), `--nav-top`, `--nav-inset`, `--nav-pad` and `--nav-icon-cell`.",
+      "tags": {
+        "example": "// A floating panel whose mobile drawer covers the header <NavBar top=\"3.5rem\" floating mobileTop=\"page\"> <NavBarSection only=\"mobile\"> <NavBarToggle action=\"close\" aria-label=\"Close navigation\"><X /></NavBarToggle> </NavBarSection> ... </NavBar>"
+      }
+    },
+    "NavBarToggle": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "Button that controls the navigation. Wires up `aria-expanded` and `aria-controls` for you. Icon-only? Give it an `aria-label`. Style hook: `data-slot=\"navigation-bar-toggle\"`.",
+      "tags": {
+        "example": "<NavBarToggle aria-label=\"Toggle navigation\"><Menu /></NavBarToggle> <NavBarToggle action=\"close\" aria-label=\"Close navigation\"><X /></NavBarToggle>"
+      }
+    },
+    "NavBarSection": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "Optional wrapper for content that should differ by presentation, e.g. a logo block that only exists in the mobile drawer.",
+      "tags": {
+        "example": "<NavBarSection only=\"mobile\">Logo + close button</NavBarSection> <NavBarSection hideWhenCollapsed>Workspace name</NavBarSection> Style hook: `data-slot=\"navigation-bar-section\"`."
+      }
+    },
+    "NavGroup": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "A section of links that opens and closes. Put it where you would put a <NavItem>. It is an <Accordion> of one item (so a <Collapsible> underneath): the button is an <AccordionTrigger> in a heading, the links are its <AccordionContent>, and they slide open. - On the sidebar the links open under the button. The sidebar scrolls when the open groups outgrow it, and the link of the page you are on scrolls into view by itself. - On the icon rail the button is only its icon, and the links are in a <Popover> beside it, opened by a click. Choosing a link closes it. - A closed group renders none of its links. Style hooks: `data-slot` (`navigation-bar-group` on the root, `navigation-bar-group-item`, `navigation-bar-group-trigger` on the button, `navigation-bar-group-icon`, `navigation-bar-group-label`, `navigation-bar-group-chevron`, `navigation-bar-group-content` for the part that slides and `navigation-bar-group-links` for the box around the links; on the icon rail the links are in a `navigation-bar-flyout` with a `navigation-bar-flyout-title` and `navigation-bar-flyout-links`). The slots of the <Accordion> and <Popover> parts are on them too, so select with `~=`. State: `data-state=\"open|closed\"` and `data-here` (the current page is in the group) on the button, `data-has-icon` on it.",
+      "tags": {
+        "example": "<NavGroup label=\"Components\" icon={<Boxes />} base=\"/components\"> <NavItem href=\"/components/tabs\" icon={<Tabs />}>Tabs</NavItem> <NavItem href=\"/components/toast\" icon={<Bell />}>Toast</NavItem> </NavGroup>"
+      }
+    },
+    "NavGroupPopover": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "The links of a group on the icon rail, in the popover beside its icon. Its own part so that it can read the popover and hand `close` to the links.",
+      "tags": {}
+    },
+    "NavItem": {
+      "file": "components/ui/navigationBar/navigationBar.components.tsx",
+      "description": "A navigation link that knows when it is the current page (`aria-current=\"page\"`, `data-active`). Closes the mobile drawer when selected. Works with any router (or none). When the nav is taller than the window, the link of the current page scrolls into view by itself, once its <NavGroup> is open. Style hooks: `data-slot` (`navigation-bar-item` on the link, `navigation-bar-item-icon`, `navigation-bar-item-label`), `data-active` (the current page), `data-has-icon`, and `data-in-flyout` (it is in the popover of a group on the icon rail).",
+      "tags": {
+        "example": "// Next.js <NavItem href=\"/billing\" icon={<CreditCard />} asChild> <NextLink href=\"/billing\">Billing</NextLink> </NavItem>"
+      }
+    },
+    "parseLocation": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "Splits \"/a/b/?x=1#hash\" into a normalized pathname and search. Hash is ignored.",
+      "tags": {}
+    },
+    "isHrefActive": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "Is `href` the current page (or, unless `exact`, an ancestor of it)? - `\"/\"` only ever matches exactly `\"/\"`. - If `href` has a query string it must match the current one exactly. - External, protocol-relative, and hash-only hrefs are never active.",
+      "tags": {}
+    },
+    "NavBarProvider": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "Owns navigation state. Mount it once, above both your header toggle and your <NavBar>.",
+      "tags": {
+        "example": "<NavBarProvider path={location.pathname}> <Header /> <NavLayout> <NavBar>...</NavBar> <NavMain>{children}</NavMain> </NavLayout> </NavBarProvider>"
+      }
+    },
+    "useNavBar": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "Read and control navigation state from anywhere under <NavBarProvider>.",
+      "tags": {}
+    },
+    "useNavItem": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "Active-state logic for a single nav link. <NavItem> uses this; reach for it directly only if you need a custom link component. Call `select()` from the link's onClick so the mobile drawer closes.",
+      "tags": {
+        "example": "const { isActive, select } = useNavItem(\"/billing\");"
+      }
+    },
+    "useNavGroup": {
+      "file": "components/ui/navigationBar/navigationBar.contexts.tsx",
+      "description": "The nearest <NavGroup>, or `null` outside one. <NavItem> reads it to wait until its group is open before scrolling itself into view.",
+      "tags": {}
+    }
+  }
+}

@@ -2,376 +2,396 @@
 
 import {
     createContext,
+    use,
     useCallback,
-    useContext,
-    useEffect,
+    useId,
+    useInsertionEffect,
     useMemo,
     useRef,
     useState,
     type ReactNode,
-    type RefCallback,
 } from "react";
 
-import useWindowSize from "@/hooks/useWindowSize.hooks";
+import { useMediaQuery } from "@/hooks/useMediaQuery.hooks";
 
-export type NavBarMode = "mobile" | "desktop";
+/**
+ * Viewport query that separates "desktop sidebar" from "mobile drawer".
+ *
+ * The *layout* is pure CSS (Tailwind's `md:` variant), so no JavaScript decides
+ * what is on screen and there is no hydration flash. This query only tells the
+ * JS side (ARIA, what `toggle()` does) which presentation is active, and it
+ * MUST stay in sync with `md`. Tailwind's default is 48rem. If you override
+ * `--breakpoint-md` in your theme, change this too.
+ */
+export const NAV_DESKTOP_QUERY = "(min-width: 48rem)";
 
-export interface NavItemRegistration {
-    id: string;
-    href: string;
-    requireQuery?: boolean;
-    requireHash?: boolean;
-}
+/** Default for `expandAt`: Tailwind's `lg`. */
+export const NAV_DEFAULT_EXPAND_AT = "64rem";
 
-interface ParsedPath {
+/* -------------------------------------------------------------------------- */
+/*  Route matching                                                            */
+/* -------------------------------------------------------------------------- */
+
+export interface NavLocation {
     pathname: string;
     search: string;
-    hash: string;
 }
 
-interface NavBarContextValue {
+function normalizePathname(pathname: string): string {
+    if (!pathname) return "/";
+    const withSlash = pathname.startsWith("/") ? pathname : `/${pathname}`;
+    return withSlash.length > 1 ? withSlash.replace(/\/+$/, "") || "/" : "/";
+}
+
+/** Splits "/a/b/?x=1#hash" into a normalized pathname and search. Hash is ignored. */
+export function parseLocation(path: string): NavLocation {
+    const hashAt = path.indexOf("#");
+    const withoutHash = hashAt === -1 ? path : path.slice(0, hashAt);
+
+    const queryAt = withoutHash.indexOf("?");
+    if (queryAt === -1) {
+        return { pathname: normalizePathname(withoutHash), search: "" };
+    }
+
+    return {
+        pathname: normalizePathname(withoutHash.slice(0, queryAt)),
+        search: withoutHash.slice(queryAt),
+    };
+}
+
+/**
+ * Is `href` the current page (or, unless `exact`, an ancestor of it)?
+ *
+ * - `"/"` only ever matches exactly `"/"`.
+ * - If `href` has a query string it must match the current one exactly.
+ * - External, protocol-relative, and hash-only hrefs are never active.
+ */
+export function isHrefActive(
+    location: NavLocation,
+    href: string,
+    exact = false,
+): boolean {
+    if (!href.startsWith("/") || href.startsWith("//")) return false;
+
+    const target = parseLocation(href);
+
+    if (target.search && target.search !== location.search) return false;
+
+    if (exact || target.pathname === "/") {
+        return location.pathname === target.pathname;
+    }
+
+    return (
+        location.pathname === target.pathname ||
+        location.pathname.startsWith(`${target.pathname}/`)
+    );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Context                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export interface NavBarContextValue {
+    /** `id` of the <nav>, used for `aria-controls`. */
+    navId: string;
+
+    /** True at `md` and above (sidebar), false below (drawer). */
+    isDesktop: boolean;
+
+    /**
+     * "Is the navigation showing?" in whichever presentation is active:
+     * desktop → sidebar expanded, mobile → drawer open.
+     */
     isOpen: boolean;
-    mode: NavBarMode;
 
-    activeNavItemId: string;
+    /** Desktop sidebar state. Kept separate so closing the drawer never touches it. */
+    desktopExpanded: boolean;
 
-    headerHeightPx: number;
-    headerRef: RefCallback<HTMLElement>;
+    /** Mobile drawer state. Always false on desktop. */
+    mobileOpen: boolean;
 
+    /** Parsed current route. */
+    location: NavLocation;
+
+    /** Expand the sidebar (desktop) or open the drawer (mobile). */
     open: () => void;
+
+    /** Collapse the sidebar (desktop) or close the drawer (mobile). */
     close: () => void;
+
     toggle: () => void;
-    setIsOpen: (isOpen: boolean) => void;
-
-    registerNavItem: (item: NavItemRegistration) => () => void;
-}
-
-export interface NavBarProviderProps {
-    children: ReactNode;
-    currentPath: string;
-
-    /**
-     * Width below which navigation uses the mobile drawer.
-     *
-     * @default 768
-     */
-    mobileBreakpointPx?: number;
-
-    /**
-     * Desktop navigation starts expanded at or above this width.
-     *
-     * Between mobileBreakpointPx and expandedBreakpointPx, desktop navigation
-     * starts collapsed.
-     *
-     * @default 1024
-     */
-    expandedBreakpointPx?: number;
 }
 
 const NavBarContext = createContext<NavBarContextValue | null>(null);
 
-function normalizePathname(pathname: string): string {
-    if (!pathname) return "/";
+export interface NavBarProviderProps {
+    children: ReactNode;
 
-    const withLeadingSlash = pathname.startsWith("/")
-        ? pathname
-        : `/${pathname}`;
+    /**
+     * Whether the desktop sidebar starts expanded. The mobile drawer always
+     * starts closed.
+     *
+     * Leave it out to start from the window size: expanded at `expandAt` and
+     * wider, collapsed to the icon rail below it.
+     *
+     * @default follows the window size (see `expandAt`)
+     */
+    defaultExpanded?: boolean;
 
-    if (withLeadingSlash.length === 1) return withLeadingSlash;
+    /**
+     * The window width where the sidebar expands: at this width and wider it
+     * opens, between `md` and this width it collapses to the icon rail. It
+     * reacts as the window is resized, and the toggle button can still change
+     * it by hand until the window next crosses this width.
+     *
+     * Any CSS length. Match your `lg` breakpoint if you changed it. Pass
+     * `false` to turn this off, so only the toggle button changes the sidebar.
+     *
+     * @default "64rem"
+     */
+    expandAt?: string | false;
 
-    return withLeadingSlash.replace(/\/+$/, "");
+    /**
+     * Remember whether the sidebar was open or on the icon rail the last time
+     * the window was wide, and go back to that when it is wide again.
+     *
+     * Without it, every time the window grows past `expandAt` the sidebar
+     * opens, so someone who chose the rail has to close it again after each
+     * resize. With it, a rail stays a rail and an open sidebar stays open.
+     * Only changes made while the window is at `expandAt` or wider count:
+     * opening or closing it on a narrower window does not change what is
+     * remembered. Until the window has been wide, what is remembered is
+     * `defaultExpanded`, or open when that is left out.
+     *
+     * Does nothing when `expandAt` is `false`, since nothing resizes it then.
+     * Pass `false` to open the sidebar at `expandAt` every time instead.
+     *
+     * @default true
+     */
+    rememberWide?: boolean;
+
+    /**
+     * Called when the user expands or collapses the sidebar with the toggle.
+     * Persist it here. Not called for the automatic change at `expandAt`.
+     */
+    onExpandedChange?: (expanded: boolean) => void;
+
+    /**
+     * The current location, from whatever router you use. Required, so the
+     * navigation never guesses and works in any framework.
+     *
+     * Pass the pathname. If any `<NavItem href>` includes a query string, pass
+     * `pathname + search` instead so it can be matched exactly.
+     *
+     * @example
+     * // React Router
+     * <NavBarProvider path={useLocation().pathname}>
+     * // Next.js (App Router)
+     * <NavBarProvider path={usePathname()}>
+     * // No router, plain <a> links (full page loads)
+     * <NavBarProvider path={window.location.pathname}>
+     */
+    path: string;
 }
 
-function parsePath(path: string): ParsedPath {
-    const hashIndex = path.indexOf("#");
-    const hash = hashIndex >= 0 ? path.slice(hashIndex) : "";
-    const withoutHash = hashIndex >= 0 ? path.slice(0, hashIndex) : path;
-
-    const searchIndex = withoutHash.indexOf("?");
-    const search = searchIndex >= 0 ? withoutHash.slice(searchIndex) : "";
-    const pathname =
-        searchIndex >= 0 ? withoutHash.slice(0, searchIndex) : withoutHash;
-
-    return {
-        pathname: normalizePathname(pathname),
-        search,
-        hash,
-    };
-}
-
-function pathnameMatches(
-    currentPathname: string,
-    itemPathname: string,
-): boolean {
-    if (itemPathname === "/") {
-        return currentPathname === "/";
-    }
-
-    return (
-        currentPathname === itemPathname ||
-        currentPathname.startsWith(`${itemPathname}/`)
-    );
-}
-
-function getActiveNavItemId(
-    currentPath: string,
-    registrations: Iterable<NavItemRegistration>,
-): string {
-    const current = parsePath(currentPath);
-
-    let bestMatch:
-        | {
-              id: string;
-              score: number;
-          }
-        | undefined;
-
-    for (const item of registrations) {
-        const target = parsePath(item.href);
-
-        if (!pathnameMatches(current.pathname, target.pathname)) {
-            continue;
-        }
-
-        if (item.requireQuery && current.search !== target.search) {
-            continue;
-        }
-
-        if (item.requireHash && current.hash !== target.hash) {
-            continue;
-        }
-
-        /*
-         * Path length provides the primary specificity score.
-         * Query and hash requirements make otherwise-equal routes more specific.
-         */
-        const score =
-            target.pathname.length +
-            (item.requireQuery ? 1_000 : 0) +
-            (item.requireHash ? 2_000 : 0);
-
-        if (!bestMatch || score > bestMatch.score) {
-            bestMatch = {
-                id: item.id,
-                score,
-            };
-        }
-    }
-
-    return bestMatch?.id ?? "";
-}
-
+/**
+ * Owns navigation state. Mount it once, above both your header toggle and
+ * your <NavBar>.
+ *
+ * @example
+ * <NavBarProvider path={location.pathname}>
+ *   <Header />
+ *   <NavLayout>
+ *     <NavBar>...</NavBar>
+ *     <NavMain>{children}</NavMain>
+ *   </NavLayout>
+ * </NavBarProvider>
+ */
 export function NavBarProvider({
     children,
-    currentPath,
-    mobileBreakpointPx = 768,
-    expandedBreakpointPx = 1024,
+    defaultExpanded,
+    expandAt = NAV_DEFAULT_EXPAND_AT,
+    rememberWide = true,
+    onExpandedChange,
+    path: currentPath,
 }: NavBarProviderProps) {
-    const { wSize: width } = useWindowSize({
-        selector: (size) => size.width,
+
+    const navId = useId();
+
+    // Server and hydration assume desktop; React corrects it right after.
+    // Nothing visual depends on this value (that's CSS), only ARIA and toggle().
+    const isDesktop = useMediaQuery(NAV_DESKTOP_QUERY, true);
+
+    // `(min-width: 0px)` is always true: the hook still runs when this is off.
+    const autoExpand = expandAt !== false;
+    const isWide = useMediaQuery(
+        `(min-width: ${autoExpand ? expandAt : "0px"})`,
+        true,
+    );
+
+    const [desktopExpanded, setDesktopExpanded] = useState(
+        defaultExpanded ?? (autoExpand ? isWide : true),
+    );
+    const [mobileOpen, setMobileOpen] = useState(false);
+
+    /*
+     * Derived-state resets done during render (the pattern React recommends
+     * over an effect: no extra paint with stale state):
+     *  - navigating closes the drawer, including back/forward and redirects
+     *  - a drawer can never stay open once the viewport grows to desktop
+     */
+    const [seenPath, setSeenPath] = useState(currentPath);
+    if (seenPath !== currentPath) {
+        setSeenPath(currentPath);
+        setMobileOpen(false);
+    }
+    if (isDesktop && mobileOpen) {
+        setMobileOpen(false);
+    }
+
+    // What the sidebar was the last time the window was wide: the toggle
+    // writes it while `isWide`, and crossing back up reads it.
+    const [wideExpanded, setWideExpanded] = useState(defaultExpanded ?? true);
+
+    // Crossing `expandAt` re-applies the window's own choice, replacing a
+    // manual toggle: the rail below it, and above it either what was chosen
+    // the last time it was wide (`rememberWide`) or open. This is an automatic
+    // change, not a preference, so it does not call `onExpandedChange`.
+    const [seenWide, setSeenWide] = useState(isWide);
+    if (seenWide !== isWide) {
+        setSeenWide(isWide);
+        if (autoExpand) {
+            setDesktopExpanded(isWide ? (rememberWide ? wideExpanded : true) : false);
+        }
+    }
+
+    const location = useMemo(() => parseLocation(currentPath), [currentPath]);
+
+    // Read through a ref (synced before any layout effect runs) so an inline
+    // `onExpandedChange` doesn't change `open`, `close` and `toggle` on every
+    // render of the parent, which would re-render every NavItem with them.
+    const onExpandedChangeRef = useRef(onExpandedChange);
+    useInsertionEffect(() => {
+        onExpandedChangeRef.current = onExpandedChange;
     });
 
-    /*
-     * Keep mobile and desktop expansion state independent.
-     *
-     * Closing the mobile drawer must not destroy the user's desktop sidebar
-     * preference. Those are separate presentation states.
-     */
-    const [mobileOpen, setMobileOpen] = useState(false);
-    const [desktopOpen, setDesktopOpen] = useState(false);
-
-    /*
-     * Start in mobile mode for deterministic server and hydration output.
-     * The measured viewport updates this after mounting.
-     */
-    const [mode, setMode] = useState<NavBarMode>("mobile");
-    const previousModeRef = useRef<NavBarMode>("mobile");
-
-    const [headerElement, setHeaderElement] = useState<HTMLElement | null>(
-        null,
-    );
-    const [headerHeightPx, setHeaderHeightPx] = useState(0);
-
-    const registrationsRef = useRef(new Map<string, NavItemRegistration>());
-
-    const [activeNavItemId, setActiveNavItemId] = useState("");
-
-    const isOpen = mode === "mobile" ? mobileOpen : desktopOpen;
-
-    const updateActiveItem = useCallback((path: string) => {
-        setActiveNavItemId(
-            getActiveNavItemId(path, registrationsRef.current.values()),
-        );
-    }, []);
-
-    const setIsOpen = useCallback(
-        (nextOpen: boolean) => {
-            if (mode === "mobile") {
-                setMobileOpen(nextOpen);
-                return;
-            }
-
-            setDesktopOpen(nextOpen);
+    const setExpanded = useCallback(
+        (next: boolean) => {
+            setDesktopExpanded(next);
+            if (isWide) setWideExpanded(next);
+            onExpandedChangeRef.current?.(next);
         },
-        [mode],
+        [isWide],
     );
 
     const open = useCallback(() => {
-        setIsOpen(true);
-    }, [setIsOpen]);
+        if (isDesktop) setExpanded(true);
+        else setMobileOpen(true);
+    }, [isDesktop, setExpanded]);
 
     const close = useCallback(() => {
-        setIsOpen(false);
-    }, [setIsOpen]);
+        if (isDesktop) setExpanded(false);
+        else setMobileOpen(false);
+    }, [isDesktop, setExpanded]);
 
     const toggle = useCallback(() => {
-        if (mode === "mobile") {
-            setMobileOpen((current) => !current);
-            return;
-        }
-
-        setDesktopOpen((current) => !current);
-    }, [mode]);
-
-    const headerRef = useCallback<RefCallback<HTMLElement>>((element) => {
-        setHeaderElement(element);
-    }, []);
-
-    const registerNavItem = useCallback(
-        (item: NavItemRegistration) => {
-            const existing = registrationsRef.current.get(item.id);
-
-            if (
-                process.env.NODE_ENV !== "production" &&
-                existing &&
-                existing !== item
-            ) {
-                throw new Error(
-                    `Duplicate navigation item id "${item.id}". ` +
-                        "Every NavItem must have a unique navId.",
-                );
-            }
-
-            registrationsRef.current.set(item.id, item);
-            updateActiveItem(currentPath);
-
-            return () => {
-                const registered = registrationsRef.current.get(item.id);
-
-                /*
-                 * Avoid deleting a newer registration if an older component
-                 * with the same ID happens to clean up afterward.
-                 */
-                if (registered !== item) return;
-
-                registrationsRef.current.delete(item.id);
-                updateActiveItem(currentPath);
-            };
-        },
-        [currentPath, updateActiveItem],
-    );
-
-    useEffect(() => {
-        updateActiveItem(currentPath);
-    }, [currentPath, updateActiveItem]);
-
-    useEffect(() => {
-        if (!headerElement) {
-            setHeaderHeightPx(0);
-            return;
-        }
-
-        const measure = () => {
-            const nextHeight = headerElement.getBoundingClientRect().height;
-
-            setHeaderHeightPx((currentHeight) =>
-                currentHeight === nextHeight ? currentHeight : nextHeight,
-            );
-        };
-
-        measure();
-
-        const observer = new ResizeObserver(measure);
-        observer.observe(headerElement);
-
-        return () => {
-            observer.disconnect();
-        };
-    }, [headerElement]);
-
-    useEffect(() => {
-        if (width <= 0) return;
-
-        const nextMode: NavBarMode =
-            width < mobileBreakpointPx ? "mobile" : "desktop";
-
-        const previousMode = previousModeRef.current;
-
-        if (nextMode !== previousMode) {
-            previousModeRef.current = nextMode;
-            setMode(nextMode);
-
-            /*
-             * A drawer must never remain open after switching to desktop.
-             * Its state is presentation-specific.
-             */
-            if (previousMode === "mobile") {
-                setMobileOpen(false);
-            }
-        }
-
-        /*
-         * Initialize the desktop sidebar from the large breakpoint when
-         * crossing into desktop mode. Do not repeatedly override user input
-         * during ordinary desktop resize events.
-         */
-        if (nextMode === "desktop" && previousMode !== "desktop") {
-            setDesktopOpen(width >= expandedBreakpointPx);
-        }
-    }, [width, mobileBreakpointPx, expandedBreakpointPx]);
+        if (isDesktop) setExpanded(!desktopExpanded);
+        else setMobileOpen((current) => !current);
+    }, [isDesktop, desktopExpanded, setExpanded]);
 
     const value = useMemo<NavBarContextValue>(
         () => ({
-            isOpen,
-            mode,
-            activeNavItemId,
-            headerHeightPx,
-            headerRef,
+            navId,
+            isDesktop,
+            isOpen: isDesktop ? desktopExpanded : mobileOpen,
+            desktopExpanded,
+            mobileOpen,
+            location,
             open,
             close,
             toggle,
-            setIsOpen,
-            registerNavItem,
         }),
         [
-            isOpen,
-            mode,
-            activeNavItemId,
-            headerHeightPx,
-            headerRef,
+            navId,
+            isDesktop,
+            desktopExpanded,
+            mobileOpen,
+            location,
             open,
             close,
             toggle,
-            setIsOpen,
-            registerNavItem,
         ],
     );
 
-    return (
-        <NavBarContext.Provider value={value}>
-            {children}
-        </NavBarContext.Provider>
-    );
+    return <NavBarContext value={value}>{children}</NavBarContext>;
 }
 
 NavBarProvider.displayName = "NavBarProvider";
 
+/** Read and control navigation state from anywhere under <NavBarProvider>. */
 export function useNavBar(): NavBarContextValue {
-    const context = useContext(NavBarContext);
+    const context = use(NavBarContext);
 
     if (!context) {
-        throw new Error("useNavBar must be used within a NavBarProvider.");
+        throw new Error("useNavBar must be used within a <NavBarProvider>.");
     }
 
     return context;
+}
+
+export interface UseNavItemOptions {
+    /** Match only this exact pathname, not its children. @default false */
+    exact?: boolean;
+}
+
+/**
+ * Active-state logic for a single nav link. <NavItem> uses this; reach for it
+ * directly only if you need a custom link component.
+ *
+ * Call `select()` from the link's onClick so the mobile drawer closes.
+ *
+ * @example
+ * const { isActive, select } = useNavItem("/billing");
+ */
+export function useNavItem(href: string, { exact = false }: UseNavItemOptions = {}) {
+    const { location, isDesktop, desktopExpanded, close } = useNavBar();
+
+    return {
+        isActive: isHrefActive(location, href, exact),
+        /** Desktop sidebar is collapsed to its icon rail. */
+        isCollapsed: isDesktop && !desktopExpanded,
+        select: () => {
+            if (!isDesktop) close();
+        },
+    };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Groups                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export interface NavGroupContextValue {
+    /** Is the group this link sits in showing its links? */
+    open: boolean;
+
+    /**
+     * The links are in the popover of the icon rail, not under the group's
+     * button. They show their labels there, and the sidebar does not scroll to
+     * the one that is current.
+     */
+    popover: boolean;
+
+    /** Close the popover. Only there is a popover to close; selecting a link calls it. */
+    dismiss?: () => void;
+}
+
+/** Set by <NavGroup>. A link outside any group reads `null`. */
+export const NavGroupContext = createContext<NavGroupContextValue | null>(null);
+
+/**
+ * The nearest <NavGroup>, or `null` outside one. <NavItem> reads it to wait
+ * until its group is open before scrolling itself into view.
+ */
+export function useNavGroup(): NavGroupContextValue | null {
+    return use(NavGroupContext);
 }

@@ -1,0 +1,14 @@
+{
+  "interfaces": {},
+  "components": {
+    "useMediaQuery": {
+      "file": "hooks/useMediaQuery.hooks.ts",
+      "description": "Subscribes to a CSS media query. Built on `useSyncExternalStore`, so it is tear-free and hydration-safe: the server (and the hydration pass) use `serverFallback`, then React re-renders with the real value without a mismatch warning. It only re-renders when the boolean actually flips, not on every resize event. The `MediaQueryList` is created once per query and reused: reading the value on a render costs a property read, not a new `matchMedia()` call.",
+      "tags": {
+        "param": "Value to assume when there is no `window`.",
+        "default": "false",
+        "example": "const isWide = useMediaQuery(\"(min-width: 80rem)\"); const reducedMotion = useMediaQuery(\"(prefers-reduced-motion: reduce)\");"
+      }
+    }
+  }
+}

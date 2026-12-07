@@ -1,0 +1,976 @@
+{
+  "interfaces": {
+    "ResizableStorage": {
+      "file": "components/ui/resizable/resizable.components.tsx",
+      "description": "Where `autoSaveId` keeps layouts. `localStorage` fits, so does a cookie wrapper.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "getItem",
+          "type": "(key: string) => string | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setItem",
+          "type": "(key: string, value: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ResizableProps": {
+      "file": "components/ui/resizable/resizable.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "direction",
+          "type": "Direction",
+          "required": false,
+          "default": "\"horizontal\"",
+          "description": "Which way the panels sit. `\"horizontal\"` puts them side by side with vertical handles; `\"vertical\"` stacks them."
+        },
+        {
+          "name": "layout",
+          "type": "ResizableLayout",
+          "required": false,
+          "default": null,
+          "description": "Controlled layout: sizes by panel id, in percent. Update it from `onLayoutChanged`; while a drag is going it follows the pointer on its own, and settles on this value when released."
+        },
+        {
+          "name": "defaultLayout",
+          "type": "ResizableLayout",
+          "required": false,
+          "default": null,
+          "description": "Sizes to start from, by panel id. Use it to render a saved layout on the server (read it from a cookie) so there is no jump when the page loads. Wins over each panel's `defaultSize`."
+        },
+        {
+          "name": "onLayoutChange",
+          "type": "(layout: ResizableLayout) => void",
+          "required": false,
+          "default": null,
+          "description": "Called as the layout changes, including during a drag (at most once per frame). For live readouts. To save, use `onLayoutChanged`."
+        },
+        {
+          "name": "onLayoutChanged",
+          "type": "(layout: ResizableLayout) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when a change is finished: a drag released, a key pressed, an imperative call. Save the layout here."
+        },
+        {
+          "name": "autoSaveId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Remember the layout under this name and restore it next time. Panels need an `id`. The layout is applied before the first paint on the client; for no jump at all, also render `defaultLayout` on the server."
+        },
+        {
+          "name": "storage",
+          "type": "ResizableStorage",
+          "required": false,
+          "default": "localStorage",
+          "description": "Where `autoSaveId` keeps the layout."
+        },
+        {
+          "name": "apiRef",
+          "type": "Ref<ResizableGroupApi>",
+          "required": false,
+          "default": null,
+          "description": "Controls for the group from outside it. Inside it, use `useResizableGroup()`."
+        }
+      ]
+    },
+    "ResizablePanelProps": {
+      "file": "components/ui/resizable/resizable.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"onResize\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": "a generated id",
+          "description": "The panel's name in layouts, saved layouts and the API. Give one to any panel you save, address from code, or add and remove conditionally."
+        },
+        {
+          "name": "defaultSize",
+          "type": "ResizableSize",
+          "required": false,
+          "default": null,
+          "description": "Starting size: a percentage, or `\"240px\"`, `\"15rem\"`. Panels without one share what is left equally. Pixel sizes need the group measured, so give every panel a percentage to render the right layout on the server."
+        },
+        {
+          "name": "minSize",
+          "type": "ResizableSize",
+          "required": false,
+          "default": "0",
+          "description": "Smallest size: a percentage, or `\"200px\"`, `\"12rem\"`."
+        },
+        {
+          "name": "maxSize",
+          "type": "ResizableSize",
+          "required": false,
+          "default": "100",
+          "description": "Largest size, same units."
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Let it collapse. Dragging it past halfway to `collapsedSize` snaps it shut, and a collapsed panel snaps open the same way. Also enables Enter on its handle, double-click, and `collapse()`."
+        },
+        {
+          "name": "collapsedSize",
+          "type": "ResizableSize",
+          "required": false,
+          "default": "0",
+          "description": "The size when collapsed: `0` hides it, a larger value keeps a rail."
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Start collapsed. Needs `collapsible`."
+        },
+        {
+          "name": "keepPixelSize",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "When the group is resized, keep this panel the same number of pixels and let the others take the difference, like a sidebar in an editor. Otherwise it scales with the group."
+        },
+        {
+          "name": "onResize",
+          "type": "(size: number, previousSize: number) => void",
+          "required": false,
+          "default": null,
+          "description": "Size changed, in percent. Not called for the starting layout."
+        },
+        {
+          "name": "onCollapse",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": "It collapsed, by any means."
+        },
+        {
+          "name": "onExpand",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": "It opened from collapsed, by any means."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Render your own element instead of a `<div>`; it gets the size and ref."
+        }
+      ]
+    },
+    "ResizableHandleProps": {
+      "file": "components/ui/resizable/resizable.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"role\" | \"tabIndex\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Ignore the pointer and the keyboard."
+        },
+        {
+          "name": "withGrip",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show a small grip in the middle of the handle."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "5",
+          "description": "How far an arrow key moves it, in percent. Shift moves five times as far."
+        },
+        {
+          "name": "doubleClick",
+          "type": "\"reset\" | \"toggle\" | false",
+          "required": false,
+          "default": "\"reset\"",
+          "description": "What a double-click does: `\"reset\"` returns the layout to its starting sizes, `\"toggle\"` collapses or opens the neighbouring collapsible panel. `false` turns it off."
+        },
+        {
+          "name": "onDragging",
+          "type": "(dragging: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when a drag starts and ends."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Render your own element instead of a `<div>`. It gets the role, the keyboard and the drag."
+        }
+      ]
+    },
+    "GroupContextValue": {
+      "file": "components/ui/resizable/resizable.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "store",
+          "type": "GroupStore",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "direction",
+          "type": "Direction",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "seed",
+          "type": "Readonly<Record<string, number>> | undefined",
+          "required": true,
+          "default": null,
+          "description": "Sizes the group was told to start from, for the first (server) render."
+        }
+      ]
+    },
+    "PanelContextValue": {
+      "file": "components/ui/resizable/resizable.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ResizableGroupApi": {
+      "file": "components/ui/resizable/resizable.contexts.tsx",
+      "description": "What you can do to a group from code. Nothing here re-renders you; see `useResizableLayout` for that.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "getLayout",
+          "type": "() => ResizableLayout",
+          "required": true,
+          "default": null,
+          "description": "The current sizes by panel id, in percent."
+        },
+        {
+          "name": "setLayout",
+          "type": "(layout: Readonly<Record<string, number>>, options?: { animate?: boolean }) => void",
+          "required": true,
+          "default": null,
+          "description": "Set sizes by panel id. Missing panels keep theirs; the result is always made valid."
+        },
+        {
+          "name": "reset",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Back to the sizes the panels started with."
+        },
+        {
+          "name": "collapse",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "description": "Collapse a collapsible panel. The space goes to its neighbour."
+        },
+        {
+          "name": "expand",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "description": "Open a collapsed panel to the size it had before, or its minimum."
+        },
+        {
+          "name": "toggle",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "resize",
+          "type": "(id: string, size: ResizableSize) => void",
+          "required": true,
+          "default": null,
+          "description": "Give a panel a size: a number is percent, or `\"240px\"`, `\"20rem\"`. The others make room."
+        },
+        {
+          "name": "isCollapsed",
+          "type": "(id: string) => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getSize",
+          "type": "(id: string, unit?: \"%\" | \"px\") => number | undefined",
+          "required": true,
+          "default": null,
+          "description": "A panel's size in percent, or in pixels. `undefined` for an unknown panel."
+        }
+      ]
+    },
+    "ResizablePanelState": {
+      "file": "components/ui/resizable/resizable.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "collapsed",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Whether the panel is collapsed. The only thing here that re-renders you, and only when it flips."
+        },
+        {
+          "name": "collapse",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "expand",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "toggle",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "resize",
+          "type": "(size: ResizableSize) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getSize",
+          "type": "(unit?: \"%\" | \"px\") => number | undefined",
+          "required": true,
+          "default": null,
+          "description": "The size now, in percent or pixels. Read it when you need it: it does not re-render."
+        }
+      ]
+    },
+    "PanelCallbacks": {
+      "file": "components/ui/resizable/resizable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "onResize",
+          "type": "(size: number, previousSize: number) => void",
+          "required": false,
+          "default": null,
+          "description": "The panel's size changed, in percent."
+        },
+        {
+          "name": "onCollapse",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onExpand",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "PanelEntry": {
+      "file": "components/ui/resizable/resizable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "element",
+          "type": "HTMLElement",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "spec",
+          "type": "PanelSpec",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "keepPixelSize",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "defaultSize",
+          "type": "ResizableSize | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "defaultCollapsed",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "callbacks",
+          "type": "{ current: PanelCallbacks }",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "GroupStoreOptions": {
+      "file": "components/ui/resizable/resizable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "seed",
+          "type": "() => Readonly<Record<string, number>> | undefined",
+          "required": false,
+          "default": null,
+          "description": "Sizes to start from, by panel id (from a cookie, say). Wins over each panel's `defaultSize`."
+        },
+        {
+          "name": "restore",
+          "type": "(ids: readonly string[]) => Readonly<Record<string, number>> | undefined",
+          "required": false,
+          "default": null,
+          "description": "A saved layout for exactly these panels, or `undefined`. Wins over `seed`."
+        }
+      ]
+    },
+    "GroupStore": {
+      "file": "components/ui/resizable/resizable.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "attach",
+          "type": "(element: HTMLElement | null, direction: Direction) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setOptions",
+          "type": "(options: GroupStoreOptions) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "registerPanel",
+          "type": "(entry: PanelEntry) => () => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "registerHandle",
+          "type": "(element: HTMLElement) => () => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "refresh",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Re-reads panels' limits after their props changed."
+        },
+        {
+          "name": "remeasure",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Measures the group again (it was resized) and re-lays-out."
+        },
+        {
+          "name": "getFlex",
+          "type": "(id: string, fallback?: number) => string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getLayout",
+          "type": "() => ResizableLayout",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getCommittedLayout",
+          "type": "() => ResizableLayout",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getSize",
+          "type": "(id: string, unit?: \"%\" | \"px\") => number | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isCollapsed",
+          "type": "(id: string) => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getPanelIds",
+          "type": "() => string[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isDragging",
+          "type": "() => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "subscribe",
+          "type": "(listener: () => void) => () => void",
+          "required": true,
+          "default": null,
+          "description": "Every change, including the first layout and the ones during a drag. For hooks that read state."
+        },
+        {
+          "name": "subscribeChange",
+          "type": "(listener: () => void) => () => void",
+          "required": true,
+          "default": null,
+          "description": "Changes made by the user or by a call, not the initial layout. For callbacks."
+        },
+        {
+          "name": "subscribeCommit",
+          "type": "(listener: () => void) => () => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setLayout",
+          "type": "(layout: Readonly<Record<string, number>>, options?: { animate?: boolean; commit?: boolean }) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "reset",
+          "type": "(options?: { animate?: boolean }) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "collapse",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "expand",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "toggle",
+          "type": "(id: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "resize",
+          "type": "(id: string, size: ResizableSize) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "nudge",
+          "type": "(handle: HTMLElement, percent: number) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "toggleAround",
+          "type": "(handle: HTMLElement) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "beginDrag",
+          "type": "(handle: HTMLElement) => boolean",
+          "required": true,
+          "default": null,
+          "description": "The three calls of a pointer drag, driven by `useDrag` in `Resizable.Handle`. `beginDrag` returns `false` if it can't start (a drag is already under way). They resize panels and mark the elements `data-dragging`; locking the page's cursor and text selection is the caller's job."
+        },
+        {
+          "name": "dragBy",
+          "type": "(pixels: number) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "endDrag",
+          "type": "(cancel?: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "destroy",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SizeContext": {
+      "file": "components/ui/resizable/resizable.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "totalPx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Pixels the panels share. `0` while unknown (before the first measurement, on the server)."
+        },
+        {
+          "name": "remPx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Pixels in one `rem`."
+        }
+      ]
+    },
+    "PanelSpec": {
+      "file": "components/ui/resizable/resizable.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "minSize",
+          "type": "ResizableSize",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "maxSize",
+          "type": "ResizableSize",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "collapsedSize",
+          "type": "ResizableSize",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "PanelConstraints": {
+      "file": "components/ui/resizable/resizable.tools.ts",
+      "description": "A panel's limits, resolved to percentages.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "min",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "collapsedSize",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ResizeByDeltaInput": {
+      "file": "components/ui/resizable/resizable.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "layout",
+          "type": "readonly number[]",
+          "required": true,
+          "default": null,
+          "description": "The layout to move from. For a drag, the layout when it started."
+        },
+        {
+          "name": "constraints",
+          "type": "readonly PanelConstraints[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "handleIndex",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "The handle between panel `handleIndex` and the next one."
+        },
+        {
+          "name": "delta",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "How far to move it, in percent, positive toward the end."
+        }
+      ]
+    },
+    "ReflowInput": {
+      "file": "components/ui/resizable/resizable.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "layout",
+          "type": "readonly number[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "constraints",
+          "type": "readonly PanelConstraints[]",
+          "required": true,
+          "default": null,
+          "description": "Limits resolved for the *new* size."
+        },
+        {
+          "name": "prevTotalPx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "nextTotalPx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "keepPixelSize",
+          "type": "readonly boolean[]",
+          "required": true,
+          "default": null,
+          "description": "Panels that keep their pixel size. The rest absorb the change in proportion to their size."
+        }
+      ]
+    },
+    "SeparatorValues": {
+      "file": "components/ui/resizable/resizable.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "now",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "Resizable": {
+      "file": "components/ui/resizable/resizable.components.tsx",
+      "description": "A group of resizable panels. Drag a handle, or focus it and use the arrow keys, to move the space between its neighbours. Unstyled: it lays the panels out (a flex row or column that fills its container) and nothing else. Style hooks: `data-slot=\"resizable\"`, `data-direction`, `data-animating` for a moment after a collapse, expand or keyboard resize (the only time a `flex-grow` transition on the panels should run), and `data-dragging` during a drag. Dragging does not render React: the layout lives in a store, and a drag writes straight to the panels' styles, so even a heavy panel stays smooth. Sizes are percentages of the space the panels share, and limits can be in `px` or `rem`, which follow the window as it is resized.",
+      "tags": {
+        "example": "// Nested: an editor with a terminal below <Resizable direction=\"horizontal\"> <Resizable.Panel defaultSize={25}>Files</Resizable.Panel> <Resizable.Handle /> <Resizable.Panel> <Resizable direction=\"vertical\"> <Resizable.Panel>Editor</Resizable.Panel> <Resizable.Handle /> <Resizable.Panel defaultSize={30} collapsible>Terminal</Resizable.Panel> </Resizable> </Resizable.Panel> </Resizable>"
+      }
+    },
+    "ResizablePanel": {
+      "file": "components/ui/resizable/resizable.components.tsx",
+      "description": "A resizable region. Needs a size to fill, so put it in a container with a height (and a width). Panels scroll their own content by default. Style hooks: `data-slot=\"resizable-panel\"`, `data-collapsed` when collapsed, and `data-panel-id`. A fully collapsed panel is `inert`, so it can't be tabbed into.",
+      "tags": {
+        "example": "<Resizable.Panel id=\"sidebar\" defaultSize={20} minSize=\"14rem\" maxSize={40} collapsible> <Sidebar /> </Resizable.Panel>"
+      }
+    },
+    "ResizableHandle": {
+      "file": "components/ui/resizable/resizable.components.tsx",
+      "description": "The bar between two panels. It is a focusable `separator` (the ARIA window splitter pattern): `aria-valuenow` is the size of the panel before it. Keyboard: the arrows along the group's axis move it (reversed in right-to-left layouts), Shift for bigger steps, Home and End push it as far as it goes, Enter collapses or opens the neighbouring collapsible panel, and Escape during a drag puts everything back. Unstyled: it has no width, colour or cursor of its own, only a hit area wider than it is (an invisible pseudo-element). Style hooks: `data-slot=\"resizable-handle\"` (`resizable-grip` for the grip of `withGrip`), `data-dragging`, `data-disabled`, `data-direction`.",
+      "tags": {
+        "example": "<Resizable.Handle withGrip className=\"data-[direction=horizontal]:w-px bg-zinc-200 hover:bg-blue-500\" />"
+      }
+    },
+    "useGroupContext": {
+      "file": "components/ui/resizable/resizable.contexts.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "createGroupApi": {
+      "file": "components/ui/resizable/resizable.contexts.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "useResizableGroup": {
+      "file": "components/ui/resizable/resizable.contexts.tsx",
+      "description": "Controls for the group you are inside. Stable between renders and never causes one, so it is free to call from anywhere in the group.",
+      "tags": {
+        "example": "const group = useResizableGroup(); <button onClick={() => group.reset()}>Reset layout</button>"
+      }
+    },
+    "useResizablePanel": {
+      "file": "components/ui/resizable/resizable.contexts.tsx",
+      "description": "The panel you are inside (or, with an `id`, any panel of the group): is it collapsed, and the means to collapse, expand or resize it. A toolbar button that toggles its own panel is the typical use.",
+      "tags": {
+        "example": "function SidebarToggle() { const { collapsed, toggle } = useResizablePanel(); return <button onClick={toggle}>{collapsed ? \"Show\" : \"Hide\"} sidebar</button>; }"
+      }
+    },
+    "useResizableLayout": {
+      "file": "components/ui/resizable/resizable.contexts.tsx",
+      "description": "The layout as of the last *finished* change (a drag released, a key pressed, a call made), by panel id. It does not update during a drag, so it is cheap to render, for a readout or a \"reset\" button that appears when it differs.",
+      "tags": {}
+    }
+  }
+}

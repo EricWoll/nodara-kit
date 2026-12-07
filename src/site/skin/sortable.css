@@ -1,0 +1,18 @@
+/* Sortable: the docs site look. The library only moves things; the cursor, the focus ring and the handle are here. */
+@layer components {
+  [data-slot="sortable-item"] {
+    @apply cursor-grab outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 data-has-handle:cursor-auto data-disabled:cursor-auto;
+  }
+
+  [data-slot="sortable-handle"] {
+    @apply inline-flex size-8 shrink-0 cursor-grab items-center justify-center rounded-md text-zinc-400 outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 focus-visible:outline-blue-500 data-dragging:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent;
+  }
+
+  [data-slot="sortable-item"][data-dragging] [data-slot="sortable-handle"] {
+    @apply cursor-grabbing;
+  }
+
+  [data-slot="sortable-handle-icon"] {
+    @apply size-4;
+  }
+}

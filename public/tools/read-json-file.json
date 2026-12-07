@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "read-json-file",
+  "files": [
+    {
+      "path": "src/lib/tools/json/readJsonFile.tools.json.ts",
+      "content": "/**\n * Blob.text() is the platform's promise-based FileReader. It also rejects with\n * a real error instead of a ProgressEvent. (Very old jsdom lacks it; polyfill\n * or upgrade in tests.)\n */\nexport function readFileAsText(file: Blob): Promise<string> {\n    return file.text();\n}\n\n/** JSON.parse throws \"Unexpected token < in JSON at position 0\". Users deserve better. */\nexport function parseJSON(text: string): unknown {\n    try {\n        return JSON.parse(text);\n    } catch {\n        throw new Error(\"The file is not valid JSON.\");\n    }\n}\n\nexport const DEFAULT_MAX_JSON_BYTES = 10 * 1024 * 1024;\n\n/**\n * Reads and parses a JSON file. Returns `unknown` on purpose: run it through a\n * normalizer/validator rather than casting it to a type you hope it is.\n */\nexport async function readJSONFile(\n    file: Blob,\n    maxBytes: number = DEFAULT_MAX_JSON_BYTES,\n): Promise<unknown> {\n    if (file.size > maxBytes) {\n        const limitMb = Math.round(maxBytes / (1024 * 1024));\n        throw new Error(`The file is too large (limit ${limitMb} MB).`);\n    }\n    return parseJSON(await readFileAsText(file));\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

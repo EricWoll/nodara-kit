@@ -1,247 +1,124 @@
-"use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 
-/* -------------------------------------------------------------------------- */
-/* Key Types                                                                  */
-/* -------------------------------------------------------------------------- */
-
-export const Key = {
-  Enter: "Enter",
-  Escape: "Escape",
-  Tab: "Tab",
-  Backspace: "Backspace",
-  Delete: "Delete",
-
-  ArrowUp: "ArrowUp",
-  ArrowDown: "ArrowDown",
-  ArrowLeft: "ArrowLeft",
-  ArrowRight: "ArrowRight",
-
-  Space: " ",
-} as const;
-
-type KnownKey = (typeof Key)[keyof typeof Key];
-
-type CharKey =
-  | Lowercase<string>
-  | Uppercase<string>
-  | "0"
-  | "1"
-  | "2"
-  | "3"
-  | "4"
-  | "5"
-  | "6"
-  | "7"
-  | "8"
-  | "9"
-  | "/"
-  | "."
-  | ","
-  | "-"
-  | "=";
-
-export type KeyboardKey = KnownKey | CharKey;
-
-/* -------------------------------------------------------------------------- */
-/* Types                                                                      */
-/* -------------------------------------------------------------------------- */
-
-export type KeyChord = {
-  key: KeyboardKey;
-  ctrl?: boolean;
-  alt?: boolean;
-  shift?: boolean;
-  meta?: boolean;
+type Step = {
+  key: string;
+  ctrl: boolean;
+  alt: boolean;
+  shift: boolean;
+  meta: boolean;
 };
 
-export type Shortcut = {
-  chord: KeyChord | KeyChord[];
-  handler: (e: KeyboardEvent) => void;
-
-  includeInputs?: boolean;
-  preventDefault?: boolean;
-  stopPropagation?: boolean;
-
-  when?: boolean | (() => boolean);
-
-  priority?: number;
-};
+export type KeyBindings = Record<string, (event: KeyboardEvent) => void>;
 
 export type UseKeyboardOptions = {
-  target?: HTMLElement | "global";
-  when?: boolean;
-  mapCtrlToMetaOnMac?: boolean;
-  sequenceTimeout?: number;
-  capture?: boolean;
+  target?: EventTarget | null;
+  enabled?: boolean;
+  allowInInputs?: boolean;
+  sequenceTimeoutMs?: number;
 };
 
-/* -------------------------------------------------------------------------- */
-/* Helpers                                                                    */
-/* -------------------------------------------------------------------------- */
+const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta"]);
 
-const isMac =
-  typeof navigator !== "undefined" &&
-  /Mac|iPod|iPhone|iPad/.test(navigator.userAgent);
+const isMac = () => /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
 
-function isEditableTarget(target: Element | null): boolean {
-  if (!target) return false;
+const isEditable = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable ||
+    /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
-  if (target instanceof HTMLElement) {
-    if (target.isContentEditable) return true;
-
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) {
-      return true;
-    }
-  }
-
-  let el: Element | null = target;
-  while (el) {
-    if (el instanceof HTMLElement && el.isContentEditable) return true;
-    el = el.parentElement;
-  }
-
-  return false;
+function parse(binding: string, mac: boolean): Step[] {
+  return binding
+    .trim()
+    .split(/\s+/)
+    .map((chord) => {
+      const parts = chord.split("+");
+      const key = (parts.pop() ?? "").toLowerCase();
+      const mods = new Set(parts.map((part) => part.toLowerCase()));
+      const mod = mods.has("mod");
+      return {
+        key: key === "space" ? " " : key,
+        ctrl: mods.has("ctrl") || (mod && !mac),
+        meta: mods.has("meta") || (mod && mac),
+        alt: mods.has("alt"),
+        shift: mods.has("shift"),
+      };
+    });
 }
 
-function matchKey(e: KeyboardEvent, key: KeyboardKey): boolean {
-  if (e.key.length === 1) {
-    return e.key.toLowerCase() === key.toLowerCase();
-  }
-  return e.key === key;
+function matches(event: KeyboardEvent, step: Step | undefined) {
+  return (
+    step !== undefined &&
+    event.key.toLowerCase() === step.key &&
+    event.ctrlKey === step.ctrl &&
+    event.metaKey === step.meta &&
+    event.altKey === step.alt &&
+    (event.shiftKey === step.shift || (event.key.length === 1 && !step.shift))
+  );
 }
-
-function matchChord(
-  e: KeyboardEvent,
-  chord: KeyChord,
-  mapCtrlToMetaOnMac: boolean,
-): boolean {
-  if (!matchKey(e, chord.key)) return false;
-
-  const ctrlPressed = mapCtrlToMetaOnMac && isMac ? e.metaKey : e.ctrlKey;
-
-  if (chord.ctrl !== undefined && chord.ctrl !== ctrlPressed) return false;
-  if (chord.alt !== undefined && chord.alt !== e.altKey) return false;
-  if (chord.shift !== undefined && chord.shift !== e.shiftKey) return false;
-  if (chord.meta !== undefined && chord.meta !== e.metaKey) return false;
-
-  return true;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Hook                                                                       */
-/* -------------------------------------------------------------------------- */
 
 export function useKeyboard(
-  shortcuts: Shortcut | Shortcut[],
+  bindings: KeyBindings,
   {
-    target = "global",
-    when = true,
-    mapCtrlToMetaOnMac = false,
-    sequenceTimeout = 500,
-    capture = false,
+    target,
+    enabled = true,
+    allowInInputs = false,
+    sequenceTimeoutMs = 500,
   }: UseKeyboardOptions = {},
-): void {
-  const shortcutsRef = useRef<Shortcut[]>([]);
-  const stepsRef = useRef<number[]>([]);
-  const timeoutRef = useRef<number | null>(null);
-
-  const optionsRef = useRef({
-    when,
-    mapCtrlToMetaOnMac,
-    sequenceTimeout,
-  });
-
-  shortcutsRef.current = Array.isArray(shortcuts) ? shortcuts : [shortcuts];
-
-  optionsRef.current = {
-    when,
-    mapCtrlToMetaOnMac,
-    sequenceTimeout,
-  };
+) {
+  const run = useEffectEvent((binding: string, event: KeyboardEvent) =>
+    bindings[binding]?.(event),
+  );
+  const keys = Object.keys(bindings).join("\n");
 
   useEffect(() => {
-    const el = target === "global" ? window : target;
-    if (!el) return;
+    const element = target === undefined ? window : target;
+    if (!enabled || !element) return;
 
-    stepsRef.current = shortcutsRef.current.map(() => 0);
+    const mac = isMac();
+    const parsed = keys
+      .split("\n")
+      .filter(Boolean)
+      .map((binding) => [binding, parse(binding, mac)] as const);
+    const progress = new Map<string, number>();
+    let timer = 0;
 
-    function reset() {
-      stepsRef.current = shortcutsRef.current.map(() => 0);
+    const onKeyDown = (raw: Event) => {
+      const event = raw as KeyboardEvent;
+      if (MODIFIER_KEYS.has(event.key)) return;
+      if (!allowInInputs && isEditable(event.target)) return;
 
-      if (timeoutRef.current !== null) {
-        clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
-      }
-    }
+      let advanced = false;
 
-    function evaluateWhen(condition?: boolean | (() => boolean)) {
-      if (condition === undefined) return true;
-      return typeof condition === "function" ? condition() : condition;
-    }
-
-    function onKeyDown(e: KeyboardEvent) {
-      const { when, mapCtrlToMetaOnMac, sequenceTimeout } = optionsRef.current;
-
-      if (!when) return;
-
-      const activeElement = document.activeElement;
-
-      // sort by priority (higher first)
-      const sorted = shortcutsRef.current
-        .map((sc, i) => ({ sc, i }))
-        .sort((a, b) => (b.sc.priority ?? 0) - (a.sc.priority ?? 0));
-
-      let progressed = false;
-
-      for (let j = 0; j < sorted.length; j++) {
-        const { sc, i } = sorted[j];
-
-        if (!evaluateWhen(sc.when)) continue;
-
-        if (!sc.includeInputs && isEditableTarget(activeElement)) {
+      for (const [binding, steps] of parsed) {
+        let index = progress.get(binding) ?? 0;
+        if (!matches(event, steps[index])) index = 0;
+        if (!matches(event, steps[index])) {
+          progress.delete(binding);
           continue;
         }
 
-        const steps = Array.isArray(sc.chord) ? sc.chord : [sc.chord];
-        const index = stepsRef.current[i];
-        const step = steps[index];
-
-        if (!step) continue;
-
-        if (matchChord(e, step, mapCtrlToMetaOnMac)) {
-          stepsRef.current[i]++;
-          progressed = true;
-
-          if (stepsRef.current[i] === steps.length) {
-            if (sc.preventDefault ?? true) e.preventDefault();
-            if (sc.stopPropagation) e.stopPropagation();
-
-            sc.handler(e);
-            reset();
-            return;
-          }
-        } else {
-          stepsRef.current[i] = 0;
-        }
-      }
-
-      if (progressed) {
-        if (timeoutRef.current !== null) {
-          clearTimeout(timeoutRef.current);
+        if (index + 1 === steps.length) {
+          progress.clear();
+          clearTimeout(timer);
+          event.preventDefault();
+          run(binding, event);
+          return;
         }
 
-        timeoutRef.current = window.setTimeout(reset, sequenceTimeout);
+        progress.set(binding, index + 1);
+        advanced = true;
       }
-    }
 
-    const listener = (e: Event) => onKeyDown(e as KeyboardEvent);
-
-    el.addEventListener("keydown", listener, { capture });
-
-    return () => {
-      el.removeEventListener("keydown", listener, { capture });
-      reset();
+      clearTimeout(timer);
+      if (advanced) {
+        timer = window.setTimeout(() => progress.clear(), sequenceTimeoutMs);
+      }
     };
-  }, [target, capture]);
+
+    element.addEventListener("keydown", onKeyDown);
+    return () => {
+      element.removeEventListener("keydown", onKeyDown);
+      clearTimeout(timer);
+    };
+  }, [keys, target, enabled, allowInInputs, sequenceTimeoutMs]);
 }

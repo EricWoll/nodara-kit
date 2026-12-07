@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "collections",
+  "files": [
+    {
+      "path": "src/lib/state/collections.state.ts",
+      "content": "// @docs-page\n\n/**\n * Immutable list helpers.\n *\n * Both return the ORIGINAL array reference when nothing changed, so reducers\n * can bail out and React skips the re-render.\n *\n * They default to an `id` key. Pass a key as the last argument for records\n * identified by something else (e.g. `dailyId`).\n */\n\nexport function updateById<T extends { id: string }>(\n  list: T[],\n  id: string,\n  patch: Partial<Omit<T, \"id\">>,\n): T[];\nexport function updateById<T extends object, K extends keyof T>(\n  list: T[],\n  id: T[K],\n  patch: Partial<Omit<T, K>>,\n  key: K,\n): T[];\nexport function updateById<T extends object>(\n  list: T[],\n  id: unknown,\n  patch: Partial<T>,\n  key: keyof T = \"id\" as keyof T,\n): T[] {\n  const index = list.findIndex((item) => item[key] === id);\n  if (index === -1) return list;\n\n  const next = list.slice();\n  next[index] = { ...list[index], ...patch };\n  return next;\n}\n\nexport function removeById<T extends { id: string }>(\n  list: T[],\n  id: string,\n): T[];\nexport function removeById<T extends object, K extends keyof T>(\n  list: T[],\n  id: T[K],\n  key: K,\n): T[];\nexport function removeById<T extends object>(\n  list: T[],\n  id: unknown,\n  key: keyof T = \"id\" as keyof T,\n): T[] {\n  const index = list.findIndex((item) => item[key] === id);\n  if (index === -1) return list;\n\n  return list.filter((_, i) => i !== index);\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

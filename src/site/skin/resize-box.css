@@ -1,0 +1,34 @@
+/*
+ * ResizeBox: the docs site look.
+ * The library puts the handles on the edges and corners and keeps the readout in the middle of the box; the hover
+ * tint, the cursors, the grip and the readout bubble are here.
+ */
+@layer components {
+  [data-slot="resize-box-handle"] {
+    @apply outline-none transition-colors hover:bg-blue-500/25 focus-visible:bg-blue-500/40 data-dragging:bg-blue-500/50 data-disabled:hover:bg-transparent;
+  }
+
+  [data-slot="resize-box-handle"]:is([data-handle="e"], [data-handle="w"]) {
+    @apply cursor-ew-resize;
+  }
+
+  [data-slot="resize-box-handle"]:is([data-handle="n"], [data-handle="s"]) {
+    @apply cursor-ns-resize;
+  }
+
+  [data-slot="resize-box-handle"]:is([data-handle="ne"], [data-handle="sw"]) {
+    @apply cursor-nesw-resize;
+  }
+
+  [data-slot="resize-box-handle"]:is([data-handle="nw"], [data-handle="se"]) {
+    @apply cursor-nwse-resize;
+  }
+
+  [data-slot="resize-box-grip"] {
+    @apply absolute right-0.5 bottom-0.5 size-3 text-zinc-400;
+  }
+
+  [data-slot="resize-box-readout"] {
+    @apply rounded-md bg-zinc-900/85 px-2 py-1 text-xs font-medium text-white tabular-nums transition-opacity motion-reduce:transition-none;
+  }
+}

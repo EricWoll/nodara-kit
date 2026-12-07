@@ -1,0 +1,89 @@
+{
+  "interfaces": {
+    "UnifiedRateLimitOptions": {
+      "file": "hooks/useUnifiedRateLimiter.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "mode",
+          "type": "RateLimitMode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "leading",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "trailing",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "maxWait",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "transition",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onPendingChange",
+          "type": "(pending: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "abortPrevious",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "debug",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "useUnifiedRateLimiter": {
+      "file": "hooks/useUnifiedRateLimiter.hooks.ts",
+      "description": "",
+      "tags": {}
+    }
+  }
+}

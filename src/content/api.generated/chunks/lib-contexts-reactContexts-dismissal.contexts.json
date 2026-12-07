@@ -1,0 +1,104 @@
+{
+  "interfaces": {
+    "Layer": {
+      "file": "lib/contexts/reactContexts/dismissal.contexts.tsx",
+      "description": "One open popup, as the provider keeps it in its stack.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "What tells this layer from the others."
+        },
+        {
+          "name": "getRoots",
+          "type": "() => readonly (Element | null | undefined)[]",
+          "required": true,
+          "default": null,
+          "description": "The elements that count as \"inside\": a press on one of them, or anything in one, is not outside."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Called when a press lands outside this layer and it is the one to go."
+        }
+      ]
+    },
+    "DismissalContextValue": {
+      "file": "lib/contexts/reactContexts/dismissal.contexts.tsx",
+      "description": "What `DismissalProvider` puts in the context.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "registerLayer",
+          "type": "(layer: Layer) => () => void",
+          "required": true,
+          "default": null,
+          "description": "Adds a layer on top of the stack. Returns what takes it out again."
+        }
+      ]
+    },
+    "DismissalProviderProps": {
+      "file": "lib/contexts/reactContexts/dismissal.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DismissableLayerOptions": {
+      "file": "lib/contexts/reactContexts/dismissal.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Whether the layer is open. It is on the stack only while this is true."
+        },
+        {
+          "name": "getRoots",
+          "type": "() => readonly (Element | null | undefined)[]",
+          "required": true,
+          "default": null,
+          "description": "The elements that are inside the layer: its panel and what opened it. Read on every press, so refs are fine."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "What to do when a press lands outside. Close the layer here. The latest function is always the one called."
+        }
+      ]
+    }
+  },
+  "components": {
+    "DismissalProvider": {
+      "file": "lib/contexts/reactContexts/dismissal.contexts.tsx",
+      "description": "Keeps the stack of open layers (popups, menus, drawers) for everything beneath it and listens for presses once, on the document, for all of them. A press inside a layer leaves it and the layers beneath it open and dismisses every layer opened above it; a press outside all of them dismisses all of them, the newest first.",
+      "tags": {}
+    },
+    "useDismissableLayer": {
+      "file": "lib/contexts/reactContexts/dismissal.contexts.tsx",
+      "description": "Puts a layer on the nearest `DismissalProvider`'s stack while `enabled`, so a press outside it calls `onDismiss`. Without a provider it does nothing: the layer then has to listen for itself, with `useOutsidePress`.",
+      "tags": {}
+    }
+  }
+}

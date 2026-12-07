@@ -1,0 +1,54 @@
+{
+  "interfaces": {
+    "UseModalDialogOptions": {
+      "file": "hooks/useModalDialog.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Controlled open state."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": "Called when the user asks to close (Escape, outside click)."
+        },
+        {
+          "name": "closeOnEscape",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Let Escape close it."
+        },
+        {
+          "name": "closeOnOutsideClick",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Let a click outside the panel close it."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": "300",
+          "description": "Exit animation length in ms. Must match your CSS."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useModalDialog": {
+      "file": "hooks/useModalDialog.hooks.ts",
+      "description": "Drives a native modal `<dialog>` from a controlled `open` prop, with an exit animation, scroll locking, and Escape / outside-click dismissal. The browser provides the top layer, the focus trap, an inert background, and focus restoration to whatever opened it. This hook only adds what the platform lacks. Spread `props` onto the `<dialog>`, attach `ref`, and style from the `data-state=\"open|closed\"` attribute (it flips *after* the dialog is in the top layer, so CSS transitions run). Make the `<dialog>` a viewport-sized transparent shell with the panel as a child: clicks that land on the shell itself are outside clicks. `present` stays true until the exit animation has finished. Render `present && children` to unmount content when closed without cutting off the fade-out.",
+      "tags": {}
+    }
+  }
+}

@@ -1,0 +1,421 @@
+{
+  "interfaces": {
+    "SelectBaseProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "options",
+          "type": "readonly SelectOption[]",
+          "required": true,
+          "default": null,
+          "description": "Every choice, with its label. This is the single source of truth: the trigger shows labels from here even while the list is closed, and `<Select.Content />` renders its items from it. Hoist it out of the component or memoize it; a new array each render re-renders every part of the Select."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Prevent opening."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Controlled open state."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Initial open state when uncontrolled."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": "Called whenever the list opens or closes."
+        }
+      ]
+    },
+    "SingleSelectProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [
+        "SelectBaseProps"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "multiple",
+          "type": "false",
+          "required": false,
+          "default": "false",
+          "description": "One choice at a time."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Controlled value (`\"\"` for none)."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "Initial value when uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "default": null,
+          "description": "Called with the new value. Not called when the same option is chosen again."
+        }
+      ]
+    },
+    "MultipleSelectProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [
+        "SelectBaseProps"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "multiple",
+          "type": "true",
+          "required": true,
+          "default": null,
+          "description": "Any number of choices; the list stays open while you pick."
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "required": false,
+          "default": null,
+          "description": "Controlled values."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": "Initial values when uncontrolled."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string[]) => void",
+          "required": false,
+          "default": null,
+          "description": "Called with the full new array on every toggle."
+        }
+      ]
+    },
+    "SelectProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [
+        "SingleSelectProps | MultipleSelectProps"
+      ],
+      "native": null,
+      "props": []
+    },
+    "SelectTriggerRenderProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "SelectValue",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "selectedValues",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "labels",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SelectTriggerProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<DropdownTriggerProps, \"children\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode | ((props: SelectTriggerRenderProps) => ReactNode)",
+          "required": false,
+          "default": null,
+          "description": "Your own content, or a function that receives the current selection. Leave it out for the default: the selected label(s), or the placeholder, followed by a chevron."
+        },
+        {
+          "name": "placeholder",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\"Select…\"",
+          "description": "Shown while nothing is selected. Default trigger only."
+        },
+        {
+          "name": "chevron",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Replaces the chevron. Pass `null` to hide it. Default trigger only."
+        }
+      ]
+    },
+    "SelectContentProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [
+        "DropdownContentProps"
+      ],
+      "native": "div",
+      "props": []
+    },
+    "SelectItemProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<\n        DropdownItemProps,\n        \"onSelect\" | \"asChild\" | \"role\" | \"aria-selected\" | \"children\"\n    >"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Must match one of the Select's `options`."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Defaults to the option's label."
+        },
+        {
+          "name": "onSelect",
+          "type": "(value: string, event: SelectEvent) => void",
+          "required": false,
+          "default": null,
+          "description": "Runs before the choice is applied. Call `event.preventDefault()` to cancel the selection (the list then stays open)."
+        }
+      ]
+    },
+    "SelectGroupProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [
+        "DropdownGroupProps"
+      ],
+      "native": "div",
+      "props": []
+    },
+    "SelectSeparatorProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [
+        "DropdownSeparatorProps"
+      ],
+      "native": "div",
+      "props": []
+    },
+    "SelectLabelProps": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "",
+      "extends": [
+        "DropdownLabelProps"
+      ],
+      "native": "div",
+      "props": []
+    },
+    "SelectOption": {
+      "file": "components/ui/select/select.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Unique within one <Select>. This is what `value` holds."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "What the user sees, in the trigger and (by default) in the list."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Can't be chosen or reached with the keyboard."
+        }
+      ]
+    },
+    "SelectContextValue": {
+      "file": "components/ui/select/select.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "options",
+          "type": "readonly SelectOption[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "SelectValue",
+          "required": true,
+          "default": null,
+          "description": "Current value: `string`, or `string[]` when `multiple`."
+        },
+        {
+          "name": "selectedValues",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "Selected values as an array, in both modes. Empty when nothing is selected."
+        },
+        {
+          "name": "labels",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "Labels of the selected options, in the same order as `selectedValues`."
+        },
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getOption",
+          "type": "(value: string) => SelectOption | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isSelected",
+          "type": "(value: string) => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "select",
+          "type": "(value: string) => void",
+          "required": true,
+          "default": null,
+          "description": "Choose, or (when `multiple`) toggle, an option. Does nothing if it's disabled."
+        }
+      ]
+    }
+  },
+  "components": {
+    "Select": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "A listbox popup anchored to a trigger, built on <Dropdown>: it renders in the browser's top layer, so it works inside a <Dialog> or <Drawer> with no z-index or portal. `multiple` changes the types: `value` and `onValueChange` become arrays.",
+      "tags": {
+        "example": "// Groups and custom items: write the list yourself <Select options={FRUITS}> <Select.Trigger /> <Select.Content> <Select.Group label=\"Citrus\"> <Select.Item value=\"lemon\" /> </Select.Group> </Select.Content> </Select>"
+      }
+    },
+    "SelectTrigger": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "The button that opens the list. With no children it shows the selected label(s) (several are joined with \", \") or the placeholder. With children, you own everything inside the button. Unstyled. Style hooks: `data-slot=\"select-trigger\"` (it is also a `dropdown-trigger`), `data-placeholder` while nothing is selected, `data-state=\"open|closed\"`; in the default content `select-value` and `select-chevron` (with `select-chevron-icon` for the default arrow).",
+      "tags": {
+        "example": "<Select.Trigger> {({ labels }) => <Chips items={labels} />} </Select.Trigger>"
+      }
+    },
+    "SelectContent": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "The popup list. With no children it renders one <Select.Item> per option. Pass children to add groups, labels and separators, or to customize items. It is exactly as wide as the trigger by default (`matchTriggerWidth`), and accepts every <Dropdown.Content> prop: `side`, `align`, `className`, ... Style hook: `data-slot=\"select-content\"` (it is also a `dropdown-content`).",
+      "tags": {}
+    },
+    "SelectItem": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "One choice. Style the selected one with `data-[selected=true]:`; the keyboard-focused or hovered one with `focus:`. Style hook: `data-slot=\"select-item\"` (it is also a `dropdown-item`). `disabled` defaults to the option's own `disabled` flag.",
+      "tags": {
+        "example": "<Select.Item value=\"apple\" /> <Select.Item value=\"pear\">Pear 🍐</Select.Item>"
+      }
+    },
+    "SelectGroup": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "Groups items under an optional `label`. Style hook: `data-slot=\"select-group\"`.",
+      "tags": {}
+    },
+    "SelectSeparator": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "A line between items. Style hook: `data-slot=\"select-separator\"`.",
+      "tags": {}
+    },
+    "SelectLabel": {
+      "file": "components/ui/select/select.components.tsx",
+      "description": "A non-interactive heading inside the list. Style hook: `data-slot=\"select-label\"`.",
+      "tags": {}
+    },
+    "useSelect": {
+      "file": "components/ui/select/select.contexts.tsx",
+      "description": "Read the nearest <Select>'s state and actions from anywhere inside it.",
+      "tags": {}
+    }
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "interfaces": {
+    "FileRejection": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "A file that was turned away, and why. A file can have several reasons.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "file",
+          "type": "File",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "reasons",
+          "type": "FileRejectReason[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "FileRules": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "accept",
+          "type": "FileAccept",
+          "required": false,
+          "default": null,
+          "description": "What types are accepted, as in `<input accept>`: `\".pdf\"` (an extension), `\"image/png\"` (a type) and `\"image/*\"` (any type of a kind), separated by commas. Case does not matter. Leave it out for anything."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Several files can be held at once. Without it a new file replaces the old one."
+        },
+        {
+          "name": "maxFiles",
+          "type": "number",
+          "required": false,
+          "default": "Infinity",
+          "description": "How many files can be held at once, counting the ones already held. Only with `multiple`."
+        },
+        {
+          "name": "maxSize",
+          "type": "number",
+          "required": false,
+          "default": "Infinity",
+          "description": "The largest a file can be, in bytes."
+        },
+        {
+          "name": "minSize",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "The smallest a file can be, in bytes. Set it to `1` to turn away empty files."
+        },
+        {
+          "name": "allowDuplicates",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "The same file can be held twice. Files are the same if name (or folder path), size and date match."
+        },
+        {
+          "name": "validate",
+          "type": "(file: File) => FileValidation",
+          "required": false,
+          "default": null,
+          "description": "Your own rule. Return a reason to turn the file away, or nothing to take it. It runs once per file."
+        }
+      ]
+    },
+    "FileFilterResult": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "accepted",
+          "type": "File[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "rejected",
+          "type": "FileRejection[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "FileDragInfo": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "What a drag says about the files in it, before they are dropped. The browser doesn't say more than this.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "How many files are being dragged. `0` when the browser doesn't say."
+        },
+        {
+          "name": "types",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "Their types, in the same order. An empty string is a type the browser doesn't know."
+        }
+      ]
+    },
+    "ReadTransferOptions": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "directories",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Open dropped folders and take the files in them. Without it a folder is a rejection."
+        }
+      ]
+    },
+    "ReadTransferResult": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "files",
+          "type": "File[]",
+          "required": true,
+          "default": null,
+          "description": "The files, in the order they were dropped. Those from a folder come in name order, folder by folder (the file system's own order means nothing), and have `webkitRelativePath` set, as a folder picker does."
+        },
+        {
+          "name": "rejected",
+          "type": "FileRejection[]",
+          "required": true,
+          "default": null,
+          "description": "Dropped folders, when `directories` is off."
+        }
+      ]
+    },
+    "Slot": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "entry",
+          "type": "FileSystemEntry | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "file",
+          "type": "File | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "FormatFileSizeOptions": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "locale",
+          "type": "string | readonly string[]",
+          "required": false,
+          "default": "the user's language",
+          "description": "The language for the digits."
+        },
+        {
+          "name": "base",
+          "type": "1000 | 1024",
+          "required": false,
+          "default": "1024",
+          "description": "What a kilobyte is. `1024` is what file managers on Windows and most upload limits mean by \"KB\"; `1000` is the SI kilobyte (kB) of macOS and drive makers."
+        },
+        {
+          "name": "digits",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "The most decimals shown above a byte."
+        }
+      ]
+    }
+  },
+  "components": {
+    "parseAccept": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "An `accept` as a list of lowercase tokens: `\".PDF, image/*\"` becomes `[\".pdf\", \"image/*\"]`.",
+      "tags": {}
+    },
+    "acceptAttribute": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "The value for an `<input accept>`: the tokens joined, or `undefined` for \"anything\".",
+      "tags": {}
+    },
+    "matchesAccept": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "Whether a file is of an accepted type, by the same rules as `<input accept>`: an extension (`.pdf`) matches the end of the name, a kind (`image/*`) the start of the type, and a type (`image/png`) the whole of it. A file whose type the system doesn't know has an empty type, so only an extension can accept it.",
+      "tags": {
+        "example": "matchesAccept(file, \"image/*,.heic\"); // a photo, or a HEIC the system calls nothing in particular"
+      }
+    },
+    "fileKey": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "Two files with the same key are taken to be the same file. A file from a folder counts its path.",
+      "tags": {}
+    },
+    "filterFiles": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "Sorts new files into the ones that can be taken and the ones that can't, with the reasons. Files are looked at in order, so when there is room for fewer than are offered, the first ones are taken and the rest are `\"too-many\"`. A file that is turned away for any other reason doesn't use up room. Without `multiple` only one file is held and a new one replaces it, so what is held is neither a duplicate nor in the way: the first acceptable new file is taken and any others are `\"too-many\"`.",
+      "tags": {
+        "example": "const { accepted, rejected } = filterFiles(dropped, held, { accept: \"image/*\", multiple: true, maxFiles: 5, maxSize: 5 * 1024 * 1024 });"
+      }
+    },
+    "isFileDrag": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "Whether a drag is carrying files, as opposed to text, a link or an element of the page. Safe during a drag.",
+      "tags": {}
+    },
+    "peekFileDrag": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "What the browser tells during a drag about its files: how many and of what types, not names or sizes.",
+      "tags": {}
+    },
+    "wouldReject": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "A guess, from what a drag tells, at whether any of its files will be turned away: more than there is room for, or a type that isn't accepted. It only says yes when it is sure. Sizes, names and extensions aren't known until the drop, so a drag that could still fail on those isn't called a reject. Use it to style, not to refuse.",
+      "tags": {}
+    },
+    "tidyFolderFiles": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "The files that a folder picker (`<input type=\"file\" webkitdirectory>`) gave, treated as `readTransfer` treats a dropped folder: the clutter a file manager leaves in folders (`.DS_Store`, `Thumbs.db`, `desktop.ini`) is left out, and the rest is in name order, folder by folder. The browser hands a picked folder over in whatever order the file system listed it, with the clutter in it. Use it on the files of your own folder input, so that picking a folder and dropping one end up the same.",
+      "tags": {
+        "example": "const files = tidyFolderFiles(Array.from(input.files ?? []));"
+      }
+    },
+    "readTransfer": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "The files in a drop, folders included when asked. Call it from the `drop` event handler itself: it reads the transfer before it waits for anything, because the browser empties a transfer as soon as the handler returns. A folder dropped on a page looks like a file (`dataTransfer.files` has an entry for it) that can't be read, so without `directories` it is reported as a rejection (`\"directory\"`) rather than handed on.",
+      "tags": {
+        "example": "element.addEventListener(\"drop\", async (event) => { event.preventDefault(); const { files } = await readTransfer(event.dataTransfer!, { directories: true }); });"
+      }
+    },
+    "formatFileSize": {
+      "file": "lib/tools/files.tools.ts",
+      "description": "A size in bytes as people read it: `1536` is \"1.5 KB\". Digits follow the language, a number that rounds up to the next unit moves to it (\"1,023.99 KB\" is \"1 MB\"), and what isn't a size (negative, `NaN`) is \"0 B\".",
+      "tags": {
+        "example": "formatFileSize(5 * 1024 * 1024); // \"5 MB\" formatFileSize(1500, { base: 1000, digits: 2 }); // \"1.5 KB\" formatFileSize(1234567, { locale: \"de\" }); // \"1,2 MB\""
+      }
+    }
+  }
+}

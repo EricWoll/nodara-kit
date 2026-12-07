@@ -1,0 +1,46 @@
+{
+  "interfaces": {
+    "AnyProps": {
+      "file": "components/ui/slot/slot.components.tsx",
+      "description": "",
+      "extends": [
+        "Record<string, unknown>"
+      ],
+      "native": null,
+      "props": []
+    },
+    "SlotProps": {
+      "file": "components/ui/slot/slot.components.tsx",
+      "description": "",
+      "extends": [
+        "HTMLAttributes<HTMLElement>"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": "Exactly one React element. It receives all the props and the ref."
+        },
+        {
+          "name": "ref",
+          "type": "Ref<HTMLElement>",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "Slot": {
+      "file": "components/ui/slot/slot.components.tsx",
+      "description": "Renders its single child *as* the element, merging props, handlers, classes and refs into it. This is what powers `asChild` props. A `data-slot` on both is merged into a list of names, so the child keeps its own style hooks and gains the parent's.",
+      "tags": {
+        "example": "<Slot className=\"px-2\" onClick={track}> <a href=\"/home\">Home</a> // → <a class=\"px-2\" onClick=...> </Slot>"
+      }
+    }
+  }
+}

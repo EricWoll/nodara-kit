@@ -1,0 +1,22 @@
+{
+  "TypewriterProps": {
+    "text": { "description": "The text to type. Empty text does nothing." },
+    "options": { "description": "What `useTypewriterEffect` takes as `options`, without `text`. Required, and used as it is: a delay or flag you leave out is `undefined`, not its default." }
+  },
+  "AnimatedCursorProps": {
+    "options": { "description": "`isBlinking`, `isVisible` and the `cursor` text, all three or none. Left out, it is `{ isBlinking: true, isVisible: true, cursor: \"|\" }`.", "default": "{ isBlinking: true, isVisible: true, cursor: \"|\" }" }
+  },
+  "UseTypeWriterProps": {
+    "text": { "description": "The text to type. Empty text does nothing, and a new one is typed from where the old one had got to." },
+    "options": { "description": "The options below. Used whole: left out, every one has its default, but pass an object and any option it doesn’t name is `undefined`." }
+  },
+  "UseTypewriterOptions": {
+    "startDelay": { "description": "How long to wait before the first character of a pass, in milliseconds. A loop waits this long again each time it turns round.", "default": "250" },
+    "minDelayMs": { "description": "The shortest wait between two characters, in milliseconds.", "default": "75" },
+    "maxDelayMs": { "description": "The longest wait between two characters. Each wait is a random time between `minDelayMs` and this.", "default": "300" },
+    "completionPause": { "description": "How long the finished text stays before a loop turns round, in milliseconds.", "default": "3000" },
+    "isReversing": { "description": "Start with the whole text and delete it, instead of typing it. Read once, when the hook mounts, and as the default of `reset()`.", "default": "false" },
+    "loop": { "description": "When it is done, wait `completionPause`, then go the other way: type, delete, type again, for as long as it is mounted.", "default": "false" },
+    "isPaused": { "description": "Stop where it is. Set to `false` again and it carries on from the same character.", "default": "false" }
+  }
+}

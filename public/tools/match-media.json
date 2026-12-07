@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "match-media",
+  "files": [
+    {
+      "path": "src/lib/tools/matchMedia.tools.ts",
+      "content": "// @docs-page\n\n/**\n * `window.matchMedia`, or `null` where there isn't one (jsdom, some embedded\n * web views, the server). Callers treat `null` as \"the query doesn't match\"\n * and have nothing to subscribe to.\n *\n * @example\n * const reduceMotion = matchMediaSafe(\"(prefers-reduced-motion: reduce)\")?.matches ?? false;\n */\nexport function matchMediaSafe(query: string): MediaQueryList | null {\n    return typeof window !== \"undefined\" && typeof window.matchMedia === \"function\" ? window.matchMedia(query) : null;\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

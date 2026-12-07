@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "nodara-kit",
+  "homepage": "https://nodara-kit.netlify.app",
+  "items": [
+    {
+      "name": "collections",
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "src/lib/state/collections.state.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "defaultable",
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "src/lib/state/defaultable.state.ts",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  ]
+}

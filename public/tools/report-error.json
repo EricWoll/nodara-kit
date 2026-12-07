@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "report-error",
+  "files": [
+    {
+      "path": "src/lib/tools/reportError.tools.ts",
+      "content": "// @docs-page\n\n/**\n * Surfaces an error without throwing it: it reaches `window.onerror` (and the\n * console) like any uncaught error, but the code that caught it carries on.\n */\nexport function reportError(error: unknown): void {\n    if (typeof globalThis.reportError === \"function\") {\n        globalThis.reportError(error);\n        return;\n    }\n\n    setTimeout(() => {\n        throw error;\n    }, 0);\n}\n\n/**\n * Calls a callback the developer passed in. If it throws, the error is\n * reported and the caller's own bookkeeping (releasing a drag, notifying\n * the other listeners) still runs.\n */\nexport function callSafely<Args extends unknown[]>(\n    callback: ((...args: Args) => unknown) | undefined,\n    ...args: Args\n): void {\n    if (!callback) return;\n\n    try {\n        callback(...args);\n    } catch (error) {\n        reportError(error);\n    }\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

@@ -1,0 +1,83 @@
+{
+  "interfaces": {
+    "ShortcutProps": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardComponents.tsx",
+      "description": "",
+      "extends": [
+        "Omit<UseKeyboardOptions, \"sequenceTimeoutMs\" | \"timeout\">",
+        "Pick<ShortcutDefinition, \"title\" | \"description\" | \"group\" | \"timeout\">"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "binding",
+          "type": "string | readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "The keys: `\"mod+k\"`, `\"g i\"`, or alternatives in a list."
+        },
+        {
+          "name": "handler",
+          "type": "ShortcutHandler",
+          "required": true,
+          "default": null,
+          "description": "What to do. Return `false` to pass."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": "the binding",
+          "description": "What names it, to rebind it or run it."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Rendered as it is: the shortcut can wrap what it belongs to."
+        }
+      ]
+    },
+    "KeyboardScopeProps": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardComponents.tsx",
+      "description": "",
+      "extends": [
+        "UseKeyboardScopeOptions"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The scope's name: what `scope` on a shortcut says."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "Shortcut": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardComponents.tsx",
+      "description": "A shortcut that is there while this is rendered. It is `useShortcut` for the places a hook can't go, and for reading a screen as a list of what is available on it: `{canEdit && <Shortcut … />}` is the whole of \"load it only when the user can\".",
+      "tags": {
+        "example": "<Shortcut binding=\"mod+s\" handler={save} title=\"Save\" /> {selection.length > 0 && <Shortcut binding=\"delete\" handler={remove} title=\"Delete selection\" />}"
+      }
+    },
+    "KeyboardScope": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardComponents.tsx",
+      "description": "Turns a scope on while this is rendered: the shortcuts that name it apply, the ones of other scopes are asked after it, and with `exclusive` they are not asked at all. Put it around a modal, a menu or a panel, and its keys live and die with it.",
+      "tags": {
+        "example": "<KeyboardScope name=\"modal\" exclusive> <Shortcut binding=\"escape\" scope=\"modal\" handler={close} /> … </KeyboardScope>"
+      }
+    }
+  }
+}

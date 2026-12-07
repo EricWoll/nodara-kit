@@ -1,0 +1,85 @@
+import type { ComponentDoc } from "../types";
+
+export const resizebox: ComponentDoc = {
+  slug: "resizebox",
+  name: "ResizeBox",
+  icon: "resizebox",
+  tagline: "Make one element resizable: edges, corners, limits, grid and aspect ratio.",
+  intro: [
+    "Wrap anything in a `ResizeBox` to give it handles on its edges and corners. The size is a pair of numbers in px, and an axis you don't fix stays `auto`, so dragging only the right edge never freezes the height.",
+    "Like `Resizable`, a drag writes the size straight to the element's style: the box's children don't render per pointer move, and `onSizeChange` is limited to once a frame. State is updated once, when the gesture ends.",
+  ],
+  file: "components/ui/resizeBox/resizeBox.components.tsx",
+  importNames: ["ResizeBox"],
+  parts: [
+    { name: "ResizeBox", interfaces: ["ResizeBoxProps"] },
+    { name: "ResizeBoxHandle", interfaces: ["ResizeBoxHandleProps"] },
+    { name: "useResizeBox", interfaces: ["UseResizeBoxResult"] },
+    { name: "ResizeBoxApi", interfaces: ["ResizeBoxApi"] },
+    { name: "computeBoxSize", interfaces: ["ComputeBoxSizeInput"] },
+  ],
+  sections: [
+    {
+      id: "resizebox/basic",
+      title: "Drag it",
+      text: "By default there are handles on the right edge, the bottom edge and the bottom-right corner (`handles`). Give it a `defaultSize` and `minSize`; double-clicking a handle resets that axis. `showSize` displays the size while resizing.",
+      uses: ["defaultSize", "minSize", "handles", "showSize"],
+    },
+    {
+      id: "resizebox/limits",
+      title: "Limits and a grid",
+      text: "`minSize` and `maxSize` take px, or a string with `%` (of the parent), `rem`, `em`, `vw` or `vh`. `snap` rounds to a grid, one number for both axes or one per axis, and never snaps past a limit.",
+      uses: ["minSize", "maxSize", "snap"],
+    },
+    {
+      id: "resizebox/aspect",
+      title: "Aspect ratio",
+      text: "With `aspectRatio` every handle moves both axes and the proportions never change; for a corner, whichever pointer movement asks for more decides. Without it, holding Shift on a corner keeps the ratio the box had when the drag began (`lockAspectWithShift`).",
+      uses: ["aspectRatio", "lockAspectWithShift"],
+    },
+    {
+      id: "resizebox/panel",
+      title: "A side panel",
+      text: "The west and north handles grow the box towards them, so a box anchored on the opposite side follows the pointer: a right-hand panel with `handles={[\"w\"]}` is a drag-to-resize sidebar. Only the width is fixed here; the height remains the container's.",
+      uses: ["handles", "size", "maxSize"],
+    },
+    {
+      id: "resizebox/contain",
+      title: "Stay inside the parent",
+      text: "`containment` stops growth at the parent's edges (`\"parent\"`) or the window's (`\"viewport\"`), on the side the handle pushes. `handles=\"all\"` gives all eight handles.",
+      uses: ["containment", "handles"],
+    },
+    {
+      id: "resizebox/controlled",
+      title: "Controlled, with a hook",
+      text: "Pass `size` and update it from `onSizeChangeEnd` to control the box; if you decline a change, it snaps back. `onSizeChange` is the live callback (once per frame). Inside the box, `useResizeBox()` gives the committed size and whether a resize is in progress, and `apiRef` gives `getSize`, `setSize` and `reset`.",
+      uses: ["size", "onSizeChange", "onSizeChangeEnd", "apiRef"],
+    },
+    {
+      id: "resizebox/observe",
+      title: "Reacting to the width",
+      text: "`useElementSize` (from `hooks/`) is the other half: it reports the size of any element as state, measured before the first paint, and with `axis=\"width\"` ignores height-only changes. Together they make container queries you can write in JavaScript.",
+      uses: ["defaultSize", "minSize", "maxSize", "handles"],
+    },
+  ],
+  keyboard: [
+    ["Tab", "Focus a handle. Each is a slider named “Resize width”, “Resize height” or “Resize”."],
+    ["Arrow keys", "Resize by `step` (10px) along the axes the handle controls. The arrow that pushes the edge outward grows the box."],
+    ["Shift + Arrow", "Five times as far."],
+    ["Home, End", "Go to the smallest or largest the limits allow."],
+    ["Enter", "Reset the handle's axes to `defaultSize`."],
+    ["Escape", "While dragging with the pointer: cancel and put the size back."],
+  ],
+  notes: [
+    "ResizeBox ships unstyled: handles have no colour, hover look or cursor, and the box has no border or radius. It is `position: relative` and border-box, a handle is placed on its edge or corner (a hit area of 8px on an edge, 16px on a corner), and that is all. Style it with `className`, the state attributes (`data-handle` = `e`, `se`… on a handle, `data-dragging` while one is pulled, `data-resizing` on the box, `data-disabled`) or `data-slot` selectors: `resize-box`, `resize-box-handle`, `resize-box-grip` (the `withGrip` icon, which you position yourself) and `resize-box-readout` (the `showSize` output, which is centred and shown while resizing; `data-show`). While a drag is going the page cursor is locked to the right resize cursor whatever you set.",
+    "Handle sides are physical: `e` is the right edge in left-to-right and right-to-left pages alike.",
+    "The box sets `box-sizing: border-box` and `flex-shrink: 0` once it has a fixed size. Its size is also published as `--resize-width` and `--resize-height` for your own CSS.",
+    "Measurements use the element's rendered rectangle, so a CSS `transform: scale()` on it or an ancestor is not accounted for.",
+    "With `asChild` the box is your element, the handles are added inside it, and its own `id` is used. With `handles={false}` render `ResizeBox.Handle` yourself, with `asChild` if you want your own element.",
+    "`autoSaveId` keeps the size in `localStorage` and restores it before the first paint; restoring runs `onSizeChangeEnd`.",
+    "The pointer drag is the `useDrag` hook (`hooks/useDrag.hooks.ts`), the same one you can put on any element of your own: capture, the page lock and Escape are its job, and the box's store only resizes. A box has one drag at a time and its first finger owns it: a second pointer on another handle is ignored.",
+    "A callback you pass (`onSizeChange`, `onResizeEnd`…) that throws is reported to `window.onerror` and the box carries on: the size is still committed and the page is unlocked. A key pressed during a pointer drag is ignored, and a size set from code (`apiRef`) cancels a drag under way, and lets go of the pointer with it.",
+    "`useResizeObserver` and `useElementSize` share one `ResizeObserver` per box type however many elements and components use them.",
+  ],
+  related: ["resizable", "drawer", "dialog"],
+};

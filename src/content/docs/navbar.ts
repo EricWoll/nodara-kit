@@ -1,0 +1,72 @@
+import type { ComponentDoc } from "../types";
+
+export const navbar: ComponentDoc = {
+  slug: "navigation-bar",
+  name: "Navigation bar",
+  icon: "navbar",
+  tagline: "One navigation tree that is a drawer on a phone and a rail on a desktop.",
+  intro: [
+    "The same markup is both presentations, chosen by CSS alone, so server and client agree and nothing flashes when the window crosses the breakpoint. Below 768px it is an off-canvas drawer. Wider, it is a sidebar that collapses to an icon rail, and it expands and collapses by itself as the window crosses `expandAt`.",
+    "The sidebar on this page is the live demo: use the button in the header. The examples below run in a frame, so the window width you pick is the width the navigation sees.",
+  ],
+  file: "components/ui/navigationBar/navigationBar.components.tsx",
+  importNames: ["NavBar", "NavBarSection", "NavBarToggle", "NavGroup", "NavItem", "NavLayout", "NavMain"],
+  parts: [
+    { name: "NavBarProvider", interfaces: ["NavBarProviderProps"] },
+    { name: "NavLayout", interfaces: [] },
+    { name: "NavBar", interfaces: ["NavBarProps"] },
+    { name: "NavBarToggle", interfaces: ["NavBarToggleProps"] },
+    { name: "NavBarSection", interfaces: ["NavBarSectionProps"] },
+    { name: "NavGroup", interfaces: ["NavGroupProps"] },
+    { name: "NavItem", interfaces: ["NavItemProps"] },
+    { name: "NavMain", interfaces: [] },
+  ],
+  sections: [
+    {
+      id: "navbar/basic",
+      title: "Drawer, rail and sidebar",
+      text: "Drag the window width. Under 768px the toggle opens a drawer with a scrim, Escape closes it and focus returns to the button. From there to 1024px it is an icon rail with the labels still announced. Beyond that it expands, or stays a rail if that is how you left it at that width. `top` is the header’s height.",
+      uses: ["top", "label", "width", "only"],
+      frame: { height: 380 },
+    },
+    {
+      id: "navbar/groups",
+      title: "Groups, and a list longer than the window",
+      text: "A `NavGroup` is an `Accordion` of one item: a button in a heading, and its links in a box that slides open under it. Give it the `base` route its links live under and it starts open on one of its own pages, opens when you navigate into it, and leaves it alone once you have closed it by hand. When the links are more than the window is tall the bar scrolls by itself, and the page behind never moves. The link of the current page scrolls into view, once its group is open. Collapse the bar to the icon rail: each group is its icon, and a click opens its links in a popover beside it.",
+      uses: ["label", "icon", "base", "defaultOpen", "open", "onOpenChange", "headingLevel", "contentClassName"],
+      frame: { height: 380 },
+    },
+    {
+      id: "navbar/floating",
+      title: "A floating panel",
+      text: "`floating` sets the bar in from the window edges and the header by `inset`; its rounded corners, border and shadow are yours to add, with `data-floating` on the bar. `mobileTop=\"page\"` makes the phone drawer cover the header and start from the top of the page.",
+      uses: ["floating", "inset", "mobileTop"],
+      frame: { height: 380 },
+    },
+    {
+      id: "navbar/custom",
+      title: "Sizes, breakpoint and state",
+      text: "`width`, `collapsedWidth` and `padding` take any CSS length, and the icons stay centred in the rail whatever you pick. `expandAt` moves where the sidebar opens by itself, and `rememberWide` makes it come back as you left it: collapse it to the rail while the window is wide, narrow the window and widen it again, and it is still a rail instead of opening every time. `onExpandedChange` reports only the user’s own toggling, and `useNavBar` reads the state from anywhere under the provider.",
+      uses: ["width", "collapsedWidth", "padding", "expandAt", "rememberWide", "onExpandedChange", "hideWhenCollapsed"],
+      frame: { height: 380 },
+    },
+  ],
+  keyboard: [
+    ["Escape", "Close the mobile drawer. Ignored while a dialog is open, so it closes that first."],
+    ["Enter / Space", "On the icon rail, open a group’s popover and move into its links. Escape closes it and puts focus back on the icon."],
+    ["Tab", "Move through the links. While the drawer is closed on a phone, its links are inert and skipped."],
+  ],
+  notes: [
+    "The navigation bar ships unstyled. It only places itself: the off-canvas drawer, the sticky sidebar, the icon rail and the scrolling. Colours, spacing, the drawer’s width, the scrim’s dimming, the guide line of a group and every transition are yours, through `className` or through `data-slot` selectors: `navigation-bar` (the `<nav>`), `navigation-bar-content`, `navigation-bar-scrim`, `navigation-bar-toggle`, `navigation-bar-section`, `navigation-bar-item` (with `-icon` and `-label`), `navigation-bar-group` (with `-trigger`, `-icon`, `-label`, `-chevron`, `-content` and `-links`) and `navigation-bar-flyout` (with `-title` and `-links`) for the popover on the rail. State is in `data-expanded`, `data-mobile-open`, `data-floating`, `data-active` on a link, `data-here` and `data-state` on a group’s button, and `data-snap` while the window crosses the breakpoint (turn your transitions off with it).",
+    "A closed `NavGroup` renders none of its links, so they are out of the tab order and the accessibility tree. It slides only when you click the button, never when you arrive on a page inside it.",
+    "On the icon rail a group is its `icon`, with the label as its tooltip. A click opens a popover beside it with the group’s name and its links, now with their labels. Choosing a link, pressing Escape or pressing outside closes it, and with `base` the icon of the group that holds the current page is marked. Without an `icon` the rail shows only an arrow.",
+    "A group keeps its own open state, so what you opened on the sidebar is still open after a trip through the rail.",
+    "`rememberWide` only counts changes made while the window is at `expandAt` or wider. Opening or closing the sidebar on a narrower window does not change what comes back, and `rememberWide={false}` opens it every time the window passes `expandAt`.",
+    "The scrollbar keeps its space, so opening a group never shifts the links, and it is hidden on the rail, where it would take a slice of the icons’ column. Wheel, touch and keyboard still scroll.",
+    "`NavBarProvider` needs `path`, the current location from whatever router you use: `useLocation().pathname` in React Router, `usePathname()` in Next.js.",
+    "`NavItem asChild` takes your router’s link as its only child, such as `Link` from React Router or from Next.js. `href` is still required, for active matching and `aria-current=\"page\"`.",
+    "Mount `NavBarProvider` once, above both the header toggle and the `NavBar`. In Next.js that is a client component, a file that starts with `\"use client\"`, because it is given a function and reads the route. This site does it in `site/shell.tsx`.",
+    "Horizontal padding on the bar belongs in the `padding` prop. A padding class would move the icons off the centre of the rail.",
+  ],
+  related: ["accordion", "popover", "tabs", "drawer", "dropdown"],
+};

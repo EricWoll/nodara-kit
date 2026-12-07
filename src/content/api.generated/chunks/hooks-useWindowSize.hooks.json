@@ -1,0 +1,47 @@
+{
+  "interfaces": {
+    "WindowSize": {
+      "file": "hooks/useWindowSize.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "useWindowSize": {
+      "file": "hooks/useWindowSize.hooks.ts",
+      "description": "Current viewport size. SSR-safe (reports 0×0 until hydrated). Pass a `selector` to subscribe to a derived value. The component re-renders only when the selected value changes, so `(s) => s.width` really does ignore height changes. The selector MUST return a primitive (or otherwise referentially stable) value. Returning a fresh object or array each call re-renders forever.",
+      "tags": {
+        "example": "const { width, height } = useWindowSize(); const width = useWindowSize((s) => s.width); const isPortrait = useWindowSize((s) => s.height > s.width);"
+      }
+    },
+    "resolveBreakpoint": {
+      "file": "hooks/useWindowSize.hooks.ts",
+      "description": "The Tailwind breakpoint a width falls in, for code that has a width but no hook: `resolveBreakpoint(element.clientWidth)`. It uses Tailwind's default widths (640, 768, 1024, 1280 and 1536px). If your theme changes them, change the table above to match.",
+      "tags": {}
+    },
+    "useBreakpoint": {
+      "file": "hooks/useWindowSize.hooks.ts",
+      "description": "Current Tailwind breakpoint name. Re-renders only when the name changes.",
+      "tags": {
+        "example": "const breakpoint = useBreakpoint(); // \"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\""
+      }
+    }
+  }
+}

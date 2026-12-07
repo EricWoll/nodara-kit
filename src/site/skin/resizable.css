@@ -1,0 +1,31 @@
+/* Resizable: the docs site look. The library lays out the panels and gives a handle its hit area; the line, the grip and the cursor are here. */
+@layer components {
+  /* Only after a collapse, expand or keyboard resize: a drag must follow the pointer exactly. */
+  [data-slot="resizable"][data-animating] > [data-panel] {
+    @apply transition-[flex-grow] duration-200 ease-out motion-reduce:transition-none;
+  }
+
+  [data-slot="resizable-handle"] {
+    @apply flex items-center justify-center bg-zinc-200 outline-none transition-colors hover:bg-zinc-300 focus-visible:bg-blue-500 data-dragging:bg-blue-500;
+  }
+
+  [data-slot="resizable-handle"][data-direction="horizontal"] {
+    @apply w-px cursor-col-resize;
+  }
+
+  [data-slot="resizable-handle"][data-direction="vertical"] {
+    @apply h-px cursor-row-resize;
+  }
+
+  [data-slot="resizable-grip"] {
+    @apply z-10 flex items-center justify-center rounded-sm border border-zinc-200 bg-white text-zinc-500 [&>svg]:size-2.5;
+  }
+
+  [data-slot="resizable-grip"][data-direction="horizontal"] {
+    @apply h-5 w-3;
+  }
+
+  [data-slot="resizable-grip"][data-direction="vertical"] {
+    @apply h-3 w-5;
+  }
+}

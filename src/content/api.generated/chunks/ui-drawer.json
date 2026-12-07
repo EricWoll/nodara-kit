@@ -1,0 +1,91 @@
+{
+  "interfaces": {
+    "DrawerProps": {
+      "file": "components/ui/drawer/drawer.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Controlled open state."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": "Called when the user asks to close (Escape, backdrop click)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Accessible name announced by screen readers. Required."
+        },
+        {
+          "name": "side",
+          "type": "DrawerSide",
+          "required": false,
+          "default": "\"left\"",
+          "description": "Edge the drawer slides in from."
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Allow Escape and backdrop clicks to close it."
+        },
+        {
+          "name": "backdrop",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Render the backdrop element behind the panel (it is what you dim)."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": "300",
+          "description": "How long the drawer stays mounted after closing, in ms: the time your slide needs. It is also set on the shell as the CSS variable `--duration`."
+        },
+        {
+          "name": "keepMounted",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keep the children mounted while the drawer is closed. Off, they mount when it opens and unmount after it has slid out, so heavy content costs nothing while closed and forms start fresh on every open (as in <Dialog>). Turn it on to keep their state, or to have them in the DOM for the first open to be instant."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes for the panel (size, background, padding, ...)."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "Drawer": {
+      "file": "components/ui/drawer/drawer.components.tsx",
+      "description": "Modal drawer built on the native `<dialog>` element, via the same `useModalDialog` hook as <Dialog>. The browser provides the top layer (no portal, no z-index), the focus trap, an inert background, and focus restoration. The hook adds the controlled `open` prop, scroll locking, and Escape / outside-click dismissal. Children are mounted only while it is open (and while it slides out); see `keepMounted`. Unstyled: the panel sits against its edge and scrolls its content, and that is all. Give it a width (left, right) or a height (top, bottom), a background, and a slide. Style hooks: `data-slot` (`drawer` on the `<dialog>`, `drawer-backdrop`, `drawer-panel`, `drawer-body`), `data-side` on the shell and the panel, `data-state=\"open|closed\"` on the shell (it flips after the drawer is on screen, so transitions run), and `--duration` on the shell.",
+      "tags": {
+        "example": "<Drawer open={open} onOpenChange={setOpen} label=\"Filters\" side=\"right\"> <FilterForm /> </Drawer>"
+      }
+    }
+  }
+}

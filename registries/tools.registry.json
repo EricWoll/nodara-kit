@@ -1,63 +1,24 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "challenges",
-  "homepage": "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev",
+  "name": "nodara-kit",
+  "homepage": "https://nodara-kit.netlify.app",
   "items": [
     {
-      "name": "persistenceAdapters",
+      "name": "cn",
       "type": "registry:lib",
-      "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/persistenceTypes.json"
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
       ],
       "files": [
         {
-          "path": "src/lib/tools/adapters/persistence.adapters.ts",
+          "path": "src/lib/tools/cn.tools.ts",
           "type": "registry:lib"
         }
       ]
     },
     {
-      "name": "persistenceTypes",
-      "type": "registry:lib",
-      "files": [
-        {
-          "path": "src/lib/tools/adapters/persistence.types.ts",
-          "type": "registry:lib"
-        }
-      ]
-    },
-    {
-      "name": "downloadJsonFile",
-      "type": "registry:lib",
-      "files": [
-        {
-          "path": "src/lib/tools/json/downloadJsonFile.tools.json.ts",
-          "type": "registry:lib"
-        }
-      ]
-    },
-    {
-      "name": "jsonSearchAdvanced",
-      "type": "registry:lib",
-      "files": [
-        {
-          "path": "src/lib/tools/json/jsonSearchAdvanced.tools.json.ts",
-          "type": "registry:lib"
-        }
-      ]
-    },
-    {
-      "name": "readJsonFile",
-      "type": "registry:lib",
-      "files": [
-        {
-          "path": "src/lib/tools/json/readJsonFile.tools.json.ts",
-          "type": "registry:lib"
-        }
-      ]
-    },
-    {
-      "name": "composeEventHanlder",
+      "name": "compose-event-handler",
       "type": "registry:lib",
       "files": [
         {
@@ -67,7 +28,54 @@
       ]
     },
     {
-      "name": "getKeyboardNavigateAble",
+      "name": "download-json-file",
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "src/lib/tools/json/downloadJsonFile.tools.json.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "drag",
+      "type": "registry:lib",
+      "registryDependencies": [
+        "https://nodara-kit.netlify.app/tools/drag-lock.json",
+        "https://nodara-kit.netlify.app/tools/report-error.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/tools/drag.tools.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "drag-lock",
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "src/lib/tools/dragLock.tools.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "files",
+      "type": "registry:lib",
+      "registryDependencies": [
+        "https://nodara-kit.netlify.app/tools/report-error.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/tools/files.tools.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "get-keyboard-navigate-able",
       "type": "registry:lib",
       "files": [
         {
@@ -77,7 +85,20 @@
       ]
     },
     {
-      "name": "isElement",
+      "name": "guard",
+      "type": "registry:lib",
+      "registryDependencies": [
+        "https://nodara-kit.netlify.app/tools/primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/tools/guard.tools.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "is-element",
       "type": "registry:lib",
       "files": [
         {
@@ -87,10 +108,10 @@
       ]
     },
     {
-      "name": "itemsToRender",
+      "name": "items-to-render",
       "type": "registry:lib",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/isElement.json"
+        "https://nodara-kit.netlify.app/tools/is-element.json"
       ],
       "files": [
         {
@@ -100,7 +121,27 @@
       ]
     },
     {
-      "name": "mergeRefs",
+      "name": "json-search",
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "src/lib/tools/json/jsonSearch.tools.json.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "match-media",
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "src/lib/tools/matchMedia.tools.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "merge-refs",
       "type": "registry:lib",
       "files": [
         {
@@ -110,22 +151,41 @@
       ]
     },
     {
-      "name": "cnTool",
+      "name": "primitives",
       "type": "registry:lib",
-      "dependencies": ["clsx", "tailwind-merge"],
       "files": [
         {
-          "path": "src/lib/tools/cn.tools.ts",
+          "path": "src/lib/tools/primitives.tools.ts",
           "type": "registry:lib"
         }
       ]
     },
     {
-      "name": "createId",
+      "name": "read-json-file",
       "type": "registry:lib",
       "files": [
         {
-          "path": "src/lib/tools/createId.tools.ts",
+          "path": "src/lib/tools/json/readJsonFile.tools.json.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "report-error",
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "src/lib/tools/reportError.tools.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "scroll-lock",
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "src/lib/tools/scrollLock.tools.ts",
           "type": "registry:lib"
         }
       ]

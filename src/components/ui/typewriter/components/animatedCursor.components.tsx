@@ -1,6 +1,3 @@
-import "@/components/ui/typewriter/css/cursorBlink.typeWriter.css";
-import { cn } from "@/lib/tools/cn.tools";
-
 type AnimatedCursorProps = React.HTMLAttributes<HTMLSpanElement> & {
     options?: {
         isBlinking: boolean;
@@ -16,9 +13,13 @@ const defaultCursorOptions = {
 };
 
 /**
- * Animated cursor component for typewriter effects.
+ * The cursor of a typewriter: one character, after the text.
  *
- * @param {Object} options - Cursor animation options
+ * Unstyled: it is a plain `<span>`, and blinking is yours to draw. `options.isBlinking` is the state (the hook
+ * is typing or not), shown as `data-blinking`; the keyframes and the width of a character are in
+ * `src/site/skin/typewriter.css`, to copy. Style hooks: `data-slot="animated-cursor"`, `data-blinking`, `data-visible`.
+ *
+ * @param {Object} options - Cursor options
  * @param {React.HTMLAttributes<HTMLSpanElement>} props - Additional HTML span attributes
  *
  * @example
@@ -32,12 +33,8 @@ function AnimatedCursor({
     const { isBlinking, isVisible, cursor } = options;
     return (
         <span
-            className={cn(
-                "inline-block w-[1ch]",
-                isBlinking && "animate-[cursor-blink_1s_steps(1)_infinite]",
-                !isVisible && "opacity-0",
-                className,
-            )}
+            data-slot="animated-cursor"
+            className={className}
             data-blinking={isBlinking}
             data-visible={isVisible}
             aria-hidden="true"

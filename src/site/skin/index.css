@@ -1,0 +1,38 @@
+/*
+ * The docs site's skin for the components.
+ *
+ * The library ships unstyled: its components carry behaviour, ARIA, and a handful of layout rules a component can't
+ * work without (positioning, overflow, touch-action). Everything you SEE (colour, spacing, type, borders,
+ * shadows, motion) is the developer's to add. This folder is how this site adds it, so the docs look the way they do.
+ * It is not part of the library and is never put into the registry. Copy any of it as a starting point.
+ *
+ * How it hooks in
+ *   Every part of a component has a `data-slot` (`dialog`, `dialog-content`, `dialog-title` ...). State is in
+ *   `data-state`, `data-side` and the like. A skin is plain selectors on those, nothing else. A part built from
+ *   another component's part lists both names (`data-slot="dropdown-content breadcrumb-menu"`), so selectors are
+ *   `[data-slot~="name"]`: the other component's skin applies to it too, and the new one adds to that.
+ *
+ * Rules for these files
+ *   - Everything sits in `@layer components`, so a utility class on a demo (`className="w-64"`) still wins.
+ *   - One file per component, named after it. A file only styles its own component's slots.
+ *   - Prefer `@apply` with the same classes the component used to carry, so the look stays exactly as it was.
+ */
+@import "./accordion.css";
+@import "./autocomplete.css";
+@import "./breadcrumb.css";
+@import "./collapsible.css";
+@import "./dialog.css";
+@import "./drawer.css";
+@import "./dropdown.css";
+@import "./kbd.css";
+@import "./navigation-bar.css";
+@import "./popover.css";
+@import "./progress.css";
+@import "./resizable.css";
+@import "./resize-box.css";
+@import "./search-bar.css";
+@import "./select.css";
+@import "./sortable.css";
+@import "./tabs.css";
+@import "./toast.css";
+@import "./typewriter.css";

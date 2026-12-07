@@ -1,0 +1,180 @@
+{
+  "interfaces": {
+    "AnimatedCursorProps": {
+      "file": "components/ui/typewriter/components/animatedCursor.components.tsx",
+      "description": "",
+      "extends": [
+        "React.HTMLAttributes<HTMLSpanElement>"
+      ],
+      "native": "span",
+      "props": [
+        {
+          "name": "options",
+          "type": "{ isBlinking: boolean; isVisible: boolean; cursor: string; }",
+          "required": false,
+          "default": "{ isBlinking: true, isVisible: true, cursor: \"|\" }",
+          "description": "`isBlinking`, `isVisible` and the `cursor` text, all three or none. Left out, it is `{ isBlinking: true, isVisible: true, cursor: \"|\" }`."
+        }
+      ]
+    },
+    "UseTypewriterOptions": {
+      "file": "components/ui/typewriter/hooks/useTypewriterEffect.hooks.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "startDelay",
+          "type": "number",
+          "required": false,
+          "default": "250",
+          "description": "How long to wait before the first character of a pass, in milliseconds. A loop waits this long again each time it turns round."
+        },
+        {
+          "name": "minDelayMs",
+          "type": "number",
+          "required": false,
+          "default": "75",
+          "description": "The shortest wait between two characters, in milliseconds."
+        },
+        {
+          "name": "maxDelayMs",
+          "type": "number",
+          "required": false,
+          "default": "300",
+          "description": "The longest wait between two characters. Each wait is a random time between `minDelayMs` and this."
+        },
+        {
+          "name": "completionPause",
+          "type": "number",
+          "required": false,
+          "default": "3000",
+          "description": "How long the finished text stays before a loop turns round, in milliseconds."
+        },
+        {
+          "name": "isReversing",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Start with the whole text and delete it, instead of typing it. Read once, when the hook mounts, and as the default of `reset()`."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "When it is done, wait `completionPause`, then go the other way: type, delete, type again, for as long as it is mounted."
+        },
+        {
+          "name": "isPaused",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stop where it is. Set to `false` again and it carries on from the same character."
+        }
+      ]
+    },
+    "TypewriterState": {
+      "file": "components/ui/typewriter/hooks/useTypewriterEffect.hooks.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "currentText",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isReversing",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isComplete",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "UseTypeWriterProps": {
+      "file": "components/ui/typewriter/hooks/useTypewriterEffect.hooks.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The text to type. Empty text does nothing, and a new one is typed from where the old one had got to."
+        },
+        {
+          "name": "options",
+          "type": "UseTypewriterOptions",
+          "required": false,
+          "default": null,
+          "description": "The options below. Used whole: left out, every one has its default, but pass an object and any option it doesn’t name is `undefined`."
+        }
+      ]
+    },
+    "TypewriterProps": {
+      "file": "components/ui/typewriter/components/typewriter.components.tsx",
+      "description": "",
+      "extends": [
+        "React.HTMLAttributes<HTMLParagraphElement>"
+      ],
+      "native": "p",
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The text to type. Empty text does nothing."
+        },
+        {
+          "name": "options",
+          "type": "Omit<UseTypewriterOptions, \"text\">",
+          "required": true,
+          "default": null,
+          "description": "What `useTypewriterEffect` takes as `options`, without `text`. Required, and used as it is: a delay or flag you leave out is `undefined`, not its default."
+        }
+      ]
+    }
+  },
+  "components": {
+    "AnimatedCursor": {
+      "file": "components/ui/typewriter/components/animatedCursor.components.tsx",
+      "description": "The cursor of a typewriter: one character, after the text. Unstyled: it is a plain `<span>`, and blinking is yours to draw. `options.isBlinking` is the state (the hook is typing or not), shown as `data-blinking`; the keyframes and the width of a character are in `src/site/skin/typewriter.css`, to copy. Style hooks: `data-slot=\"animated-cursor\"`, `data-blinking`, `data-visible`.",
+      "tags": {
+        "param": "- Additional HTML span attributes",
+        "example": "<AnimatedCursor cursor=\"_\" isBlinking={true} />"
+      }
+    },
+    "useTypewriterEffect": {
+      "file": "components/ui/typewriter/hooks/useTypewriterEffect.hooks.tsx",
+      "description": "Hook that creates a typewriter effect for text.",
+      "tags": {
+        "param": "- Pause the animation (default: false)",
+        "returns": "reset - Function to reset the typewriter to initial state, optionally specify reverse mode",
+        "example": "const typewriter = useTypewriterEffect({ text: \"Hello, World!\", loop: true, minDelay: 50, maxDelay: 150, }); return ( <div> <p>{typewriter.text}</p> <button onClick={() => typewriter.reset()}>Reset</button> </div> );"
+      }
+    },
+    "Typewriter": {
+      "file": "components/ui/typewriter/components/typewriter.components.tsx",
+      "description": "Typewriter text animation component. Unstyled: a plain `<p>`. Style hooks: `data-slot=\"typewriter\"`, `data-running`, `data-complete`, `data-reversing` and `data-is-paused`.",
+      "tags": {
+        "param": "- Additional HTML paragraph attributes",
+        "example": "```tsx <Typewriter text=\"Hello, World!\" options={{ startDelay: 250, minDelayMs: 75, maxDelayMs: 300, }} /> ```"
+      }
+    }
+  }
+}

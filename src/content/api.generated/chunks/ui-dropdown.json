@@ -1,0 +1,517 @@
+{
+  "interfaces": {
+    "DropdownContextValue": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "role",
+          "type": "DropdownRole",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isSub",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "True for a <Dropdown> nested inside another menu's <Dropdown.Content>."
+        },
+        {
+          "name": "triggerId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "contentId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "triggerRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "contentRef",
+          "type": "RefObject<HTMLDivElement | null>",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "parentContentRef",
+          "type": "RefObject<HTMLDivElement | null> | null",
+          "required": true,
+          "default": null,
+          "description": "The parent menu's content, for a submenu. `null` otherwise."
+        },
+        {
+          "name": "focusOnOpenRef",
+          "type": "RefObject<FocusTarget>",
+          "required": true,
+          "default": null,
+          "description": "Where focus goes when the content opens. Read once, then reset."
+        },
+        {
+          "name": "restoreFocusRef",
+          "type": "RefObject<boolean>",
+          "required": true,
+          "default": null,
+          "description": "Return focus to the trigger after hiding. Read once, then reset."
+        },
+        {
+          "name": "open",
+          "type": "(focus?: FocusTarget) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "close",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Close, and put focus back on the trigger if it was inside the content."
+        },
+        {
+          "name": "closeAll",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Close this menu and every menu it is nested in. Used when an item is chosen."
+        },
+        {
+          "name": "dismiss",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Close without touching focus (outside clicks, anchor scrolled away)."
+        }
+      ]
+    },
+    "DropdownProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Controlled open state."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Initial open state when uncontrolled."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": "Called whenever it opens or closes."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Prevent opening."
+        },
+        {
+          "name": "role",
+          "type": "DropdownRole",
+          "required": false,
+          "default": "\"menu\"",
+          "description": "What the popup is. Sets the ARIA roles and decides whether arrow-key navigation applies: `\"dialog\"` is for free-form content with its own tab order."
+        }
+      ]
+    },
+    "DropdownTriggerProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"button\">, \"id\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Render your own element (e.g. your <Button>) instead of a <button>."
+        }
+      ]
+    },
+    "DropdownContentProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"role\" | \"popover\" | \"id\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "side",
+          "type": "Side",
+          "required": false,
+          "default": "\"bottom\" (\"right\" for a submenu)",
+          "description": "Side of the trigger to open on. Flips automatically if it doesn't fit."
+        },
+        {
+          "name": "align",
+          "type": "Align",
+          "required": false,
+          "default": "\"start\"",
+          "description": "Alignment along the trigger's edge."
+        },
+        {
+          "name": "sideOffset",
+          "type": "number",
+          "required": false,
+          "default": "8 (0 for a submenu: flush against the parent)",
+          "description": "Gap between trigger and content, in px. For a submenu, the gap to the parent menu's edge (not to the row, which sits inside the parent's padding)."
+        },
+        {
+          "name": "collisionPadding",
+          "type": "number",
+          "required": false,
+          "default": "8",
+          "description": "Minimum distance kept from the viewport edges, in px."
+        },
+        {
+          "name": "matchTriggerWidth",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Make the content exactly as wide as its trigger (select-style). For a submenu, the trigger is the submenu's own row. Set `false` to size it to its content instead. A width class on `className` (e.g. `w-48`) always wins over this."
+        }
+      ]
+    },
+    "DropdownItemProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"onSelect\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Skip in keyboard navigation and ignore clicks."
+        },
+        {
+          "name": "onSelect",
+          "type": "(event: MouseEvent<HTMLElement>) => void",
+          "required": false,
+          "default": null,
+          "description": "Runs when the item is chosen by click, Enter, or Space. Call `event.preventDefault()` to keep the dropdown open."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Render your own element (e.g. a <Link>) instead of a <div>."
+        }
+      ]
+    },
+    "DropdownSubTriggerProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"id\" | \"onSelect\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Prevent the submenu from opening."
+        },
+        {
+          "name": "chevron",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Replaces the › arrow. Pass `null` to hide it."
+        }
+      ]
+    },
+    "DropdownCheckboxItemProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "DropdownItemProps"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "defaultChecked",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onCheckedChange",
+          "type": "(checked: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "RadioContextValue": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "change",
+          "type": "(value: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DropdownRadioGroupProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"defaultValue\" | \"onChange\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | null",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "defaultValue",
+          "type": "string | null",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DropdownRadioItemProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "DropdownItemProps"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DropdownLabelProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": []
+    },
+    "DropdownGroupProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Optional heading, linked to the group for screen readers."
+        },
+        {
+          "name": "labelClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DropdownSeparatorProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": []
+    },
+    "DropdownCloseProps": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "useDropdown": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "Read and control the nearest <Dropdown> from anywhere inside it.",
+      "tags": {}
+    },
+    "Dropdown": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "A popup anchored to a trigger. It renders in the browser's top layer via the Popover API, in place, with no portal and no z-index. Anything shown *after* it (a nested <Dropdown>, a tooltip popover, a modal <Dialog>/<Drawer>) stacks above it automatically, and it keeps working inside a modal <dialog>, where a portaled menu would be inert.",
+      "tags": {
+        "example": "// Submenu: nest a <Dropdown> inside the content and use SubTrigger <Dropdown.Content> <Dropdown.Item>Open</Dropdown.Item> <Dropdown> <Dropdown.SubTrigger>Share</Dropdown.SubTrigger> <Dropdown.Content> <Dropdown.Item>Email</Dropdown.Item> </Dropdown.Content> </Dropdown> </Dropdown.Content>"
+      }
+    },
+    "DropdownTrigger": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "The element that opens the dropdown. Click toggles; ArrowDown/ArrowUp open it and focus the first/last item; Escape closes it.",
+      "tags": {}
+    },
+    "DropdownContent": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "The popup. Items are only mounted while it is open. Keyboard (menu and listbox): ArrowUp/ArrowDown move (wrapping), Home/End jump, typing jumps to a matching item, Enter/Space select, Escape closes and returns focus to the trigger, Tab closes. Unstyled, apart from what placing it needs. Style hooks: `data-slot` (`dropdown-trigger`, `dropdown-content`, `dropdown-item`, `dropdown-sub-trigger`, `dropdown-sub-chevron`, `dropdown-checkbox-item`, `dropdown-radio-group`, `dropdown-radio-item`, `dropdown-group`, `dropdown-label`, `dropdown-separator`, `dropdown-close`; a checkbox, radio or sub-menu item also carries `dropdown-item`, so select with `~=`), `data-state=\"open|closed\"`, `data-side=\"top|bottom|left|right\"`, `data-match-trigger-width` (while the content is as wide as its trigger), and the CSS variables `--anchor-width`, `--available-height`, `--available-width`. The content never grows past the space available; set `--content-max-height` on it to cap it lower (a `max-h-*` class replaces the limit).",
+      "tags": {}
+    },
+    "DropdownItem": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "One choice. Closes the dropdown when selected. The hovered or keyboard-focused item is the focused element, so style it with `:focus` (`focus:`).",
+      "tags": {
+        "example": "<Dropdown.Item onSelect={rename}>Rename</Dropdown.Item> <Dropdown.Item asChild><Link href=\"/settings\">Settings</Link></Dropdown.Item>"
+      }
+    },
+    "DropdownSubTrigger": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "The item that opens a submenu. Render it as the first child of a <Dropdown> that is nested inside another menu's <Dropdown.Content>. Opens on hover, click, Enter, Space, or ArrowRight. ArrowLeft or Escape closes the submenu and returns to this item. Choosing any item inside it closes the whole menu. It is a normal item of the parent menu, so arrow keys and typeahead reach it.",
+      "tags": {
+        "example": "<Dropdown> <Dropdown.SubTrigger>Share</Dropdown.SubTrigger> <Dropdown.Content> <Dropdown.Item>Email</Dropdown.Item> </Dropdown.Content> </Dropdown>"
+      }
+    },
+    "DropdownCheckboxItem": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "A toggle item. Stays open after selection so several can be changed.",
+      "tags": {}
+    },
+    "DropdownRadioGroup": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "Groups <Dropdown.RadioItem>s so exactly one is selected.",
+      "tags": {}
+    },
+    "DropdownRadioItem": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "One option inside a <Dropdown.RadioGroup>. Closes the dropdown when chosen.",
+      "tags": {}
+    },
+    "DropdownLabel": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "A non-interactive heading inside the content.",
+      "tags": {}
+    },
+    "DropdownGroup": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "Groups related items, optionally under a heading.",
+      "tags": {}
+    },
+    "DropdownSeparator": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "DropdownClose": {
+      "file": "components/ui/dropdown/dropdown.components.tsx",
+      "description": "Closes the dropdown when clicked. Handy in `role=\"dialog\"` content.",
+      "tags": {}
+    }
+  }
+}

@@ -1,0 +1,902 @@
+{
+  "interfaces": {
+    "ResizeBoxStorage": {
+      "file": "components/ui/resizeBox/resizeBox.components.tsx",
+      "description": "Where `autoSaveId` keeps the size: anything shaped like `localStorage`.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "getItem",
+          "type": "(key: string) => string | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setItem",
+          "type": "(key: string, value: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ResizeBoxProps": {
+      "file": "components/ui/resizeBox/resizeBox.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"defaultValue\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "size",
+          "type": "BoxSize",
+          "required": false,
+          "default": null,
+          "description": "The fixed size, in px (controlled). An axis you leave out is `auto`. Pair it with `onSizeChangeEnd`. Omit it to let the box keep its own."
+        },
+        {
+          "name": "defaultSize",
+          "type": "BoxSize",
+          "required": false,
+          "default": "content size",
+          "description": "The size to start with when uncontrolled, and what a double-click resets to."
+        },
+        {
+          "name": "onSizeChange",
+          "type": "(size: BoxSize, info: ResizeInfo) => void",
+          "required": false,
+          "default": null,
+          "description": "Runs while resizing, at most once per frame. Use it to keep something else in step. For state, prefer `onSizeChangeEnd`: it runs once."
+        },
+        {
+          "name": "onSizeChangeEnd",
+          "type": "(size: BoxSize) => void",
+          "required": false,
+          "default": null,
+          "description": "Runs when the size is final: the pointer is released, a key is pressed, or `setSize` is called."
+        },
+        {
+          "name": "onResizeStart",
+          "type": "(info: ResizeInfo) => void",
+          "required": false,
+          "default": null,
+          "description": "A drag or key press begins."
+        },
+        {
+          "name": "onResizeEnd",
+          "type": "(size: BoxSize, info: ResizeInfo) => void",
+          "required": false,
+          "default": null,
+          "description": "A drag or key press ends, even if it changed nothing. Escape ends it with the size it started from."
+        },
+        {
+          "name": "minSize",
+          "type": "BoxLimitSpec",
+          "required": false,
+          "default": null,
+          "description": "Smallest size. Numbers are px; strings take `px`, `%` (of the parent), `rem`, `em`, `vw` and `vh`."
+        },
+        {
+          "name": "maxSize",
+          "type": "BoxLimitSpec",
+          "required": false,
+          "default": "no limit",
+          "description": "Largest size. Same units as `minSize`."
+        },
+        {
+          "name": "handles",
+          "type": "readonly BoxHandlePosition[] | \"all\" | false",
+          "required": false,
+          "default": "[\"e\", \"s\", \"se\"]",
+          "description": "Where the handles are. `\"all\"` is the four edges and four corners, `false` none (render your own `ResizeBox.Handle`s). The west and north sides grow towards the handle, so the box has to be anchored on the opposite side (`ml-auto`, `right-0`...) for that edge to follow the pointer."
+        },
+        {
+          "name": "withGrip",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Draw a grip on the bottom-right corner handle."
+        },
+        {
+          "name": "snap",
+          "type": "number | { width?: number; height?: number }",
+          "required": false,
+          "default": "no grid",
+          "description": "Round the size to a grid: one number for both axes, or one per axis, in px."
+        },
+        {
+          "name": "aspectRatio",
+          "type": "number",
+          "required": false,
+          "default": "free",
+          "description": "Keep this width / height ratio (`16 / 9`). Every handle then moves both axes."
+        },
+        {
+          "name": "lockAspectWithShift",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Holding Shift while dragging keeps the proportions the box had when the drag began."
+        },
+        {
+          "name": "containment",
+          "type": "BoxContainment",
+          "required": false,
+          "default": "false",
+          "description": "Do not grow beyond the parent's edges, or the window's. Looks at the handle's own side: a box can still be shrunk and moved."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "description": "Arrow key step in px; Shift moves five times as far."
+        },
+        {
+          "name": "doubleClick",
+          "type": "\"reset\" | false",
+          "required": false,
+          "default": "\"reset\"",
+          "description": "What double-clicking a handle (or pressing Enter on it) does."
+        },
+        {
+          "name": "showSize",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show the size in the middle while resizing."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Turn all handles off."
+        },
+        {
+          "name": "autoSaveId",
+          "type": "string",
+          "required": false,
+          "default": "not saved",
+          "description": "Remember the size in `localStorage` under this name and restore it on the next visit. Uncontrolled boxes only. Restoring it runs `onSizeChangeEnd`."
+        },
+        {
+          "name": "storage",
+          "type": "ResizeBoxStorage",
+          "required": false,
+          "default": "localStorage",
+          "description": "Where `autoSaveId` saves."
+        },
+        {
+          "name": "apiRef",
+          "type": "Ref<ResizeBoxApi>",
+          "required": false,
+          "default": null,
+          "description": "Imperative control: `getSize`, `setSize`, `reset`."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render as the one child element instead of a `<div>`. Handles are added inside it."
+        }
+      ]
+    },
+    "ResizeBoxHandleProps": {
+      "file": "components/ui/resizeBox/resizeBox.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "position",
+          "type": "BoxHandlePosition",
+          "required": true,
+          "default": null,
+          "description": "The edge or corner this handle drags."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Turn this handle off."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render as the one child element, for a handle of your own design."
+        }
+      ]
+    },
+    "ResizeBoxApi": {
+      "file": "components/ui/resizeBox/resizeBox.contexts.tsx",
+      "description": "Imperative control of a `<ResizeBox>`, from `apiRef` or `useResizeBox()`.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "getSize",
+          "type": "() => MeasuredBoxSize",
+          "required": true,
+          "default": null,
+          "description": "The size right now, measured. Works mid-drag."
+        },
+        {
+          "name": "setSize",
+          "type": "(size: BoxSize) => void",
+          "required": true,
+          "default": null,
+          "description": "Fix the size. Axes you leave out go back to `auto`. Goes through `onSizeChange` and `onSizeChangeEnd` like a drag does."
+        },
+        {
+          "name": "reset",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Back to `defaultSize` (or to the content's own size, for an axis it does not give)."
+        }
+      ]
+    },
+    "ResizeBoxContextValue": {
+      "file": "components/ui/resizeBox/resizeBox.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "store",
+          "type": "BoxStore",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "api",
+          "type": "ResizeBoxApi",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "withGrip",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "doubleClick",
+          "type": "\"reset\" | false",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "UseResizeBoxResult": {
+      "file": "components/ui/resizeBox/resizeBox.contexts.tsx",
+      "description": "",
+      "extends": [
+        "ResizeBoxApi"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "size",
+          "type": "BoxSize | undefined",
+          "required": true,
+          "default": null,
+          "description": "The size that is fixed (committed): updates when a drag ends, not during it."
+        },
+        {
+          "name": "resizing",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "A drag or key press is in progress."
+        }
+      ]
+    },
+    "ResizeInfo": {
+      "file": "components/ui/resizeBox/resizeBox.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "handle",
+          "type": "BoxHandlePosition | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "ResizeSource",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "BoxStoreOptions": {
+      "file": "components/ui/resizeBox/resizeBox.store.ts",
+      "description": "What the store needs to know. Handed over after every render.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "minSize",
+          "type": "BoxLimitSpec",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "maxSize",
+          "type": "BoxLimitSpec",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "containment",
+          "type": "BoxContainment",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "snap",
+          "type": "number | { width?: number; height?: number }",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "aspectRatio",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "lockAspectWithShift",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Arrow key step, px."
+        },
+        {
+          "name": "defaultSize",
+          "type": "BoxSize",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onSizeChange",
+          "type": "(size: BoxSize, info: ResizeInfo) => void",
+          "required": false,
+          "default": null,
+          "description": "Live, at most once per frame."
+        },
+        {
+          "name": "commit",
+          "type": "(size: BoxSize) => void",
+          "required": true,
+          "default": null,
+          "description": "The gesture is over (or an imperative call ran): hand the size to state."
+        },
+        {
+          "name": "onResizeStart",
+          "type": "(info: ResizeInfo) => void",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onResizeEnd",
+          "type": "(size: BoxSize, info: ResizeInfo) => void",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "BoxStore": {
+      "file": "components/ui/resizeBox/resizeBox.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "attach",
+          "type": "(element: HTMLElement | null) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "attachReadout",
+          "type": "(element: HTMLElement | null) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "registerHandle",
+          "type": "(position: BoxHandlePosition, element: HTMLElement) => () => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setOptions",
+          "type": "(options: BoxStoreOptions) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setValue",
+          "type": "(value: BoxSize | undefined) => void",
+          "required": true,
+          "default": null,
+          "description": "The committed size, as React last rendered it."
+        },
+        {
+          "name": "getValue",
+          "type": "() => BoxSize | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getSize",
+          "type": "() => MeasuredBoxSize",
+          "required": true,
+          "default": null,
+          "description": "Measured size."
+        },
+        {
+          "name": "isResizing",
+          "type": "() => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "subscribe",
+          "type": "(listener: () => void) => () => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "begin",
+          "type": "(handle: BoxHandlePosition, x: number, y: number) => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "move",
+          "type": "(x: number, y: number, shiftKey: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "end",
+          "type": "(cancel?: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "activeHandle",
+          "type": "() => BoxHandlePosition | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "nudge",
+          "type": "(handle: BoxHandlePosition, key: string, big: boolean) => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "toLimit",
+          "type": "(handle: BoxHandlePosition, edge: \"min\" | \"max\") => boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "reset",
+          "type": "(handle?: BoxHandlePosition) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setSize",
+          "type": "(size: BoxSize, source?: ResizeSource) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "destroy",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Stops timers and lets go of a drag in progress. The store stays usable (StrictMode remounts it)."
+        }
+      ]
+    },
+    "Drag": {
+      "file": "components/ui/resizeBox/resizeBox.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "handle",
+          "type": "BoxHandlePosition",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "start",
+          "type": "MeasuredBoxSize",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "before",
+          "type": "BoxSize | undefined",
+          "required": true,
+          "default": null,
+          "description": "What was fixed before the drag, for Escape."
+        },
+        {
+          "name": "limits",
+          "type": "BoxLimits",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "live",
+          "type": "BoxSize",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "liveMeasured",
+          "type": "MeasuredBoxSize",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "ResizeSource",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "BoxSize": {
+      "file": "components/ui/resizeBox/resizeBox.tools.ts",
+      "description": "The size you have fixed, in CSS px. An axis you leave out is left to the content (`auto`), so dragging only the east edge never freezes the height.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "width",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "MeasuredBoxSize": {
+      "file": "components/ui/resizeBox/resizeBox.tools.ts",
+      "description": "Both dimensions, always. What is measured, as opposed to what is fixed.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "BoxLimitSpec": {
+      "file": "components/ui/resizeBox/resizeBox.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "width",
+          "type": "BoxLength",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "BoxLength",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "LengthContext": {
+      "file": "components/ui/resizeBox/resizeBox.tools.ts",
+      "description": "The context lengths are resolved in.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "parentPx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Parent's content size on this axis, for `%`."
+        },
+        {
+          "name": "remPx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "emPx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "viewportWidth",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "viewportHeight",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "BoxLimits": {
+      "file": "components/ui/resizeBox/resizeBox.tools.ts",
+      "description": "Limits in px. Nothing is smaller than 0 or larger than `Infinity`.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "minWidth",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "maxWidth",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "minHeight",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "maxHeight",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ComputeBoxSizeInput": {
+      "file": "components/ui/resizeBox/resizeBox.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "start",
+          "type": "MeasuredBoxSize",
+          "required": true,
+          "default": null,
+          "description": "Size when the gesture began, measured."
+        },
+        {
+          "name": "handle",
+          "type": "BoxHandlePosition",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "dx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Pointer movement since the gesture began, in px (screen direction)."
+        },
+        {
+          "name": "dy",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "limits",
+          "type": "BoxLimits",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "snap",
+          "type": "{ width?: number; height?: number }",
+          "required": false,
+          "default": null,
+          "description": "Grid in px."
+        },
+        {
+          "name": "ratio",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Width / height to keep. Both axes then follow the handle."
+        }
+      ]
+    },
+    "ComputedBoxSize": {
+      "file": "components/ui/resizeBox/resizeBox.tools.ts",
+      "description": "",
+      "extends": [
+        "MeasuredBoxSize"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "axes",
+          "type": "{ width: boolean; height: boolean }",
+          "required": true,
+          "default": null,
+          "description": "Which axes the gesture decides. The others stay as they were."
+        }
+      ]
+    }
+  },
+  "components": {
+    "ResizeBox": {
+      "file": "components/ui/resizeBox/resizeBox.components.tsx",
+      "description": "A box the user can resize: edge and corner handles, drag, keyboard and touch, with limits, grid, aspect ratio and containment. The size changes through the element's inline style while dragging, so the box's children are not re-rendered per pointer move. Unstyled: the box is `position: relative` and border-box, and the handles are placed on its edges, with no colour, cursor or hover look. Style hooks: `data-slot=\"resize-box\"`, `\"resize-box-handle\"` (with `data-handle` = its position, and `data-dragging` while it is pulled), `\"resize-box-grip\"` and `\"resize-box-readout\"` (`data-show` while resizing); the box has `data-resizing` during a drag and `data-disabled`.",
+      "tags": {
+        "example": "// A right-anchored side panel that grows to the left. <ResizeBox handles={[\"w\"]} defaultSize={{ width: 360 }} minSize={{ width: 240 }} className=\"ml-auto h-full\" />"
+      }
+    },
+    "Grip": {
+      "file": "components/ui/resizeBox/resizeBox.components.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "ResizeBoxHandle": {
+      "file": "components/ui/resizeBox/resizeBox.components.tsx",
+      "description": "One handle. `ResizeBox` renders these for its `handles` prop; render them yourself (with `handles={false}`) to place or draw them differently. A handle is a slider to assistive technology: Arrow keys resize (Shift for bigger steps), Home and End go to the limits, Enter resets, Escape cancels a drag.",
+      "tags": {
+        "example": "<ResizeBox handles={false}> <ResizeBox.Handle position=\"se\" className=\"size-6 rounded-full bg-blue-500\" /> </ResizeBox>"
+      }
+    },
+    "useResizeBoxContext": {
+      "file": "components/ui/resizeBox/resizeBox.contexts.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "useResizeBox": {
+      "file": "components/ui/resizeBox/resizeBox.contexts.tsx",
+      "description": "For components inside a `<ResizeBox>`: its committed size and whether it is being resized, plus the imperative API. It re-renders only when those change, which is once per gesture, never per pointer move.",
+      "tags": {
+        "example": "function Toolbar() { const { size, reset } = useResizeBox(); return <button onClick={reset}>{size?.width}px · reset</button>; }"
+      }
+    }
+  }
+}

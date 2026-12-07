@@ -1,0 +1,87 @@
+import type { ComponentDoc } from "../types";
+
+export const resizable: ComponentDoc = {
+  slug: "resizable",
+  name: "Resizable",
+  icon: "resizable",
+  tagline: "Split panes the user can drag, nest, collapse and remember.",
+  intro: [
+    "A group of panels with a handle between each pair. Sizes are percentages that always add up to 100, and dragging only ever moves the two panels next to the handle (a panel at its limit passes the rest on, like a window splitter does). Limits can be in `px`, `rem` or `%`, and a pixel limit keeps holding when the container shrinks.",
+    "While you drag, the browser does the work: sizes are written straight to each panel's `flex` style, so no React component renders per pointer move, and your panel content never re-renders during a drag. React is told once, when the gesture ends.",
+  ],
+  file: "components/ui/resizable/resizable.components.tsx",
+  importNames: ["Resizable"],
+  parts: [
+    { name: "Resizable", interfaces: ["ResizableProps"] },
+    { name: "ResizablePanel", interfaces: ["ResizablePanelProps"] },
+    { name: "ResizableHandle", interfaces: ["ResizableHandleProps"] },
+    { name: "useResizableGroup", interfaces: ["ResizableGroupApi"] },
+    { name: "useResizablePanel", interfaces: ["ResizablePanelState"] },
+    { name: "useResizableLayout", interfaces: [] },
+  ],
+  sections: [
+    {
+      id: "resizable/basic",
+      title: "Two panes",
+      text: "Put a `Resizable.Handle` between two `Resizable.Panel`s. A number for `defaultSize`, `minSize` and `maxSize` is a percentage. Panels without a `defaultSize` share what is left equally. With `withGrip` the handle holds a grip icon (`data-slot=\"resizable-grip\"`) for you to style.",
+      uses: ["defaultSize", "minSize", "maxSize", "withGrip"],
+    },
+    {
+      id: "resizable/layout",
+      title: "An IDE layout",
+      text: "Groups nest, so a vertical group can live inside a panel of a horizontal one. A `collapsible` panel snaps shut when it is dragged small enough. `useResizablePanel()` reads and controls the panel it is inside; give it an `id` to reach any panel in the group from anywhere.",
+      uses: ["direction", "collapsible", "id"],
+    },
+    {
+      id: "resizable/constraints",
+      title: "Limits in px, rem and %",
+      text: "Sizes can carry a unit: `\"240px\"`, `\"12rem\"`, `\"50%\"`. A pixel limit is converted from the width the group has right now, so it keeps holding as the container is resized. By default a panel keeps its share of the space when the container changes; `keepPixelSize` keeps its width instead, which is what a fixed-width sidebar wants.",
+      uses: ["minSize", "maxSize", "keepPixelSize", "defaultSize"],
+    },
+    {
+      id: "resizable/collapse",
+      title: "Collapse to a rail",
+      text: "`collapsible` panels collapse to `collapsedSize`, which is `0` by default and can be an icon rail. A fully collapsed panel is `inert` (out of the tab order and the accessibility tree); a rail is not. Pressing Enter on a handle, or a double-click with `doubleClick=\"toggle\"`, opens and closes the neighbouring panel, and opening restores the size it had.",
+      uses: ["collapsible", "collapsedSize", "doubleClick", "defaultCollapsed", "onCollapse", "onExpand"],
+    },
+    {
+      id: "resizable/persist",
+      title: "Remember the layout",
+      text: "`autoSaveId` saves the sizes in `localStorage` when a gesture ends and restores them before the first paint. The saved layout is keyed by the panels' ids, so a different set of panels never loads the wrong one. Pass `storage` for sessionStorage or a cookie-backed store, and `defaultLayout` to render the right sizes on the server.",
+      uses: ["autoSaveId", "storage", "defaultLayout"],
+    },
+    {
+      id: "resizable/controlled",
+      title: "Controlled, and from code",
+      text: "Pass `layout` (sizes by panel id) and `onLayoutChanged` to own the layout; the group follows it and snaps back if you don't accept a change. `onLayoutChange` is the live version, called at most once per frame. Without state at all, `apiRef` or `useResizableGroup()` gives `setLayout`, `resize`, `collapse`, `expand`, `reset` and more.",
+      uses: ["layout", "onLayoutChange", "onLayoutChanged", "apiRef"],
+    },
+    {
+      id: "resizable/custom",
+      title: "Vertical, and your own handle",
+      text: "`direction=\"vertical\"` stacks the panels. `Resizable.Handle` takes `asChild`, so the handle can be any element you like and keeps its role, keyboard and pointer behaviour. It exposes `data-dragging` and `data-disabled` for styling.",
+      uses: ["direction", "asChild", "disabled"],
+    },
+  ],
+  keyboard: [
+    ["ArrowLeft, ArrowRight", "On a handle of a horizontal group: move it 5% (the `step`). Reversed in right-to-left pages."],
+    ["ArrowUp, ArrowDown", "The same for a vertical group."],
+    ["Shift + Arrow", "Five times as far."],
+    ["Home, End", "Push the handle as far as the limits allow, collapsing a collapsible panel on the way."],
+    ["Enter", "Open or close the collapsible panel next to the handle."],
+    ["Escape", "While dragging with the pointer: cancel and put everything back."],
+    ["Double-click", "Reset to the starting sizes, or toggle with `doubleClick=\"toggle\"`."],
+  ],
+  notes: [
+    "Resizable ships unstyled: the handle has no width, colour or cursor of its own, only a hit area wider than it is (an invisible pseudo-element) so a thin line you draw can still be grabbed. Style it with `className`, the state attributes (`data-direction`, `data-dragging`, `data-disabled` on a handle; `data-collapsed` on a panel; `data-animating` on the group) or `data-slot` selectors: `resizable` (the group), `resizable-panel`, `resizable-handle` and `resizable-grip`.",
+    "The group needs a size on the axis it splits: a height for `vertical`, a width for `horizontal` (a block element has one). Panels scroll their own content, since a panel can be smaller than what is in it. The group clips (`overflow: clip`, which is not a scroll container): a handle dragged to the end of the group reaches past it with its hit area, and that would make the scroller around the group scroll.",
+    "All the sizing is one pure function on arrays of percentages, covered by unit tests, including a randomised test that checks that a layout always adds up to 100 and never breaks a limit. The same code answers a drag, a key press and an API call.",
+    "The pointer drag is the `useDrag` hook (`hooks/useDrag.hooks.ts`), the same one you can put on any element of your own; the group's store only resizes. Pointer capture keeps the drag going when the pointer leaves the handle or the window; the cursor stays a resize cursor and text selection is switched off until you let go. A handle has `touch-action: none`, so touch drags don't scroll.",
+    "Callbacks you pass (`onResize`, `onLayoutChanged`, `onDragging`…) can throw without breaking the drag: the error is reported to `window.onerror` and the other callbacks, saving and the unlock still run. Two drags at once (two fingers) lock the page once and release it after both. A handle that unmounts mid-drag ends the drag as cancelled.",
+    "Handles are `role=\"separator\"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-controls`, kept current as you drag, and are focusable: the window-splitter pattern.",
+    "Adding or removing a panel (a conditional `Resizable.Panel`) is supported: the others keep their sizes in proportion and a new one takes its `defaultSize` or an equal share.",
+    "Animated changes (a collapse, `reset()`, a preset) are yours to animate: the group carries `data-animating` for a moment after one (260ms), so a `transition-[flex-grow]` on the panels under `[data-animating]` smooths them, and a drag, which never has the attribute, still follows the pointer exactly.",
+    "Respects the document direction: in a right-to-left page the first panel is on the right and the arrow keys are mirrored.",
+  ],
+  related: ["resizebox", "drawer", "tabs"],
+};

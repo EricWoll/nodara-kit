@@ -1,0 +1,14 @@
+{
+  "interfaces": {},
+  "components": {
+    "lockDragCursor": {
+      "file": "lib/tools/dragLock.tools.ts",
+      "description": "Locks the page's cursor and text selection while a pointer drag is under way, so the drag cursor doesn't flicker as the pointer crosses other elements and the drag doesn't select text. Without a `cursor`, only the text selection is locked. It is one rule for the whole page, not a style on `<html>`: links, buttons, inputs and the element being dragged all have a cursor of their own, which a style on `<html>` can't change, and a browser that is holding the pointer for an element shows that element's cursor. The rule puts the cursor on all of them, `!important`, and takes it off again when the last lock is released. Only an `!important` cursor on a more specific selector gets past it. A frame inside the page keeps its own cursor: the page can't reach into it. Locks are counted. Two drags can overlap (two fingers on two resizable groups), and the page goes back to how it was only when the last of them is released. While they overlap, the newest cursor is the one shown.",
+      "tags": {
+        "param": "Any value the `cursor` property takes, such as `\"grabbing\"`, `\"col-resize\"` or `\"url(pen.png) 2 2, auto\"`. One the browser doesn't understand is left out, and only the selection is locked.",
+        "returns": "A function that releases this lock. Calling it again does nothing.",
+        "example": "const release = lockDragCursor(\"col-resize\"); // ...on pointer up: release();"
+      }
+    }
+  }
+}

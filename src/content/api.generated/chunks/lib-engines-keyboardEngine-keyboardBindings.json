@@ -1,0 +1,271 @@
+{
+  "interfaces": {
+    "KeyStep": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "One press: a key and the modifiers held with it.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Lower-case `event.key` (`\"k\"`, `\"arrowdown\"`, `\" \"`), or `\"[Code]\"` for a physical key."
+        },
+        {
+          "name": "mods",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "`CTRL | ALT | SHIFT | META`."
+        }
+      ]
+    },
+    "KeyStepSpec": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "What the structured form (`{ key: \"d\", alt: true }`) of a chord says.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The key, as in a binding: `\"k\"`, `\"enter\"`, `\"[KeyW]\"`."
+        },
+        {
+          "name": "ctrl",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "alt",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "shift",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "meta",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "mod",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Command on a Mac, Control elsewhere."
+        }
+      ]
+    },
+    "KeyLabel": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "One key of a chord, as shown to a person.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "What is printed: `⌘`, `Ctrl`, `K`, `↑`."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "What it is called, for a screen reader: `Command`, `Control`, `K`, `Up arrow`."
+        },
+        {
+          "name": "kind",
+          "type": "\"modifier\" | \"key\"",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "FormatBindingOptions": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "platform",
+          "type": "KeyboardPlatform",
+          "required": false,
+          "default": "the platform of this browser",
+          "description": ""
+        },
+        {
+          "name": "sequenceSeparator",
+          "type": "string",
+          "required": false,
+          "default": "\" \"",
+          "description": "Between the chords of a sequence."
+        }
+      ]
+    },
+    "EventToBindingOptions": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "platform",
+          "type": "KeyboardPlatform",
+          "required": false,
+          "default": "the platform of this browser",
+          "description": ""
+        },
+        {
+          "name": "layout",
+          "type": "ReadonlyMap<string, string> | null",
+          "required": false,
+          "default": null,
+          "description": "What `codeToKey` is given: the browser's map of this keyboard."
+        },
+        {
+          "name": "portable",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Write the platform's main modifier (Command on a Mac, Control elsewhere) as `mod`, so what was recorded works on the other platforms too."
+        }
+      ]
+    }
+  },
+  "components": {
+    "detectPlatform": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The platform of this browser, or `\"linux\"` where there isn't one to ask (the server).",
+      "tags": {}
+    },
+    "isModifierKey": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "Whether this key (as `normalizeEventKey` gives it) only holds a modifier down.",
+      "tags": {}
+    },
+    "selfModifier": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The modifier bits that pressing this key sets on its own event, to leave out when matching.",
+      "tags": {}
+    },
+    "normalizeEventKey": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "`event.key` as bindings spell it: lower case, with an old browser's names made modern. Remembered, so it allocates once per key.",
+      "tags": {}
+    },
+    "isAsciiAlnum": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "Whether a key is a letter or digit of the Latin alphabet: what a binding means by its name, wherever it is.",
+      "tags": {}
+    },
+    "isSymbolKey": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "A key that types one character, and not a cased letter: `?`, `+`, `1`, space. Shift is already in what it types.",
+      "tags": {}
+    },
+    "codeToKey": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The key a physical key has on a Latin layout, to look at when what the event says can't be matched to a binding (Option on a Mac types `˚` for K; a Cyrillic layout types `л`). `layout` is the browser's own map of this keyboard where it has one, and is trusted only where it says something Latin.",
+      "tags": {}
+    },
+    "stepId": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "What identifies a step in the keymap: the modifiers as one letter, then the key.",
+      "tags": {}
+    },
+    "readStepId": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The modifiers and the key of a `stepId`.",
+      "tags": {}
+    },
+    "matchIdsFor": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The `stepId`s that a key press can be looked up under, most exact first: what the key says; what it says without Shift, where Shift is part of the character (`?`); the key it is by position, where the modifier changed what it says (Option on a Mac, a Cyrillic layout) or Shift changed it into a symbol; and, when anything is bound by position, that.",
+      "tags": {}
+    },
+    "physicalKeyName": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The name a physical key has in a binding (`KeyW` is `[KeyW]`), made once for each.",
+      "tags": {}
+    },
+    "parseBinding": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The steps of a binding. `mod` becomes Command on a Mac and Control elsewhere. Throws `KeyBindingError` for text that isn't one. Results are remembered.",
+      "tags": {
+        "example": "parseBinding(\"ctrl+k ctrl+c\", \"windows\"); // two steps"
+      }
+    },
+    "chordToBinding": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "A sequence in structured form as a binding's text.",
+      "tags": {}
+    },
+    "modifiersToBinding": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The modifiers of a step as a binding's start: `\"mod+shift\"`, or `\"\"` for none. With `portable`, the platform's main modifier is `mod`; without it, it is `meta` on a Mac and `ctrl` elsewhere.",
+      "tags": {}
+    },
+    "stepsToBinding": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The binding a list of steps is, in one fixed spelling: what two spellings of the same binding have in common.",
+      "tags": {}
+    },
+    "normalizeBinding": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "A binding in one fixed spelling for the platform: `mod` resolved, modifiers in the same order, names in lower case. Two bindings that press the same keys are equal after it.",
+      "tags": {
+        "example": "normalizeBinding(\"Cmd+Shift+P\", \"mac\"); // \"shift+meta+p\""
+      }
+    },
+    "formatChord": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The keys of one chord, as printed on a keyboard of this platform: modifiers first.",
+      "tags": {}
+    },
+    "formatBindingParts": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "A binding as a list of chords, each a list of printable keys.",
+      "tags": {}
+    },
+    "formatBinding": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "A binding as people read it: `⌘⇧K` on a Mac, `Ctrl+Shift+K` elsewhere. A sequence reads `G I`.",
+      "tags": {
+        "example": "formatBinding(\"mod+shift+k\", { platform: \"mac\" }); // \"⇧⌘K\" formatBinding(\"mod+shift+k\", { platform: \"windows\" }); // \"Ctrl+Shift+K\""
+      }
+    },
+    "eventMods": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The modifiers held on an event, as bits.",
+      "tags": {}
+    },
+    "eventToBinding": {
+      "file": "lib/engines/keyboardEngine/keyboardBindings.ts",
+      "description": "The binding that a key press is: what a \"press the shortcut you want\" field stores. `null` for a press of a modifier on its own, which is not a shortcut yet. It says what the key types, with two exceptions that keep it the same on every keyboard. A key that is changed by Option or Control on this layout (a Mac's `˚`) is written as the letter it is, and Shift is left out of a key it only shifts into (`?`, not `shift+?`).",
+      "tags": {
+        "example": "element.addEventListener(\"keydown\", (event) => { const binding = eventToBinding(event); // \"mod+shift+p\" });"
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "interfaces": {
+    "UseControllableStateOptions": {
+      "file": "hooks/useControllableState.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "T",
+          "required": false,
+          "default": null,
+          "description": "Controlled value. `undefined` means \"uncontrolled\"."
+        },
+        {
+          "name": "defaultValue",
+          "type": "T",
+          "required": true,
+          "default": null,
+          "description": "Initial value when uncontrolled."
+        },
+        {
+          "name": "onChange",
+          "type": "(next: T) => void",
+          "required": false,
+          "default": null,
+          "description": "Called with the next value whenever it changes, controlled or not."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useControllableState": {
+      "file": "hooks/useControllableState.hooks.ts",
+      "description": "The controlled/uncontrolled pattern every form-ish component needs, written once. Pass `value` to control it from outside; omit it and the hook keeps the state itself. The returned setter never changes identity, so it is safe to put in a context value or a dependency list: passing an inline `onChange` does not make every consumer re-render. It always calls the latest `onChange`.",
+      "tags": {
+        "example": "const [open, setOpen] = useControllableState({ value: props.open, defaultValue: false, onChange: props.onOpenChange, });"
+      }
+    }
+  }
+}

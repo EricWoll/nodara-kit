@@ -1,0 +1,78 @@
+{
+  "interfaces": {
+    "UseFileDropTargetOptions": {
+      "file": "hooks/useFileDropTarget.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "page",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Take files dropped anywhere on the page, not only on the element `ref` is on. It is what lets a \"drop to upload\" cover the whole window, and it keeps a file dropped beside the target from making the browser open it in place of your page. Nothing is attached to the element then."
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Pay attention to drags (and pastes) at all. Turned off, the browser does what it always does."
+        },
+        {
+          "name": "onDropFiles",
+          "type": "(transfer: DataTransfer, event: DragEvent) => void",
+          "required": false,
+          "default": null,
+          "description": "Files were dropped. Read them from `transfer` before your handler returns (or call `readTransfer`, which does it for you): the browser empties it once the handler is done. A drop that something more specific already took (it called `preventDefault()`) never gets here."
+        },
+        {
+          "name": "onPasteFiles",
+          "type": "(transfer: DataTransfer, event: ClipboardEvent) => void",
+          "required": false,
+          "default": null,
+          "description": "Files were pasted: a screenshot, or a file copied in a file manager. Passing it turns paste on. It listens where the drop does (the element, or the page), and a paste of text into a field is left alone even when the clipboard has a picture along with it."
+        }
+      ]
+    },
+    "UseFileDropTargetResult": {
+      "file": "hooks/useFileDropTarget.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "ref",
+          "type": "RefCallback<HTMLElement>",
+          "required": true,
+          "default": null,
+          "description": "Put it on the element that takes drops. It does nothing with `page`. It can move to another element, or be merged with a ref of yours."
+        },
+        {
+          "name": "isOver",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Files are being dragged over the target (or, with `page`, over the page)."
+        },
+        {
+          "name": "info",
+          "type": "FileDragInfo | null",
+          "required": true,
+          "default": null,
+          "description": "What the drag says about its files, while `isOver`: how many and of what type. `null` otherwise."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useFileDropTarget": {
+      "file": "hooks/useFileDropTarget.hooks.ts",
+      "description": "A place that files can be dropped on, with none of the usual traps. The state is right however the pointer travels over the children. A drag leaving a child fires `dragleave` while the one entering its parent has already fired `dragenter`, which is why a counter, or `relatedTarget`, flickers or sticks in one browser or another. This keeps the set of elements the drag is inside, drops the ones that have left the page, and ends the drag when the set is empty, on a drop, or on a drop that something swallowed. Only drags that carry files take part: text, links and the page's own elements are left to the browser, so a field inside the target still takes a dropped word. Re-renders happen when files arrive and when they leave, never while they move. `useFileDrop`, in `<FileDrop>`, is made of this plus rules for what to keep; use this when you want only the target.",
+      "tags": {
+        "example": "// Anywhere on the page, with an overlay while files are over it. const { isOver } = useFileDropTarget({ page: true, onDropFiles }); return isOver && <div className=\"fixed inset-0\">Drop to upload</div>;"
+      }
+    }
+  }
+}

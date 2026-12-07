@@ -1,0 +1,15 @@
+/* Tabs: the docs site look. */
+@layer components {
+  [data-slot="tabs-list"] {
+    @apply flex gap-1 border-zinc-200 data-[orientation=horizontal]:border-b data-[orientation=vertical]:flex-col data-[orientation=vertical]:border-r;
+  }
+
+  [data-slot="tabs-trigger"] {
+    @apply cursor-pointer whitespace-nowrap px-3 py-1.5 text-sm font-medium text-zinc-500 outline-none transition-colors;
+    @apply hover:text-zinc-800 focus-visible:ring-2 focus-visible:ring-zinc-400;
+    @apply data-[state=active]:text-zinc-900;
+    @apply data-[orientation=horizontal]:-mb-px data-[orientation=horizontal]:rounded-t data-[orientation=horizontal]:border-b-2 data-[orientation=horizontal]:border-transparent data-[orientation=horizontal]:data-[state=active]:border-zinc-900;
+    @apply data-[orientation=vertical]:-mr-px data-[orientation=vertical]:rounded-l data-[orientation=vertical]:border-r-2 data-[orientation=vertical]:border-transparent data-[orientation=vertical]:text-left data-[orientation=vertical]:data-[state=active]:border-zinc-900;
+    @apply data-disabled:pointer-events-none data-disabled:opacity-40;
+  }
+}

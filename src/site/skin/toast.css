@@ -1,0 +1,220 @@
+/*
+ * Toast: the docs site look.
+ * The Toaster places and stacks the toasts and draws nothing. Colours are CSS variables: the neutral ones are on the
+ * `toaster` region (so `data-theme="dark"` there switches every toast), and the accent follows each toast's
+ * `data-type`. `data-rich` on the region tints toasts by type. The Layout demo turns both on with plain attributes.
+ */
+@layer components {
+  [data-slot="toaster"] {
+    --toast-bg: white;
+    --toast-fg: var(--color-gray-900);
+    --toast-muted: var(--color-gray-600);
+    --toast-border: var(--color-gray-200);
+    --toast-hover: var(--color-gray-100);
+    --toast-action-bg: var(--color-gray-900);
+    --toast-action-fg: white;
+  }
+
+  [data-slot="toaster"][data-theme="dark"] {
+    --toast-bg: var(--color-gray-900);
+    --toast-fg: var(--color-gray-50);
+    --toast-muted: var(--color-gray-400);
+    --toast-border: var(--color-gray-800);
+    --toast-hover: var(--color-gray-800);
+    --toast-action-bg: white;
+    --toast-action-fg: var(--color-gray-900);
+  }
+
+  /* The accent: the icon, the countdown bar and the focus ring of the buttons. */
+  [data-slot="toast"] {
+    --toast-accent: var(--color-gray-500);
+  }
+
+  [data-slot="toast"][data-type="success"] {
+    --toast-accent: var(--color-green-600);
+  }
+
+  [data-slot="toast"][data-type="error"] {
+    --toast-accent: var(--color-red-600);
+  }
+
+  [data-slot="toast"][data-type="warning"] {
+    --toast-accent: var(--color-amber-500);
+  }
+
+  [data-slot="toast"][data-type="info"] {
+    --toast-accent: var(--color-blue-600);
+  }
+
+  [data-slot="toaster"][data-theme="dark"] [data-slot="toast"] {
+    --toast-accent: var(--color-gray-400);
+  }
+
+  [data-slot="toaster"][data-theme="dark"] [data-slot="toast"][data-type="success"] {
+    --toast-accent: var(--color-green-400);
+  }
+
+  [data-slot="toaster"][data-theme="dark"] [data-slot="toast"][data-type="error"] {
+    --toast-accent: var(--color-red-400);
+  }
+
+  [data-slot="toaster"][data-theme="dark"] [data-slot="toast"][data-type="warning"] {
+    --toast-accent: var(--color-amber-400);
+  }
+
+  [data-slot="toaster"][data-theme="dark"] [data-slot="toast"][data-type="info"] {
+    --toast-accent: var(--color-blue-400);
+  }
+
+  /* Rich colours: a tint per type. Plain and loading toasts keep the neutral ones. */
+  [data-slot="toaster"][data-rich] [data-slot="toast"][data-type="success"] {
+    --toast-bg: var(--color-green-50);
+    --toast-border: var(--color-green-200);
+    --toast-hover: var(--color-green-100);
+  }
+
+  [data-slot="toaster"][data-rich] [data-slot="toast"][data-type="error"] {
+    --toast-bg: var(--color-red-50);
+    --toast-border: var(--color-red-200);
+    --toast-hover: var(--color-red-100);
+  }
+
+  [data-slot="toaster"][data-rich] [data-slot="toast"][data-type="warning"] {
+    --toast-bg: var(--color-amber-50);
+    --toast-border: var(--color-amber-200);
+    --toast-hover: var(--color-amber-100);
+  }
+
+  [data-slot="toaster"][data-rich] [data-slot="toast"][data-type="info"] {
+    --toast-bg: var(--color-blue-50);
+    --toast-border: var(--color-blue-200);
+    --toast-hover: var(--color-blue-100);
+  }
+
+  [data-slot="toaster"][data-theme="dark"][data-rich] [data-slot="toast"][data-type="success"] {
+    --toast-bg: var(--color-green-950);
+    --toast-border: var(--color-green-900);
+    --toast-hover: var(--color-green-900);
+  }
+
+  [data-slot="toaster"][data-theme="dark"][data-rich] [data-slot="toast"][data-type="error"] {
+    --toast-bg: var(--color-red-950);
+    --toast-border: var(--color-red-900);
+    --toast-hover: var(--color-red-900);
+  }
+
+  [data-slot="toaster"][data-theme="dark"][data-rich] [data-slot="toast"][data-type="warning"] {
+    --toast-bg: var(--color-amber-950);
+    --toast-border: var(--color-amber-900);
+    --toast-hover: var(--color-amber-900);
+  }
+
+  [data-slot="toaster"][data-theme="dark"][data-rich] [data-slot="toast"][data-type="info"] {
+    --toast-bg: var(--color-blue-950);
+    --toast-border: var(--color-blue-900);
+    --toast-hover: var(--color-blue-900);
+  }
+
+  /* One toast: it slides in from its edge, and out through --exit-x / --exit-y (the Toaster applies them). */
+  [data-slot="toast"] {
+    @apply rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-gray-900/40 focus-visible:ring-offset-2;
+    @apply starting:opacity-0 starting:[transform:translate3d(0,calc(var(--dir)*-100%),0)];
+    @apply transition-[translate,scale,opacity,height,transform] duration-300 ease-[cubic-bezier(0.21,1.02,0.73,1)] motion-reduce:transition-none;
+  }
+
+  /* While swiping, the transform follows the finger with no easing. */
+  [data-slot="toast"][data-swiping="true"] {
+    @apply transition-[translate,scale,opacity,height];
+  }
+
+  [data-slot="toast"][data-position$="right"] {
+    --exit-x: calc(100% + 1rem);
+  }
+
+  [data-slot="toast"][data-position$="left"] {
+    --exit-x: calc(-100% - 1rem);
+  }
+
+  [data-slot="toast"][data-position$="center"] {
+    --exit-y: calc(var(--dir) * -1.5rem);
+  }
+
+  [data-slot="toast"][data-state="closing"] {
+    @apply opacity-0;
+  }
+
+  [data-slot="toast-card"] {
+    @apply rounded-xl bg-(--toast-bg) text-sm text-(color:--toast-fg) shadow-lg ring-1 shadow-black/10 ring-(--toast-border);
+  }
+
+  [data-slot="toast-inner"] {
+    @apply transition-opacity duration-200 motion-reduce:transition-none;
+  }
+
+  [data-slot="toast-content"] {
+    @apply flex items-start gap-3 p-3.5;
+  }
+
+  [data-slot="toast-body"] {
+    @apply min-w-0 flex-1;
+  }
+
+  [data-slot="toast-icon"] {
+    @apply flex size-5 shrink-0 items-center justify-center text-(color:--toast-accent);
+  }
+
+  [data-slot="toast-type-icon"] {
+    @apply size-5;
+  }
+
+  [data-slot="toast"][data-type="loading"] [data-slot="toast-type-icon"] {
+    @apply animate-spin motion-reduce:[animation-duration:3s];
+  }
+
+  [data-slot="toast-title"] {
+    @apply leading-5 font-medium;
+  }
+
+  /* The title of the default layout sits beside the "x3" badge. */
+  [data-slot="toast-body"] > [data-slot="toast-title"] {
+    @apply flex items-start gap-2;
+  }
+
+  [data-slot="toast-description"] {
+    @apply mt-0.5 leading-5 text-(color:--toast-muted);
+  }
+
+  [data-slot="toast-count"] {
+    @apply inline-flex h-5 shrink-0 items-center rounded-full bg-(--toast-hover) px-1.5 text-xs font-medium text-(color:--toast-muted) tabular-nums;
+  }
+
+  [data-slot="toast-actions"] {
+    @apply flex shrink-0 items-center gap-1.5 self-center;
+  }
+
+  [data-slot="toast-action"] {
+    @apply inline-flex h-7 cursor-pointer items-center rounded-md bg-(--toast-action-bg) px-2.5 text-xs font-medium whitespace-nowrap text-(color:--toast-action-fg) hover:opacity-85;
+  }
+
+  [data-slot="toast-cancel"] {
+    @apply inline-flex h-7 cursor-pointer items-center rounded-md px-2.5 text-xs font-medium whitespace-nowrap text-(color:--toast-muted) hover:bg-(--toast-hover) hover:text-(color:--toast-fg);
+  }
+
+  [data-slot="toast-close"] {
+    @apply -mt-0.5 -mr-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-(color:--toast-muted) hover:bg-(--toast-hover) hover:text-(color:--toast-fg);
+  }
+
+  [data-slot="toast-close-icon"] {
+    @apply size-4;
+  }
+
+  [data-slot="toast-action"],
+  [data-slot="toast-cancel"],
+  [data-slot="toast-close"] {
+    @apply focus-visible:ring-2 focus-visible:ring-(--toast-accent) focus-visible:ring-offset-1 focus-visible:ring-offset-(--toast-bg) focus-visible:outline-none;
+  }
+
+  [data-slot="toast-progress"] {
+    @apply h-0.5 bg-(--toast-accent) opacity-70;
+  }
+}

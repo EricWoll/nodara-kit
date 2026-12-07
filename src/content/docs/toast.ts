@@ -1,0 +1,86 @@
+import type { ComponentDoc } from "../types";
+
+export const toast: ComponentDoc = {
+  slug: "toast",
+  name: "Toast",
+  icon: "toast",
+  tagline: "Short messages that appear, then leave on their own.",
+  intro: [
+    "Mount `<Toaster />` once, near the root, and call `toast()` from anywhere on the client: an event handler, a fetch wrapper, a plain module. The store behind it has no React in it, so nothing needs a provider or a hook.",
+    "Toasts render in the browser’s top layer, so there is no z-index to manage. A modal dialog makes everything outside it inert, so while one is open the Toaster moves inside it and its buttons keep working. Every confirmation on this site, from the copy menu to the demos below, is drawn by one Toaster.",
+  ],
+  file: "components/ui/toast/toast.components.tsx",
+  importNames: ["Toaster", "toast"],
+  parts: [
+    { name: "Toaster", interfaces: ["ToasterProps"] },
+    { name: "ToastOptions", interfaces: ["ToastOptions"] },
+    { name: "ToastPromiseOptions", interfaces: ["ToastPromiseOptions"] },
+    { name: "toast", interfaces: ["ToastApi"] },
+    { name: "ToastActionOptions", interfaces: ["ToastActionOptions"] },
+    { name: "ToastRecord", interfaces: ["ToastRecord"] },
+    { name: "ToastAction", interfaces: ["ToastActionProps"] },
+    { name: "ToastClose", interfaces: ["ToastCloseProps"] },
+  ],
+  sections: [
+    {
+      id: "toast/basic",
+      title: "Types",
+      text: "`toast()` takes a title and options. `success`, `error`, `warning`, `info` and `loading` set the type, which picks the icon and the default duration: four seconds, more for long text, errors and toasts with a button, and no limit for `loading`. A `duration` beyond about 24 days (the most a browser timer can count) also means “until closed”. Errors interrupt screen readers; the others wait for a pause. Every icon carries a hidden label such as “Success:”, so the type is never only a colour.",
+      uses: ["description", "type", "duration"],
+    },
+    {
+      id: "toast/promise",
+      title: "Follow a promise",
+      text: "`toast.promise()` shows a loading toast, then replaces it in place with the success or error one. `success` and `error` can be text, options, or a function of the result. It returns your promise, so you can still `await` it, and the toast already reported a failure so you don’t have to repeat it. A `success` or `error` function that throws is logged and the loading toast closes, rather than spinning for ever. An `Error` is shown by its message, so `promise.catch(toast.error)` works.",
+      uses: ["loading", "success", "error", "action"],
+    },
+    {
+      id: "toast/actions",
+      title: "Undo, and why it closed",
+      text: "An `action` is a button that closes the toast after it runs. Call `event.preventDefault()` to keep it open. `onClose` receives the reason: `timeout`, `action`, `cancel`, `user`, `swipe`, `escape`, `api` or `evicted`. Hovering or focusing a toast holds its timer, so there is time to press the button.",
+      uses: ["action", "cancel", "onClose", "duration"],
+    },
+    {
+      id: "toast/update",
+      title: "Change a toast that’s already showing",
+      text: "Give a toast an `id` and later calls can change it instead of stacking a new one. `toast.update()` merges, so only what you pass changes. Calling `toast()` with a live id replaces its content in place and restarts the timer. `dedupe` counts identical toasts (×3) instead of repeating them.",
+      uses: ["id", "dedupe"],
+    },
+    {
+      id: "toast/layout",
+      title: "Position, stacking and limits",
+      text: "Six positions. In `stack` layout toasts pile up like a deck and spread out while the pointer or keyboard focus is on them; `list` is always spread. Beyond `visibleToasts`, the oldest one that has a time limit is pushed out (`evict`), or new ones wait in line (`queue`). With `evict` the newest toast that has a time limit is always shown: if toasts that never time out (loading ones) fill the limit, it appears as an extra, so the limit is soft in that one case. The dark and rich-colour switches are not props: the Toaster passes `data-theme` and `data-rich` on to its region, and this site’s styling reads them. This demo has its own store, so its Toaster doesn’t affect the site’s.",
+      uses: ["position", "layout", "overflow", "visibleToasts", "progress", "closeButton"],
+    },
+    {
+      id: "toast/custom",
+      title: "Draw your own",
+      text: "`toast.custom()` takes a render function. The toast still stacks, times out, pauses, swipes away and is announced; you only draw what’s inside. Use `ToastAction`, `ToastClose` and `useToastItem()` for the pieces, and `data` to pass anything along.",
+      uses: ["data", "important"],
+    },
+    {
+      id: "toast/dialog",
+      title: "Inside a modal dialog",
+      text: "Open the dialog, then press the button: the toast sits above the dialog’s backdrop and its Undo button can be pressed, which it couldn’t if it stayed outside the dialog. When the dialog closes, the Toaster moves back.",
+      uses: ["action", "duration"],
+    },
+  ],
+  keyboard: [
+    ["F8", "Focus the newest toast. This spreads the stack and holds the timers. Change it with `hotkey`; letters and digits match the physical key, so `Alt+1` works where Alt changes the typed character."],
+    ["Tab", "Move between toasts and their buttons. Keyboard focus holds the timers."],
+    ["Escape", "Close the focused toast and return focus to where it was. A toast inside a dialog doesn’t close the dialog."],
+    ["Enter / Space", "Press the focused button."],
+  ],
+  notes: [
+    "The Toaster ships unstyled. It places the toasts in their corner, stacks and spreads them, follows a swipe and keeps a closing toast in place, and draws nothing: colours, spacing, radius, the icons’ size, the countdown bar’s thickness and every transition are yours. Style through `classNames` (or `className` on a toast), or through `data-slot` selectors: `toaster` (the region; `className`, `style` and `data-*` props go there, so a variable set on it reaches every toast), `toast-list`, `toast`, `toast-card`, `toast-inner`, `toast-content`, `toast-icon`, `toast-body`, `toast-title`, `toast-description`, `toast-count`, `toast-actions`, `toast-action`, `toast-cancel`, `toast-close` and `toast-progress`. A toast carries `data-type`, `data-state` (`open` or `closing`), `data-position`, `data-front` and `data-swiping`, and the variables `--exit-x` and `--exit-y` for where a closing toast goes.",
+    "Mount one `<Toaster />` per store. A second one on the same store shows every toast twice, and development builds warn about it. For a separate toaster, make a store with `createToastStore()` and pass it to both `<Toaster store>` and `createToast(store)`.",
+    "Screen readers are told through two live regions that stay mounted (polite and assertive), and each toast’s text is added to one of them. A live region that is created together with its text is announced unreliably, which is why the toast itself isn’t one.",
+    "Timers are held by hover, keyboard focus, a drag, a background tab or `toast.pause()`, and several can hold at once. The countdown bar is a Web Animation paused in step with them.",
+    "Swipe a toast toward its edge to dismiss it. Buttons, links and inputs inside a toast never start a drag. A toast is removed once its CSS transitions and animations have finished, so it leaves at once if you define none (or with reduced motion, if you turn them off).",
+    "On touch screens the stack doesn’t spread (there is no hover). Use `layout=\"list\"` if you want everything visible, or keep `visibleToasts` low.",
+    "Needs the Popover API (Chrome 114, Safari 17, Firefox 125). Without it toasts still show, with a very high z-index instead of the top layer.",
+    "Call `toast()` from client code only. It does nothing useful on the server, because there is no one to show it to. Trigger it from the result of a server action instead.",
+    "The text it shows and announces can be translated with the `labels` prop.",
+  ],
+  related: ["dialog", "popover", "progress"],
+};

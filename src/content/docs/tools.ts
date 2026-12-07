@@ -1,0 +1,537 @@
+import type { ComponentDoc } from "../types";
+
+/** The functions in `lib/tools/`. Plain TypeScript: most have no React in them. */
+export const tools: ComponentDoc[] = [
+  {
+    kind: "tool",
+    slug: "cn",
+    name: "cn",
+    icon: "combine",
+    tagline: "Join class names, and let the last Tailwind class win.",
+    intro: [
+      "`clsx` joins what you give it: strings, arrays, and objects whose keys are classes and whose values say whether to include them. `tailwind-merge` then resolves conflicts, so a later `px-8` replaces an earlier `px-4` instead of leaving the stylesheet’s order to decide.",
+      "It is how every part here lets the `className` you pass replace the default that sets the same thing.",
+    ],
+    file: "lib/tools/cn.tools.ts",
+    importNames: ["cn"],
+    parts: [{ name: "cn", interfaces: [], signature: "cn(...inputs: ClassValue[]): string" }],
+    sections: [
+      {
+        id: "tools/cn/basic",
+        title: "Conditions and overrides",
+        text: "Toggle the three conditions and read the class string it produces. With `override` on, the second `px` replaces the first one.",
+      },
+      {
+        id: "tools/cn/component",
+        title: "In a component of your own",
+        text: "Put your defaults first and `className` last, and whoever uses the component can change any of them.",
+        code: true,
+      },
+    ],
+    notes: [
+      "It only knows Tailwind’s own class names. If you add custom utilities that conflict with built-in ones, tell `tailwind-merge` (`extendTailwindMerge`) in this file.",
+      "It is a function call on every render of every part. It is fast, but compute a class once outside a loop rather than once per item when you can.",
+    ],
+  },
+  {
+    kind: "tool",
+    slug: "startDrag",
+    name: "startDrag",
+    icon: "hand",
+    tagline: "A pointer drag from any pointerdown, with no framework.",
+    intro: [
+      "Call it from a `pointerdown` listener. It captures the pointer, so moves keep arriving when the pointer leaves the element or the window, and it guarantees a single `onEnd` however the drag finishes: release, Escape, a lost pointer, `cancel()`, or the element leaving the page. The page’s cursor and text selection are locked meanwhile.",
+      "`useDrag` is this function with React around it. Reach for the function directly when a drag is started by something that isn’t a React element, or when you want it inside a store or a class.",
+    ],
+    file: "lib/tools/drag.tools.ts",
+    importNames: ["startDrag"],
+    parts: [
+      {
+        name: "startDrag",
+        interfaces: ["DragOptions"],
+        signature: "startDrag(event: DragStartEvent, options?: DragOptions): DragSession | null",
+        returns: ["DragSession"],
+      },
+      { name: "DragPoint", interfaces: ["DragPoint"] },
+      { name: "DragEnd", interfaces: ["DragEnd", "DragPoint"] },
+    ],
+    sections: [
+      {
+        id: "tools/startDrag/basic",
+        title: "Without React",
+        text: "The element has a plain `pointerdown` listener and nothing else. `onMove` and `onEnd` receive the same numbers they do in `useDrag`. A cancelled drag is the one to undo.",
+        uses: ["cursor", "threshold", "onMove", "onEnd"],
+      },
+      {
+        id: "tools/startDrag/session",
+        title: "Bounds, an axis, a grid and the session",
+        text: "It returns a session, or `null` when the press was refused, for example a right click. `session.cancel()` ends it as cancelled, and `reason` says how it ended: `release`, `escape`, `lost`, `cancel` or `stopped`.",
+        uses: ["bounds", "axis", "snap", "onStart", "element"],
+        code: true,
+      },
+    ],
+    notes: [
+      "With a `threshold`, a press released before the pointer has moved that far is a click: `onStart` and `onEnd` never run, and the click goes on as normal.",
+      "An exception thrown by one of your callbacks is reported (see `reportError`) and the drag still ends properly.",
+      "Without `bounds`, `dx` and `dy` are held to the scrollable area of the nearest ancestor that clips the element (`\"scroll\"`), or of the page: a moved element counts towards that area even when it only has a `translate`, so one taken past the end of a scrolling list would give the list a scrollbar. An element that is `position: fixed` is in no scroll area and isn't held. `bounds: false` removes the limit. The area is measured when the drag starts, which is right for a move that is `x + dx`; a drag that scrolls what it is in (`Sortable`) keeps its own.",
+      "Touch needs `touch-action: none` on the element, or the browser takes the gesture for a scroll.",
+    ],
+    related: ["hook:useDrag", "tool:lockDragCursor", "tool:reportError"],
+  },
+  {
+    kind: "tool",
+    slug: "lockDragCursor",
+    name: "lockDragCursor",
+    icon: "lock",
+    tagline: "Keep the cursor and stop text selection while something is dragged.",
+    intro: [
+      "Without it the cursor flickers as the pointer crosses other elements, and the drag selects whatever it passes over. It puts one rule on the whole page that sets the cursor and turns text selection off on every element, and returns the function that takes it off again.",
+      "A style on `<html>` would not do it: links, buttons, inputs and the element you are dragging each have a cursor of their own, which an inherited one never replaces. The rule is `!important` on every element, so none of them can answer with its own.",
+    ],
+    file: "lib/tools/dragLock.tools.ts",
+    importNames: ["lockDragCursor"],
+    parts: [{ name: "lockDragCursor", interfaces: [], signature: "lockDragCursor(cursor?: string): () => void" }],
+    sections: [
+      {
+        id: "tools/lockDragCursor/basic",
+        title: "Hold, and move around",
+        text: "Press and hold the button, then move over the text, the links and the button itself. The cursor stays the same over all of them and nothing is selected, until you let go.",
+      },
+    ],
+    notes: [
+      "Without a `cursor` only the selection is locked. So it is when the browser doesn’t understand the one you pass: any value of the `cursor` property works, such as `\"col-resize\"` or `\"url(pen.png) 2 2, auto\"`.",
+      "Locks are counted. Two drags can overlap, such as two fingers on two resizable groups: the newest cursor is the one shown, and the page goes back to how it was when the last lock is released.",
+      "The function it returns is safe to call twice. The second call does nothing.",
+      "Only an `!important` cursor on a more specific selector gets past the rule, and a frame inside the page keeps its own cursor, since the page can’t reach into it.",
+      "Where the browser has constructed stylesheets the rule is one of those, so a Content-Security-Policy that forbids inline styles doesn’t stop it.",
+      "`startDrag` and `useDrag` already do this (`lockPage`). Use it for a drag you wrote yourself.",
+    ],
+    related: ["tool:startDrag", "tool:lockBodyScroll"],
+  },
+  {
+    kind: "tool",
+    slug: "lockBodyScroll",
+    name: "lockBodyScroll",
+    icon: "lockKey",
+    tagline: "Stop the page scrolling behind a modal, counted.",
+    intro: [
+      "It locks whatever really scrolls the page, and nothing moves when it does. When the page scrolls itself, `<html>` is hidden and the width the scrollbar took becomes padding, so the content stays put and the overlay’s backdrop reaches the window’s edge. When an element scrolls and the document doesn’t (`body { overflow: hidden }` with a `#root` that has `overflow-y: auto`), that element is locked instead and keeps its scrollbar’s space. It returns the function that releases this lock.",
+      "Several overlays can lock at once: the page unlocks only after the last one releases. Dialog, Drawer, the NavBar’s drawer and `useModalDialog` all use it, so they can open over each other.",
+    ],
+    file: "lib/tools/scrollLock.tools.ts",
+    importNames: ["lockBodyScroll"],
+    parts: [{ name: "lockBodyScroll", interfaces: [], signature: "lockBodyScroll(target?: HTMLElement | string): () => void" }],
+    sections: [
+      {
+        id: "tools/lockBodyScroll/basic",
+        title: "A lock that can’t be forgotten",
+        text: "The effect’s cleanup is the release, so the lock can’t outlive the component that took it, even if it unmounts while locked. Press the button and try the wheel.",
+      },
+      {
+        id: "tools/lockBodyScroll/shell",
+        title: "When a wrapper scrolls, not the page",
+        text: "With `body { overflow: hidden }` and a `#root` that scrolls, the tool locks `#root` and leaves the window alone, so there is no second gutter beside the one `#root` already has. Mark the scroller with `data-scroll-root`, or pass it, when the search can’t tell.",
+        code: true,
+      },
+    ],
+    notes: [
+      "Browser only: call it from an effect or an event handler, never while rendering.",
+      "It stops the page from scrolling. A scroller inside the overlay still scrolls, so keep `overscroll-behavior: contain` on it. Script can still set `scrollTop`: the lock is for the user’s hands.",
+      "It doesn’t leave a `scrollbar-gutter` on `<html>`, authored or not, while locked. A gutter is a strip that fixed backdrops can’t paint over, so it showed as a pale line down the edge of the page.",
+      "To find a scroller that isn’t the window, it takes the first element that fills the window and scrolls, skipping dialogs, popovers and `position: fixed` elements. To name it instead, put `data-scroll-root` on it (any number of elements may carry it) or pass it as `target`, as an element or a selector.",
+      "A `position: fixed` bar spans the window, so it widens by the scrollbar’s width while locked. If its right-hand content should hold still, give the bar `padding-right: var(--scroll-lock-gap, 0px)`. Sticky and ordinary bars don’t move.",
+    ],
+    related: ["hook:useModalDialog", "component:dialog", "component:drawer", "tool:lockDragCursor"],
+  },
+  {
+    kind: "tool",
+    slug: "matchMediaSafe",
+    name: "matchMediaSafe",
+    icon: "phone",
+    tagline: "window.matchMedia, or null where there isn’t one.",
+    intro: [
+      "The server, jsdom and some embedded web views have no `matchMedia`. This returns `null` there, and callers treat `null` as “the query doesn’t match” and have nothing to subscribe to.",
+      "Every component here that asks a media query, such as the reduced-motion check in Dialog, goes through it.",
+    ],
+    file: "lib/tools/matchMedia.tools.ts",
+    importNames: ["matchMediaSafe"],
+    parts: [{ name: "matchMediaSafe", interfaces: [], signature: "matchMediaSafe(query: string): MediaQueryList | null" }],
+    sections: [
+      {
+        id: "tools/matchMediaSafe/query",
+        title: "Read it, or subscribe",
+        text: "A one-off answer with a fallback, and a subscription that does nothing where there is nothing to subscribe to.",
+        code: true,
+      },
+    ],
+    notes: ["Inside a component use `useMediaQuery`: it subscribes properly, agrees with the server during hydration and re-renders only when the answer flips."],
+    related: ["hook:useMediaQuery"],
+  },
+  {
+    kind: "tool",
+    slug: "reportError",
+    name: "reportError",
+    icon: "bug",
+    tagline: "Surface an error without stopping what is running.",
+    intro: [
+      "`reportError` raises an error the way an uncaught one would: it reaches `window.onerror`, your error tracker and the console. But it doesn’t throw, so the code that caught it carries on. Where `globalThis.reportError` is missing it throws from a timer instead.",
+      "`callSafely` calls a callback you were given by the developer, and reports it if it throws. It is why a mistake in your `onResize` or `onSortEnd` doesn’t stop the component from finishing what it was doing.",
+    ],
+    file: "lib/tools/reportError.tools.ts",
+    importNames: ["callSafely", "reportError"],
+    parts: [
+      { name: "reportError", interfaces: [], signature: "reportError(error: unknown): void" },
+      {
+        name: "callSafely",
+        interfaces: [],
+        signature: "callSafely<Args extends unknown[]>(callback: ((...args: Args) => unknown) | undefined, ...args: Args): void",
+      },
+    ],
+    sections: [
+      {
+        id: "tools/reportError/basic",
+        title: "One listener throws, the others still run",
+        text: "A plain loop would stop at the second listener. With `callSafely` the first and third run, and the error reaches `window`’s `error` event, which is where this demo reads it.",
+      },
+    ],
+    notes: [
+      "It reports; it doesn’t return the result. If you need the value of a callback, call it yourself and catch.",
+      "A missing callback (`undefined`) is fine and does nothing, so optional props can be passed straight in.",
+    ],
+    related: ["tool:startDrag"],
+  },
+  {
+    kind: "tool",
+    slug: "mergeRefs",
+    name: "mergeRefs",
+    icon: "merge",
+    tagline: "Several refs on one element.",
+    intro: [
+      "`ref={mergeRefs(mine, forwarded)}` accepts object refs, callback refs, `null` and `undefined`. When the element goes away, object refs are set to `null` and callback refs are called with `null`, as React would have done.",
+      "React 19 callback refs can return a cleanup function. The merged ref keeps every one and runs them when the element goes. Dropping one would leak whatever it releases: the observer behind `useResizeObserver`, for example.",
+    ],
+    file: "lib/tools/react/mergeRefs.tools.react.ts",
+    importNames: ["mergeRefs"],
+    parts: [
+      {
+        name: "mergeRefs",
+        interfaces: [],
+        signature: "mergeRefs<T>(...refs: readonly (Ref<T> | null | undefined)[]): RefCallback<T>",
+      },
+    ],
+    sections: [
+      {
+        id: "tools/mergeRefs/basic",
+        title: "One element, two receivers",
+        text: "An object ref and a state setter get the same element. Read both to see.",
+      },
+      {
+        id: "tools/mergeRefs/forwarded",
+        title: "Your own ref and the caller’s",
+        text: "A component that needs a ref to its element for itself still hands the caller the one they passed.",
+        code: true,
+      },
+    ],
+    notes: [
+      "Memoise the result (`useMemo`) when the refs are stable. A new function on every render makes React detach and re-attach the element every time.",
+      "`Slot`, which powers every `asChild`, is built on it, so your own ref and the one on the child you pass are both kept.",
+    ],
+    related: ["hook:useResizeObserver", "hook:useElementSize"],
+  },
+  {
+    kind: "tool",
+    slug: "filterFiles",
+    name: "filterFiles",
+    icon: "filter",
+    tagline: "Sort files into the ones to take and the ones to turn away, with the reasons.",
+    intro: [
+      "The rules behind `FileDrop`, as a function. Give it new files, the files already held and the rules, and it gives back what is accepted and what is rejected, each rejection with every reason that applies: `type`, `too-large`, `too-small`, `duplicate`, `too-many`, or whatever your `validate` returns.",
+      "Files are looked at in order, so when there is room for fewer than are offered the first ones are taken. A file turned away for another reason doesn’t use up room. `matchesAccept` is `<input accept>` as a function: an extension matches the end of the name, a kind (`image/*`) the start of the type, and a type the whole of it.",
+    ],
+    file: "lib/tools/files.tools.ts",
+    importNames: ["filterFiles", "matchesAccept", "parseAccept", "acceptAttribute"],
+    parts: [
+      {
+        name: "filterFiles",
+        interfaces: ["FileRules"],
+        signature: "filterFiles(incoming: Iterable<File>, current: readonly File[], rules?: FileRules): FileFilterResult",
+        returns: ["FileFilterResult", "FileRejection"],
+      },
+      { name: "matchesAccept", interfaces: [], signature: "matchesAccept(file: { name, type }, accept?: string | string[]): boolean" },
+      { name: "parseAccept", interfaces: [], signature: "parseAccept(accept?: string | string[]): string[]" },
+      { name: "acceptAttribute", interfaces: [], signature: "acceptAttribute(accept?: string | string[]): string | undefined" },
+    ],
+    sections: [
+      {
+        id: "tools/filterFiles/basic",
+        title: "Try the rules",
+        text: "Change the rules and choose some files of your own. Nothing is uploaded: the files stay in the page, and the function only reads their name, type and size.",
+        uses: ["accept", "maxSize", "multiple", "maxFiles"],
+      },
+    ],
+    notes: [
+      "Without `multiple` only one file is held and a new one replaces it, so what is held is neither a duplicate nor in the way: the first acceptable new file is taken and the others are `too-many`. `maxFiles` only counts with `multiple`.",
+      "A file whose type the system doesn’t know has an empty `type` (a `.heic` on Windows, a `.md`), so only an extension in `accept` can take it. `image/*,.heic` is how to take photos from every phone.",
+      "Files are the same file if their name (or their path in a folder), size and date are. A `validate` that throws is reported and the file is turned away as `error`, rather than taken on its say-so.",
+      "`wouldReject` is the cheap guess that `data-rejecting` uses, from what a drag tells before the drop. It says yes only when it is sure.",
+    ],
+    related: ["component:file-drop", "tool:readTransfer", "tool:formatFileSize"],
+  },
+  {
+    kind: "tool",
+    slug: "readTransfer",
+    name: "readTransfer",
+    icon: "folderOpen",
+    tagline: "The files in a drop, folders included, read before the browser empties it.",
+    intro: [
+      "A browser keeps what was dropped in a `DataTransfer`, and empties it as soon as the `drop` handler returns. So reading it after an `await` finds nothing. `readTransfer` takes everything it needs from the transfer before it waits for anything, which makes it safe to call from the handler and await.",
+      "Folders are the other trap. A dropped folder appears in `dataTransfer.files` as a file that can’t be read. With `directories` it is opened and every file in it is returned, with its path in `webkitRelativePath` as a folder picker gives it, folder by folder in name order (numbers as numbers), without `.DS_Store`, `Thumbs.db` and `desktop.ini`. Without it a folder is returned in `rejected` as `directory`.",
+    ],
+    file: "lib/tools/files.tools.ts",
+    importNames: ["readTransfer", "tidyFolderFiles", "isFileDrag", "peekFileDrag"],
+    parts: [
+      {
+        name: "readTransfer",
+        interfaces: ["ReadTransferOptions"],
+        signature: "readTransfer(transfer: DataTransfer, options?: ReadTransferOptions): Promise<ReadTransferResult>",
+        returns: ["ReadTransferResult"],
+      },
+      { name: "tidyFolderFiles", interfaces: [], signature: "tidyFolderFiles(files: Iterable<File>): File[]" },
+      { name: "isFileDrag", interfaces: [], signature: "isFileDrag(transfer: DataTransfer | null | undefined): boolean" },
+      { name: "peekFileDrag", interfaces: ["FileDragInfo"], signature: "peekFileDrag(transfer: DataTransfer | null | undefined): FileDragInfo" },
+      {
+        name: "wouldReject",
+        interfaces: [],
+        signature: "wouldReject(info: FileDragInfo, rules: { accept?, multiple?, maxFiles? }, held?: number): boolean",
+      },
+    ],
+    sections: [
+      {
+        id: "tools/readTransfer/basic",
+        title: "With no framework",
+        text: "A plain `div` with two listeners. Drop a folder with and without `directories` and compare. The first few paths are shown, and the count is the whole.",
+        uses: ["directories"],
+      },
+    ],
+    notes: [
+      "Folders are read in batches (Chrome gives a hundred entries at a time) until the reader says it is done, so a folder of thousands comes whole. A folder that links back into itself stops at 64 levels.",
+      "A folder chosen with `<input type=\"file\" webkitdirectory>` arrives with the clutter in it and in the file system’s order. `tidyFolderFiles` puts it right: the same files, in the same order, as `readTransfer` would have given for that folder dropped. `<FileDrop>` uses it for its folder picker.",
+      "One file that can’t be read is reported (`window.onerror`) and the rest of its folder still comes.",
+      "`isFileDrag` is true for a drag that carries files, and false for text, links and page elements. It and `peekFileDrag` are safe to use during `dragenter` and `dragover`, where the browser shows only types and counts.",
+    ],
+    related: ["component:file-drop", "hook:useFileDropTarget", "tool:filterFiles"],
+  },
+  {
+    kind: "tool",
+    slug: "formatFileSize",
+    name: "formatFileSize",
+    icon: "ruler",
+    tagline: "A size in bytes as people read it: 1536 is “1.5 KB”.",
+    intro: [
+      "Digits follow the language, and a number that rounds up to the next unit moves up to it (1,023.99 KB is “1 MB”, never “1,024 KB”). What isn’t a size (negative, `NaN`, infinity) is “0 B” rather than a broken page. The space before the unit doesn’t break across lines.",
+      "`base` says what a kilobyte is. 1024 is what Windows’ file manager and most upload limits mean by “KB”, so a `maxSize` of `5 * 1024 * 1024` reads as “5 MB”. 1000 is the SI kilobyte of macOS and drive makers.",
+    ],
+    file: "lib/tools/files.tools.ts",
+    importNames: ["formatFileSize"],
+    parts: [
+      {
+        name: "formatFileSize",
+        interfaces: ["FormatFileSizeOptions"],
+        signature: "formatFileSize(bytes: number, options?: FormatFileSizeOptions): string",
+      },
+    ],
+    sections: [
+      {
+        id: "tools/formatFileSize/basic",
+        title: "From a byte to a terabyte",
+        text: "Slide through the units and change the base, the digits and the language.",
+        uses: ["base", "digits", "locale"],
+      },
+    ],
+    notes: ["The units are the symbols B, KB, MB, GB and TB in every language, as file managers show them. Only the digits and their separators change."],
+    related: ["component:file-drop", "tool:filterFiles"],
+  },
+
+  {
+    kind: "tool",
+    slug: "formatBinding",
+    name: "formatBinding",
+    icon: "type",
+    tagline: "A binding as it is printed on keys, and read back to one spelling.",
+    intro: [
+      "`formatBinding(\"mod+shift+k\", { platform })` is `⇧⌘K` on a Mac and `Ctrl+Shift+K` elsewhere, and a sequence is its chords with a space between. `formatBindingParts` is the same as a list of keys (each with the text printed, the name a screen reader should say and what kind of key it is) for markup of your own: it is what `Kbd` is made of.",
+      "`parseBinding` reads the text into steps (a key and its modifiers) and throws `KeyBindingError`, saying what is wrong, for what it can’t read. `normalizeBinding` writes it in the one spelling the engine uses: `mod` resolved for the platform, modifiers in a fixed order, names in lower case. Two bindings that press the same keys are equal after it.",
+    ],
+    file: "lib/engines/keyboardEngine/keyboardBindings.ts",
+    importNames: ["formatBinding", "formatBindingParts", "normalizeBinding", "parseBinding", "KeyBindingError"],
+    parts: [
+      { name: "formatBinding", interfaces: ["FormatBindingOptions"], signature: "formatBinding(binding: string, options?: FormatBindingOptions): string" },
+      { name: "formatBindingParts", interfaces: [], signature: "formatBindingParts(binding: string, platform?: KeyboardPlatform): KeyLabel[][]", returns: ["KeyLabel"] },
+      { name: "normalizeBinding", interfaces: [], signature: "normalizeBinding(binding: string, platform?: KeyboardPlatform): string" },
+      { name: "parseBinding", interfaces: [], signature: "parseBinding(binding: string, platform?: KeyboardPlatform): readonly KeyStep[]", returns: ["KeyStep"] },
+    ],
+    sections: [
+      {
+        id: "tools/formatBinding/basic",
+        title: "Print, read and normalise",
+        text: "Type a binding, change the keyboard, and read what each function makes of it. Try `mod+k+k`, which can’t be read, and `[KeyW]`, which is a place on the keyboard and not what it types.",
+        uses: ["platform", "sequenceSeparator"],
+      },
+    ],
+    notes: [
+      "On a Mac the keys are the symbols (`⌃⌥⇧⌘`, then the key) with no separator between them, as menus print them. Elsewhere they are words joined with `+`. `Kbd` does the same in markup, with the words kept for screen readers.",
+      "The platform defaults to this browser’s, and to Linux on a server. When the output is server-rendered, pass the platform you want to see or let `Kbd` correct itself on the client.",
+      "The key `+` is written `plus` (`ctrl+plus`) or as `ctrl++`. A modifier on its own (`shift`) is a binding: it is for `on: \"keyup\"`.",
+    ],
+    related: ["engine:keyboard", "tool:eventToBinding", "hook:useKeyboard"],
+  },
+  {
+    kind: "tool",
+    slug: "eventToBinding",
+    name: "eventToBinding",
+    icon: "scan",
+    tagline: "The binding that a key press is: what a shortcut field stores.",
+    intro: [
+      "Given a `keydown` it says which binding it is, in the spelling the engine reads: `mod+shift+p`. It is what `useShortcutRecorder` is made of, and is for anything that turns a key press into a shortcut: a settings field, a keymap import, a bug report.",
+      "It says what the key typed, with two exceptions that keep it the same on every keyboard. A key that Option or Control changed on this layout (the `˚` of Option+K on a Mac) is written as the letter it is, found from the key’s place (`code`) and the browser’s layout map where there is one. And Shift is left out of a key it only shifted into: `?` and not `shift+?`. A modifier pressed on its own is `null`: not a shortcut yet.",
+    ],
+    file: "lib/engines/keyboardEngine/keyboardBindings.ts",
+    importNames: ["eventToBinding"],
+    parts: [
+      { name: "eventToBinding", interfaces: ["EventToBindingOptions"], signature: "eventToBinding(event: KeyEventLike, options?: EventToBindingOptions): string | null" },
+    ],
+    sections: [
+      {
+        id: "tools/eventToBinding/basic",
+        title: "What a press is",
+        text: "Press keys and read the event and what it comes to, for each kind of keyboard, portable and not. `portable` writes the platform’s main modifier as `mod`, so what is recorded on a Mac works on Windows.",
+        uses: ["portable", "platform", "layout"],
+      },
+    ],
+    notes: [
+      "A dead key (the accent that waits for a letter) and a key that typed nothing are named by their place: `[KeyW]` if nothing better can be said. They are what a binding means by a physical key.",
+      "A binding made here can always be given back to `parseBinding`: for every press, it is read as the same keys.",
+    ],
+    related: ["engine:keyboard", "tool:formatBinding", "hook:useShortcutRecorder"],
+  },
+  {
+    kind: "tool",
+    slug: "compileWhen",
+    name: "compileWhen",
+    icon: "binary",
+    tagline: "A condition written as text, as a function of what is true.",
+    intro: [
+      "The little language of a shortcut’s `when`, so that a keymap can be data: `hasSelection && !readOnly`, `mode == 'edit' || (panel == \"list\" && count != 0)`. A name is a key of the context and a key that nobody set is false. `!`, `&&`, `||` and parentheses join them, `==` and `!=` compare with a string (single or double quotes), a number, `true`, `false` or `null`, and `<`, `<=`, `>` and `>=` order numbers. Names can have dots and dashes: `editor.focus`.",
+      "It is read once and remembered, so asking again for the same text is a lookup and the result is only a function call. What it can’t read throws `WhenSyntaxError` with where it went wrong, at the moment it is given and not the first time someone presses the key. `whenKeys` lists the names a condition reads, for a tool that wants to know what a keymap depends on.",
+    ],
+    file: "lib/engines/keyboardEngine/keyboardWhen.ts",
+    importNames: ["compileWhen", "whenKeys", "WhenSyntaxError"],
+    parts: [
+      { name: "compileWhen", interfaces: [], signature: "compileWhen(expression: string): (context: KeyboardContextReader) => boolean" },
+      { name: "whenKeys", interfaces: [], signature: "whenKeys(expression: string): string[]" },
+    ],
+    sections: [
+      {
+        id: "tools/compileWhen/basic",
+        title: "A playground",
+        text: "Write a condition and change what is true. `selection` is only set when the count is more than zero, so for zero it is `undefined`, and false. A mistake says where.",
+      },
+    ],
+    notes: [
+      "`null` and “not set” are the same thing to `==`: `x == null` is true for a key nobody set.",
+      "Strings and numbers compare as they are: `count == '1'` is false for the number 1. Only numbers are ordered: `count > 0` is false when `count` is a string or isn’t set. There is no arithmetic: say that with a context value (`hasItems`), or use a function for `when`.",
+      "A function is always allowed in place of text. The text form exists so that a keymap can be stored, shared and read by tools.",
+    ],
+    related: ["engine:keyboard", "hook:useKeyboardContext", "hook:useKeyboard"],
+  },
+  {
+    kind: "tool",
+    slug: "primitives",
+    name: "primitives",
+    icon: "primitives",
+    tagline: "An id that works on plain http, and three checks for JSON you don’t trust.",
+    intro: [
+      "`newId()` is `crypto.randomUUID()` where there is one, and a string made from the time and a random number where there isn’t. `crypto.randomUUID` exists only in secure contexts, https and localhost. An internal tool served over plain `http://` on an intranet is neither, and calling it there throws and takes the page with it.",
+      "`isRecord`, `asString` and `asArray` narrow an `unknown`, which is what `JSON.parse`, storage and a server give you, into something the compiler lets you read. They are what a normalizer is made of: `unknown` in, a known shape out, and no throw for a field that isn’t what it should be.",
+    ],
+    file: "lib/tools/primitives.tools.ts",
+    importNames: ["newId", "isRecord", "asString", "asArray"],
+    parts: [
+      { name: "newId", interfaces: [], signature: "newId(): string" },
+      { name: "isRecord", interfaces: [], signature: "isRecord(value: unknown): value is Record<string, unknown>" },
+      { name: "asString", interfaces: [], signature: "asString(value: unknown, fallback = \"\"): string" },
+      { name: "asArray", interfaces: [], signature: "asArray(value: unknown): unknown[]" },
+    ],
+    sections: [
+      {
+        id: "tools/primitives/ids",
+        title: "An id, with and without randomUUID",
+        text: "The same call, once as the browser runs it and once as a page on plain `http://` would: `crypto.randomUUID` is taken away for the length of the call.",
+      },
+      {
+        id: "tools/primitives/guards",
+        title: "What each one says",
+        text: "A few values that turn up in real JSON, and what the three helpers make of each.",
+      },
+      {
+        id: "tools/primitives/normalize",
+        title: "A normalizer",
+        text: "Edit the JSON. What comes out always has the same shape, whatever went in.",
+      },
+    ],
+    notes: [
+      "Without `randomUUID` the id looks like `lq3k2x9a-4f8d1c2z`. It is good for a key or a record, and it comes from `Math.random`, so it isn’t secret: don’t make a token of it.",
+      "`isRecord` says yes to anything that is an object and not an array, so a `Date` and a `Map` are records too. When you need a plain object, look at its prototype as well.",
+      "`asString` and `asArray` don’t convert: `asString(42)` is `\"\"` and `asArray(\"a\")` is `[]`. An array comes back as it is, so its items are still `unknown` and each needs checking.",
+    ],
+    related: ["tool:guard", "state:defaultable", "state:collections"],
+  },
+  {
+    kind: "tool",
+    slug: "guard",
+    name: "guards",
+    icon: "shield",
+    tagline: "Runtime checks that give you the type, so the two can’t drift apart.",
+    intro: [
+      "A guard is a function that says whether an unknown value is a `T`, and tells TypeScript so. These are small ones you put together: `shape({ name: isString, age: optional(isNumber) })` checks an object and gives you its type, so the check is written once and the type comes from it. There is no `as` and no `any`.",
+      "They are for data that comes from outside: a file, a response, storage. `assertIs` throws a message you choose and narrows the value after it, which is the form of the `parse` that `createFileJsonContext` asks for.",
+    ],
+    file: "lib/tools/guard.tools.ts",
+    importNames: ["shape", "arrayOf", "optional", "assertIs", "isString", "isNumber", "isBoolean", "type Guard"],
+    parts: [
+      { name: "Guard", interfaces: [], signature: "type Guard<T> = (value: unknown) => value is T" },
+      {
+        name: "isString, isNumber, isBoolean",
+        interfaces: [],
+        signature: "isString: Guard<string>\nisNumber: Guard<number> // finite numbers: not NaN, not Infinity\nisBoolean: Guard<boolean>",
+      },
+      { name: "shape", interfaces: [], signature: "shape(schema: Record<string, Guard<unknown>>): Guard<{ [key in schema]: the type of its guard }>" },
+      { name: "arrayOf", interfaces: [], signature: "arrayOf<T>(guard: Guard<T>): Guard<T[]>" },
+      { name: "optional", interfaces: [], signature: "optional<T>(guard: Guard<T>): Guard<T | undefined>" },
+      {
+        name: "assertIs",
+        interfaces: [],
+        signature: "assertIs<T>(guard: Guard<T>, value: unknown, message: string): asserts value is T",
+      },
+    ],
+    sections: [
+      {
+        id: "tools/guard/shape",
+        title: "Check what arrives",
+        text: "One guard for a person and one for a list of them, checking text that you can change. Nothing else is written down: the type is read from the guard.",
+      },
+      {
+        id: "tools/guard/narrow",
+        title: "Narrow it, or throw",
+        text: "A guard narrows where it is asked. `assertIs` narrows everything after it, or throws. A guard of your own is a function with a type predicate.",
+        code: true,
+      },
+    ],
+    notes: [
+      "`shape` checks the keys it names and ignores any others. A key the value doesn’t have is `undefined`, so `optional(…)` is how a key is allowed to be missing. In the type it is `T | undefined`, and a missing key and an `undefined` one are not told apart.",
+      "`shape` tells an object from `null` and from an array with `isRecord`, from the `primitives` tool, which installs with it.",
+      "A guard answers yes or no and has no message. The message goes in `assertIs`, or in the `parse` that calls the guard.",
+    ],
+    related: ["tool:primitives", "context:basic-json"],
+  },
+];

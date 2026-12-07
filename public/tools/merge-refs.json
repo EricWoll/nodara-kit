@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "merge-refs",
+  "files": [
+    {
+      "path": "src/lib/tools/react/mergeRefs.tools.react.ts",
+      "content": "// @docs-page\nimport { type Ref, type RefCallback } from \"react\";\n\n/**\n * Combines several refs into one ref callback: `ref={mergeRefs(mine, forwarded)}`.\n * Object refs, callback refs and `null`/`undefined` are all accepted.\n *\n * Callback refs may return a cleanup function (React 19). The merged ref\n * keeps those, and runs them when the element goes away; a ref that returns\n * none is called with `null` then, as React would have. Dropping a cleanup\n * would leak whatever it releases, for example the observer behind\n * `useResizeObserver()`.\n *\n * Memoise the result (`useMemo`) when the refs are stable: a new function\n * each render makes React detach and re-attach the element every time.\n *\n * @example\n * const { ref: sizeRef } = useElementSize();\n * const merged = useMemo(() => mergeRefs(sizeRef, forwardedRef), [sizeRef, forwardedRef]);\n */\nexport function mergeRefs<T>(...refs: readonly (Ref<T> | null | undefined)[]): RefCallback<T> {\n    return (node) => {\n        const cleanups: (() => void)[] = [];\n\n        for (const ref of refs) {\n            if (ref == null) continue;\n\n            if (typeof ref === \"function\") {\n                const cleanup = ref(node);\n                cleanups.push(typeof cleanup === \"function\" ? cleanup : () => void ref(null));\n            } else {\n                ref.current = node;\n                cleanups.push(() => {\n                    ref.current = null;\n                });\n            }\n        }\n\n        return () => {\n            for (const cleanup of cleanups) cleanup();\n        };\n    };\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

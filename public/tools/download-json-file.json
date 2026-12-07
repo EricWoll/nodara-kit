@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "download-json-file",
+  "files": [
+    {
+      "path": "src/lib/tools/json/downloadJsonFile.tools.json.ts",
+      "content": "/**\n * Revoking the object URL synchronously after click() can cancel the download\n * in some browsers: the click only *schedules* the navigation. FileSaver.js\n * waits 40s for the same reason. A small JSON blob costs nothing to hold.\n */\nconst REVOKE_DELAY_MS = 40_000;\n\nexport function downloadJSONFile<T>(data: T, filename: string): void {\n  const base = filename.trim() || \"download\";\n  const name = base.toLowerCase().endsWith(\".json\") ? base : `${base}.json`;\n\n  const blob = new Blob([JSON.stringify(data, null, 2)], {\n    type: \"application/json\",\n  });\n  const url = URL.createObjectURL(blob);\n\n  const anchor = document.createElement(\"a\");\n  anchor.href = url;\n  anchor.download = name;\n  anchor.style.display = \"none\";\n  document.body.appendChild(anchor);\n  anchor.click();\n  anchor.remove();\n\n  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

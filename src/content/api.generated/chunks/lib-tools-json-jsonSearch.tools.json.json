@@ -1,0 +1,155 @@
+{
+  "interfaces": {
+    "SearchOptions": {
+      "file": "lib/tools/json/jsonSearch.tools.json.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "keys",
+          "type": "ReadonlyArray<KeyDefinition<T> | string>",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "matchType",
+          "type": "MatchType",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "sortByScore",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "queries",
+          "type": "ReadonlyArray<string | number | RegExp>",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SearchMatch": {
+      "file": "lib/tools/json/jsonSearch.tools.json.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "unknown",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "score",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SearchResult": {
+      "file": "lib/tools/json/jsonSearch.tools.json.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "T",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "matches",
+          "type": "SearchMatch[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "score",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ResolvedKey": {
+      "file": "lib/tools/json/jsonSearch.tools.json.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "path",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "segments",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "Pre-split once, not once per item per key."
+        },
+        {
+          "name": "weight",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "searchJsonAdvanced": {
+      "file": "lib/tools/json/jsonSearch.tools.json.ts",
+      "description": "`T extends object`, not `Record<string, unknown>`: interfaces have no index signature and are NOT assignable to Record<string, unknown>, so the old constraint rejected perfectly good `interface` types.",
+      "tags": {}
+    }
+  }
+}

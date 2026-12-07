@@ -1,0 +1,524 @@
+{
+  "interfaces": {
+    "AutocompleteContextValue": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The chosen option's value, or `\"\"`."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The chosen option's label, or `\"\"`."
+        },
+        {
+          "name": "display",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "What the input shows: what you're typing, else the chosen option's label."
+        },
+        {
+          "name": "isEmpty",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "hidden",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "There is nothing to show: no results and nothing typed."
+        },
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "The suggestion list is on screen."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "openOnFocus",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "contentId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "rootRef",
+          "type": "RefObject<HTMLDivElement | null>",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "inputRef",
+          "type": "RefObject<HTMLInputElement | null>",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "contentRef",
+          "type": "RefObject<HTMLDivElement | null>",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setOpen",
+          "type": "(open: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "setActive",
+          "type": "(option: HTMLElement | null, scroll?: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": "Highlight an option. Focus never leaves the input; this is `aria-activedescendant`. The option is scrolled into view unless `scroll` is `false` (what a pointer hover uses: hovering a half-visible option must not make the list jump under the pointer)."
+        },
+        {
+          "name": "moveActive",
+          "type": "(direction: 1 | -1) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "selectActive",
+          "type": "() => boolean",
+          "required": true,
+          "default": null,
+          "description": "Choose the highlighted option. Returns false if none is highlighted."
+        },
+        {
+          "name": "change",
+          "type": "(text: string) => void",
+          "required": true,
+          "default": null,
+          "description": "The user typed. Clears the current selection."
+        },
+        {
+          "name": "select",
+          "type": "(value: string, label: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "clear",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "SelectionOptions": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string, label: string) => void",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "Selection": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Label of `value`; `\"\"` when nothing is chosen."
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Bumps on every pick and clear. An input's half-typed text belongs to one version, so a pick made in another input discards it."
+        },
+        {
+          "name": "choose",
+          "type": "(value: string, label: string) => number",
+          "required": true,
+          "default": null,
+          "description": "Returns the new version."
+        },
+        {
+          "name": "clear",
+          "type": "() => number",
+          "required": true,
+          "default": null,
+          "description": "Returns the new version."
+        },
+        {
+          "name": "unselect",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "The user started editing: forget the choice, keep the version."
+        }
+      ]
+    },
+    "AutocompleteSyncProps": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Controlled chosen value for the whole group. `\"\"` for none."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "Initial value when uncontrolled."
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Label of `value`. Needed when `value` is set before anything is picked."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string, label: string) => void",
+          "required": false,
+          "default": null,
+          "description": "Called with the chosen value and its label, or `\"\"` and `\"\"` when it is cleared or edited."
+        }
+      ]
+    },
+    "AutocompleteProps": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"defaultValue\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Controlled value of the chosen option. `\"\"` for none. (Inside an <AutocompleteSync>, `value`, `defaultValue`, `valueLabel` and `onValueChange` belong on the sync instead.)"
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "\"\"",
+          "description": "Initial value when uncontrolled."
+        },
+        {
+          "name": "valueLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The label of `value`, shown in the input. Needed whenever `value` is set before the user picks anything (`defaultValue`, or a controlled `value` you load from elsewhere). After a pick, the picked label is used. Ignored inside an <AutocompleteSync>: set it there."
+        },
+        {
+          "name": "isEmpty",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Your search found nothing. The list then shows `emptyState`, and is hidden entirely until the user has typed something. You do the filtering (client-side or a request); this only reports it."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string, label: string) => void",
+          "required": false,
+          "default": null,
+          "description": "Called with the chosen value and its label, or `\"\"` and `\"\"` when the user edits or clears the selection. Keep the pair in state and pass them back as `value` and `valueLabel` to control the component."
+        },
+        {
+          "name": "onQueryChange",
+          "type": "(query: string) => void",
+          "required": false,
+          "default": null,
+          "description": "Called with the text in the input as the user types, and with `\"\"` after a pick or clear. Filter here."
+        },
+        {
+          "name": "keepInputOnSelect",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "After a pick, keep the chosen label in the input (a field). Off, the input empties (a search box that adds things)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Controlled open state of the suggestion list."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Initial open state when uncontrolled."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "openOnFocus",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Open the list when the input receives focus."
+        }
+      ]
+    },
+    "AutocompleteInputProps": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit< ComponentProps<\"input\">, \"value\" | \"defaultValue\" | \"onChange\" | \"disabled\" >"
+      ],
+      "native": "input",
+      "props": []
+    },
+    "AutocompleteClearProps": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": []
+    },
+    "AutocompleteContentProps": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"popover\" | \"id\" | \"role\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "emptyState",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\"No results found\"",
+          "description": "Shown while `isEmpty` is true and the user has typed something."
+        },
+        {
+          "name": "side",
+          "type": "Side",
+          "required": false,
+          "default": "\"bottom\"",
+          "description": "Side of the root to open on. Flips if it doesn't fit."
+        },
+        {
+          "name": "align",
+          "type": "Align",
+          "required": false,
+          "default": "\"start\"",
+          "description": ""
+        },
+        {
+          "name": "sideOffset",
+          "type": "number",
+          "required": false,
+          "default": "4",
+          "description": "Gap between the root and the list, in px."
+        },
+        {
+          "name": "collisionPadding",
+          "type": "number",
+          "required": false,
+          "default": "8",
+          "description": "Minimum distance kept from the viewport edges, in px."
+        }
+      ]
+    },
+    "AutocompleteItemProps": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"onSelect\" | \"role\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "What `onValueChange` receives."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "What the input shows after this option is chosen. Defaults to the option's text content."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Can't be chosen or highlighted."
+        },
+        {
+          "name": "onSelect",
+          "type": "(value: string) => void",
+          "required": false,
+          "default": null,
+          "description": "Runs after the option is chosen."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Render your own element (e.g. a <Link>) instead of a <div>."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useAutocomplete": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "Read and control the nearest <Autocomplete> from anywhere inside it.",
+      "tags": {}
+    },
+    "useSelection": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "AutocompleteSync": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "Makes every <Autocomplete> inside it share one chosen value. Pick an option in one and all of them show it; clear or edit one and all of them empty. It renders no element, so put it anywhere. Each group is independent: any number of <AutocompleteSync>s on a page never see each other, and an <Autocomplete> outside of every one stays on its own. Inside a group, set `value`, `defaultValue`, `valueLabel` and `onValueChange` here, not on the <Autocomplete>s (they are ignored there). The text typed into an input, `isEmpty`, `onQueryChange`, `disabled` and the open list stay per input, so each one can filter its own results.",
+      "tags": {
+        "example": "<AutocompleteSync onValueChange={(city) => save(city)}> <CityPicker /> // each renders an <Autocomplete> with its own list <CityPicker /> <CityPicker /> </AutocompleteSync>"
+      }
+    },
+    "Autocomplete": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "A text input with a list of suggestions. Focus stays in the input while you arrow through the options (`aria-activedescendant`), so typing never stops. The list renders in the browser's top layer via the Popover API: no portal and no z-index, and it works inside a <Dialog>. It is as wide as the root element, which is also what it is positioned against, so wrap the input and its clear button in this component. Keys: ArrowDown/ArrowUp move (wrapping) and open the list, Enter chooses the highlighted option, Escape closes it, Tab closes it and moves on. Unstyled, apart from what placing the list needs. Style hooks: `data-slot` (`autocomplete` on this element, `autocomplete-input`, `autocomplete-clear`, `autocomplete-content`, `autocomplete-empty`, `autocomplete-item`), `data-state=\"open|closed\"` and `data-disabled` here.",
+      "tags": {
+        "example": "<Autocomplete onQueryChange={setQuery} onValueChange={setCity} isEmpty={results.length === 0} > <AutocompleteInput placeholder=\"Search cities\" /> <AutocompleteClear /> <AutocompleteContent aria-label=\"Cities\"> {results.map((city) => ( <AutocompleteItem key={city.id} value={city.id}> {city.name} </AutocompleteItem> ))} </AutocompleteContent> </Autocomplete> To keep several of these showing the same choice, wrap them in an <AutocompleteSync>."
+      }
+    },
+    "AutocompleteInput": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "The text field. It is the combobox: it keeps focus the whole time and points at the highlighted option with `aria-activedescendant`.",
+      "tags": {}
+    },
+    "AutocompleteClear": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "Empties the input and the selection, and returns focus to the input. Renders nothing while the input is empty. Give it an `aria-label` if you replace the default \"×\" with an icon (default: \"Clear\").",
+      "tags": {}
+    },
+    "AutocompleteContent": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "The suggestion list. It is exactly as wide as the root (override with a width class), and only mounts its children while it is showing. Give it an accessible name with `aria-label`. Unstyled. Style hooks: `data-slot=\"autocomplete-content\"` (and `autocomplete-empty` for the empty state), `data-state=\"open|closed\"` and `data-side`, plus the CSS variables `--anchor-width`, `--available-height` and `--available-width`. It never grows past the space available; set `--content-max-height` to cap it lower.",
+      "tags": {}
+    },
+    "AutocompleteItem": {
+      "file": "components/ui/autocomplete/autocomplete.components.tsx",
+      "description": "One suggestion. Style the highlighted one with `data-active:` and the chosen one with `data-[selected=true]:`. Style hook: `data-slot=\"autocomplete-item\"`.",
+      "tags": {
+        "example": "<AutocompleteItem value=\"lon\">London</AutocompleteItem> <AutocompleteItem value=\"par\" label=\"Paris, FR\"> Paris <span className=\"text-zinc-500\">France</span> </AutocompleteItem>"
+      }
+    }
+  }
+}

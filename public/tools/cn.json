@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cn",
+  "dependencies": [
+    "clsx",
+    "tailwind-merge"
+  ],
+  "files": [
+    {
+      "path": "src/lib/tools/cn.tools.ts",
+      "content": "// @docs-page\nimport { clsx, type ClassValue } from \"clsx\";\nimport { twMerge } from \"tailwind-merge\";\n\n/**\n * Joins class names, then resolves conflicts between Tailwind classes: the\n * last one that sets a property wins. It is how every component lets a\n * `className` you pass replace the default that sets the same thing.\n *\n * Takes anything `clsx` does: strings, arrays, and objects whose keys are\n * classes and whose values say whether to include them. Falsy values are skipped.\n *\n * @example\n * cn(\"px-2 py-1\", active && \"bg-blue-500\", { \"opacity-50\": disabled }, className);\n * cn(\"p-2\", \"p-4\"); // \"p-4\"\n */\nexport function cn(...inputs: ClassValue[]) {\n    return twMerge(clsx(inputs));\n}\n",
+      "type": "registry:lib"
+    }
+  ],
+  "type": "registry:lib"
+}

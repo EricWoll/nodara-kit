@@ -1,0 +1,10 @@
+{
+  "interfaces": {},
+  "components": {
+    "getItems": {
+      "file": "lib/tools/react/getKeyboardNavigateAble.tools.react.ts",
+      "description": "Returns all enabled, keyboard-navigable item elements inside a container.",
+      "tags": {}
+    }
+  }
+}

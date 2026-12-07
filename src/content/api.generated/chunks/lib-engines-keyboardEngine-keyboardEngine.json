@@ -1,0 +1,930 @@
+{
+  "interfaces": {
+    "Entry": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "command",
+          "type": "Command",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "steps",
+          "type": "readonly KeyStep[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "written",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "node",
+          "type": "TrieNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "phase",
+          "type": "Phase",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "typesSafely",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "What \"undefined\" means for `allowInInputs`, worked out once."
+        }
+      ]
+    },
+    "ShortcutInvocation": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "What a handler is told about the call.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The shortcut's `id`."
+        },
+        {
+          "name": "binding",
+          "type": "string | undefined",
+          "required": true,
+          "default": null,
+          "description": "The binding that was pressed, as it was written. For `run`, the first of the shortcut's bindings."
+        },
+        {
+          "name": "trigger",
+          "type": "ShortcutTrigger",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "engine",
+          "type": "KeyboardEngine",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ShortcutDefinition": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "What names the shortcut: to run it, to list it, to rebind it. Shortcuts that are not alike should not share one. Several that do (the same panel opened twice) are all rebound together, and the newest that applies wins."
+        },
+        {
+          "name": "binding",
+          "type": "string | readonly string[]",
+          "required": false,
+          "default": null,
+          "description": "The keys: `\"mod+k\"`, `\"g i\"`, or a list of them for alternatives (`[\"mod+k\", \"ctrl+p\"]`). None is fine: a command to find, run or bind later."
+        },
+        {
+          "name": "chord",
+          "type": "readonly KeyStepSpec[]",
+          "required": false,
+          "default": null,
+          "description": "The keys as steps, for code that builds them: `[{ key: \"g\" }, { key: \"d\", alt: true }]` is `\"g alt+d\"`."
+        },
+        {
+          "name": "handler",
+          "type": "ShortcutHandler",
+          "required": true,
+          "default": null,
+          "description": "What to do."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "A name for people, in a palette or a help list."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "A longer one."
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "A heading for a list of shortcuts to be grouped under."
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "default": "\"global\"",
+          "description": "The scope it belongs to. A scope is on only while something has activated it (`pushScope`), and the one activated last is asked first. Without one, the shortcut is global: on whenever nothing blocks it."
+        },
+        {
+          "name": "always",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Works through an exclusive scope (a modal) that blocks everything beneath it: a help key, a way out."
+        },
+        {
+          "name": "when",
+          "type": "ShortcutWhen",
+          "required": false,
+          "default": null,
+          "description": "The condition under which it applies. Read when a key is pressed that could trigger it, never before."
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Turned off while `false`, but still known: it is listed, as unavailable."
+        },
+        {
+          "name": "within",
+          "type": "ShortcutWithin",
+          "required": false,
+          "default": null,
+          "description": "Applies only while focus is inside this element."
+        },
+        {
+          "name": "on",
+          "type": "\"keydown\" | \"keyup\"",
+          "required": false,
+          "default": "\"keydown\"",
+          "description": "The key going down, or coming up. Only a single chord can be `\"keyup\"`."
+        },
+        {
+          "name": "repeat",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Fires again while the key is held. A held key is one press unless this says otherwise."
+        },
+        {
+          "name": "allowInInputs",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Applies while typing in a field. `undefined` is \"when it can't be typing\": chords with Control, Command (but not the ones a field uses itself: select, copy, paste, undo), Escape, function keys, and on a non-Mac, Alt. `true` is always, `false` is never."
+        },
+        {
+          "name": "preventDefault",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Stop the browser's own action when the handler ran."
+        },
+        {
+          "name": "stopPropagation",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stop the event from reaching anything else."
+        },
+        {
+          "name": "priority",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "The higher the sooner, among shortcuts of the same scope with the same binding."
+        },
+        {
+          "name": "timeout",
+          "type": "number",
+          "required": false,
+          "default": "the engine's `sequenceTimeout`",
+          "description": "How long a sequence waits for its next key, in milliseconds."
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "What loaded it, set by `engine.load(source, …)`. `unload(source)` takes them all out."
+        }
+      ]
+    },
+    "Registration": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "A registered shortcut. Call it to take the shortcut out.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The id it was registered under."
+        },
+        {
+          "name": "update",
+          "type": "(live: ShortcutLive) => void",
+          "required": true,
+          "default": null,
+          "description": "Change what doesn't move it in the keymap (`handler`, `when`, `enabled`, `title`, …). Where it is bound stays."
+        }
+      ]
+    },
+    "ContextRegistration": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "What an activated context is. Call it to deactivate.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "update",
+          "type": "(values: Readonly<Record<string, ContextValue>>) => void",
+          "required": true,
+          "default": null,
+          "description": "Change the values this set, keeping its place among the others that set the same keys."
+        }
+      ]
+    },
+    "CommandInfo": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "group",
+          "type": "string | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "string | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "bindings",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "The bindings in force now, as written: the user's, if they changed them."
+        },
+        {
+          "name": "display",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "The same, as a person reads them (`⌘K`, `Ctrl+K`)."
+        },
+        {
+          "name": "defaultBindings",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "What the code gave it."
+        },
+        {
+          "name": "overridden",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "The user gave it other keys (or none)."
+        },
+        {
+          "name": "available",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "It could run now: enabled, its scope active and not blocked, its `when` true. (Focus and typing are decided by the key.)"
+        }
+      ]
+    },
+    "ListOptions": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "available",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Only those that can run now (`true`) or only those that can't (`false`)."
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "group",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "PendingOption": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The next key, as a binding (`\"i\"`, `\"mod+c\"`)."
+        },
+        {
+          "name": "id",
+          "type": "string | undefined",
+          "required": true,
+          "default": null,
+          "description": "The shortcut it would run. `undefined` when it only goes on to more keys."
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "more",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "There are keys after it."
+        }
+      ]
+    },
+    "PendingState": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "A sequence that has begun.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "keys",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "The chords pressed so far, as bindings."
+        },
+        {
+          "name": "options",
+          "type": "readonly PendingOption[]",
+          "required": true,
+          "default": null,
+          "description": "What can come next, and what each would do."
+        }
+      ]
+    },
+    "KeyConflict": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The binding, in the engine's one spelling."
+        },
+        {
+          "name": "kind",
+          "type": "\"same\" | \"prefix\"",
+          "required": true,
+          "default": null,
+          "description": "`\"same\"`: two commands of one scope have these exact keys (a scope over the global one is shadowing, not a conflict). `\"prefix\"`: one's keys are the start of another's, so it fires only after a wait."
+        },
+        {
+          "name": "ids",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "KeyboardEngineOptions": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "target",
+          "type": "EventTarget | null",
+          "required": false,
+          "default": "window (none on a server)",
+          "description": "What to listen to. The engine listens only while something is registered, and with one listener however many shortcuts there are. `null` listens to nothing: feed it with `dispatch`."
+        },
+        {
+          "name": "platform",
+          "type": "KeyboardPlatform",
+          "required": false,
+          "default": "this browser's",
+          "description": "Which keyboard's habits `mod` and the printed keys follow."
+        },
+        {
+          "name": "sequenceTimeout",
+          "type": "number",
+          "required": false,
+          "default": "1000",
+          "description": "How long a sequence waits for its next key, in milliseconds."
+        },
+        {
+          "name": "capture",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Listen in the capture phase: before the page's own handlers, and so before anything can stop them."
+        },
+        {
+          "name": "respectDefaultPrevented",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Leave alone a key that something has already handled (`event.defaultPrevented`): a menu that took Escape."
+        },
+        {
+          "name": "layout",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Ask the browser for the layout of this keyboard (where it can say), so that keys that the modifier changed are found by what they are."
+        }
+      ]
+    },
+    "KeyboardEngine": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "platform",
+          "type": "KeyboardPlatform",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "sequenceTimeout",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "The default for how long a sequence waits."
+        },
+        {
+          "name": "layout",
+          "type": "ReadonlyMap<string, string> | null",
+          "required": true,
+          "default": null,
+          "description": "The browser's map of this keyboard (`event.code` → what it types), once it has been asked for and said."
+        },
+        {
+          "name": "register",
+          "type": "(definition: ShortcutDefinition) => Registration",
+          "required": true,
+          "default": null,
+          "description": "Add a shortcut. Returns what takes it out again. A binding that can't be read throws `KeyBindingError`."
+        },
+        {
+          "name": "load",
+          "type": "(source: string, definitions: readonly ShortcutDefinition[]) => () => void",
+          "required": true,
+          "default": null,
+          "description": "Add shortcuts that belong together, named `source`. Returns what takes them all out."
+        },
+        {
+          "name": "unload",
+          "type": "(source: string) => number",
+          "required": true,
+          "default": null,
+          "description": "Take out everything that was loaded under `source`. Returns how many."
+        },
+        {
+          "name": "run",
+          "type": "(id: string, event?: KeyboardEvent) => boolean",
+          "required": true,
+          "default": null,
+          "description": "Run a command as if its key was pressed (but not asking where focus is). Returns whether one took it."
+        },
+        {
+          "name": "list",
+          "type": "(options?: ListOptions) => CommandInfo[]",
+          "required": true,
+          "default": null,
+          "description": "The shortcuts, one per id, in the order they were first registered."
+        },
+        {
+          "name": "get",
+          "type": "(id: string) => CommandInfo | undefined",
+          "required": true,
+          "default": null,
+          "description": "One command, or `undefined`."
+        },
+        {
+          "name": "find",
+          "type": "(binding: string) => CommandInfo[]",
+          "required": true,
+          "default": null,
+          "description": "Which commands have exactly these keys."
+        },
+        {
+          "name": "conflicts",
+          "type": "() => KeyConflict[]",
+          "required": true,
+          "default": null,
+          "description": "Bindings that two commands share, or that one starts the other with."
+        },
+        {
+          "name": "pushScope",
+          "type": "(name: string, options?: { exclusive?: boolean }) => () => void",
+          "required": true,
+          "default": null,
+          "description": "Turn a scope on. The latest is asked first; with `exclusive`, none below it is asked at all. Returns what turns it off."
+        },
+        {
+          "name": "scopes",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": "The scopes that are on, the first on first."
+        },
+        {
+          "name": "setContext",
+          "type": "(values: Readonly<Record<string, ContextValue>>) => ContextRegistration",
+          "required": true,
+          "default": null,
+          "description": "Say what is true, for `when` to read. Several can set a key, and the latest wins until it is deactivated."
+        },
+        {
+          "name": "getContext",
+          "type": "(key: string) => ContextValue",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "override",
+          "type": "(id: string, binding: KeymapOverride) => void",
+          "required": true,
+          "default": null,
+          "description": "Give a command other keys (or none), whoever registered it. `null` puts the default back."
+        },
+        {
+          "name": "setOverrides",
+          "type": "(overrides: Readonly<Record<string, KeymapOverride>>) => void",
+          "required": true,
+          "default": null,
+          "description": "Replace all the user's changes at once, from what `getOverrides` gave. A binding that can't be read is reported and skipped."
+        },
+        {
+          "name": "getOverrides",
+          "type": "() => KeymapOverrides",
+          "required": true,
+          "default": null,
+          "description": "The user's changes, as data."
+        },
+        {
+          "name": "pending",
+          "type": "PendingState | null",
+          "required": true,
+          "default": null,
+          "description": "A sequence that has begun and is waiting for its next key."
+        },
+        {
+          "name": "subscribePending",
+          "type": "(listener: () => void) => () => void",
+          "required": true,
+          "default": null,
+          "description": "Hears when a sequence begins, goes on or ends. Costs nothing while no sequence is pending."
+        },
+        {
+          "name": "getVersion",
+          "type": "() => number",
+          "required": true,
+          "default": null,
+          "description": "A number that changes whenever the keymap, the scopes, the context or the user's changes do."
+        },
+        {
+          "name": "subscribe",
+          "type": "(listener: () => void) => () => void",
+          "required": true,
+          "default": null,
+          "description": "Hears when `getVersion` changes. Called once for a burst of changes, not for each."
+        },
+        {
+          "name": "trackHeld",
+          "type": "() => () => void",
+          "required": true,
+          "default": null,
+          "description": "Start keeping track of which keys are down. Returns what stops it. It listens only while someone asks."
+        },
+        {
+          "name": "isHeld",
+          "type": "(key: string) => boolean",
+          "required": true,
+          "default": null,
+          "description": "Whether a key is down (`\"shift\"`, `\"k\"`, `\"KeyK\"`, `\"mod\"`). Only knows while `trackHeld` is on."
+        },
+        {
+          "name": "subscribeHeld",
+          "type": "(listener: () => void) => () => void",
+          "required": true,
+          "default": null,
+          "description": "Hears when a key goes down or up while `trackHeld` is on."
+        },
+        {
+          "name": "suspend",
+          "type": "() => () => void",
+          "required": true,
+          "default": null,
+          "description": "Stop answering keys (a recorder is listening; an editor has taken over). Returns what resumes. It nests."
+        },
+        {
+          "name": "dispatch",
+          "type": "(event: KeyboardEvent) => boolean",
+          "required": true,
+          "default": null,
+          "description": "Give it a key event of your own: from an iframe, a test. Returns whether it was handled."
+        },
+        {
+          "name": "destroy",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Stop listening and forget everything."
+        }
+      ]
+    },
+    "TrieNode": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The `stepId` that led here from the parent."
+        },
+        {
+          "name": "parent",
+          "type": "TrieNode | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "children",
+          "type": "Map<string, TrieNode> | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "entries",
+          "type": "Entry[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "How many entries are here and below. 0 means the node is gone."
+        },
+        {
+          "name": "dead",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "wait",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "The longest wait that anything below asks for, or -1 until it is worked out. Anything that changes what is below clears it."
+        }
+      ]
+    },
+    "Command": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "def",
+          "type": "ShortcutDefinition",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "defaults",
+          "type": "readonly string[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "entries",
+          "type": "Entry[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "seq",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "when",
+          "type": "WhenFunction | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "repeating",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "removed",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "EventState": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "event",
+          "type": "KeyboardEvent",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "path",
+          "type": "readonly EventTarget[] | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "editable",
+          "type": "boolean | null",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "keyboard",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "liveFields": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "The part of a definition that `update` takes, every field of it named, so that one left out is cleared rather than kept.",
+      "tags": {}
+    },
+    "definitionBindings": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "The bindings of a definition as the texts they are written in: `binding`, and `chord` as text.",
+      "tags": {}
+    },
+    "isEditableTarget": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "Whether a key pressed on this target is typing: a text field, a textarea, anything `contenteditable`, or what says it is one (`role=textbox`, `searchbox`, `combobox`). A checkbox, a button or a slider is not: a bare key on one of those is free to be a shortcut.",
+      "tags": {}
+    },
+    "createKeyboardEngine": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "A keyboard engine: one listener, a tree of everything that is bound, and rules for which binding is live. What it costs is what the key costs, never what the keymap does. A key press is looked up in a tree of steps (a few map lookups, however many shortcuts there are), a key that nothing starts with is turned away before anything is allocated, and the engine listens at all only while something is registered. What is live is decided when the key is pressed, from what is true then: the scopes that are on (the latest first, a modal's exclusive scope shutting out what lies beneath), the context that `when` reads, whether focus is inside the `within` element, whether the key would be typing. Shortcuts come and go with the components that register them, and are loaded and unloaded in groups.",
+      "tags": {
+        "example": "const engine = createKeyboardEngine(); const off = engine.register({ id: \"palette.open\", title: \"Open the command palette\", binding: [\"mod+k\", \"mod+shift+p\"], handler: () => openPalette(), }); engine.register({ id: \"go.inbox\", binding: \"g i\", when: \"signedIn\", handler: () => goTo(\"/inbox\") });"
+      }
+    },
+    "getKeyboardEngine": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "The engine that listens to a target, the same one for everyone who asks: the window by default. Hooks that find no provider use it, so that shortcuts from anywhere in an app share one listener and one keymap. With no window (a server) it is an engine that listens to nothing.",
+      "tags": {}
+    },
+    "persistKeymap": {
+      "file": "lib/engines/keyboardEngine/keyboardEngine.ts",
+      "description": "Keeps the user's keymap changes in a `Storage` (the browser's `localStorage`): loads them now, and saves them whenever they change. Returns what stops it. A storage that throws (private mode, full, blocked) is left alone.",
+      "tags": {
+        "example": "persistKeymap(engine, \"my-app.keymap\");"
+      }
+    }
+  }
+}

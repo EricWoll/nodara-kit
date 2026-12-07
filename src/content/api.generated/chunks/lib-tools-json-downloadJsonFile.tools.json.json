@@ -1,0 +1,10 @@
+{
+  "interfaces": {},
+  "components": {
+    "downloadJSONFile": {
+      "file": "lib/tools/json/downloadJsonFile.tools.json.ts",
+      "description": "",
+      "tags": {}
+    }
+  }
+}

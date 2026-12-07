@@ -1,0 +1,15 @@
+{
+  "interfaces": {},
+  "components": {
+    "reportError": {
+      "file": "lib/tools/reportError.tools.ts",
+      "description": "Surfaces an error without throwing it: it reaches `window.onerror` (and the console) like any uncaught error, but the code that caught it carries on.",
+      "tags": {}
+    },
+    "callSafely": {
+      "file": "lib/tools/reportError.tools.ts",
+      "description": "Calls a callback the developer passed in. If it throws, the error is reported and the caller's own bookkeeping (releasing a drag, notifying the other listeners) still runs.",
+      "tags": {}
+    }
+  }
+}

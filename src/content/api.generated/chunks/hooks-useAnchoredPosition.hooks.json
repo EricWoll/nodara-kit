@@ -1,0 +1,77 @@
+{
+  "interfaces": {
+    "UseAnchoredPositionOptions": {
+      "file": "hooks/useAnchoredPosition.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Attach observers and position the element. Pass your open state."
+        },
+        {
+          "name": "side",
+          "type": "Side",
+          "required": false,
+          "default": "\"bottom\"",
+          "description": "Side of the anchor to place the element on. Flips if it doesn't fit."
+        },
+        {
+          "name": "align",
+          "type": "Align",
+          "required": false,
+          "default": "\"start\"",
+          "description": "Alignment along the anchor's edge."
+        },
+        {
+          "name": "sideOffset",
+          "type": "number",
+          "required": false,
+          "default": "8",
+          "description": "Distance between anchor and element, in px."
+        },
+        {
+          "name": "collisionPadding",
+          "type": "number",
+          "required": false,
+          "default": "8",
+          "description": "Minimum distance kept from the viewport edges, in px."
+        },
+        {
+          "name": "edgeRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": false,
+          "default": null,
+          "description": "For a popup whose anchor sits *inside* another box, such as a submenu opened from an item of its parent menu: that box. The popup is placed against its edge instead of the anchor's, so it never overlaps it (the anchor is inset by the box's border and padding)."
+        },
+        {
+          "name": "alignContent",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shift the popup along the edge by its own border and padding, so its first row lines up with the anchor instead of its outer box doing so. Meant for menus."
+        },
+        {
+          "name": "onAnchorHidden",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the anchor has scrolled completely out of the viewport."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useAnchoredPosition": {
+      "file": "hooks/useAnchoredPosition.hooks.ts",
+      "description": "Positions `floatingRef` next to `anchorRef` using `position: fixed` coordinates, so the element must be `fixed` or in the top layer (a shown `popover` or `<dialog>`). It flips to the opposite side when the preferred side is too small, shifts along the edge to stay on screen, and exposes the room left as CSS custom properties so your own `max-height` can use them: - `--anchor-width` width of the anchor - `--available-height` usable height on the chosen side - `--available-width` usable width on the chosen side It also sets `data-side` to the side it settled on. Updates are coalesced to one per animation frame and run on resize, scroll (any scroller), and size changes of either element.",
+      "tags": {
+        "example": "useAnchoredPosition(triggerRef, contentRef, { enabled: open, side: \"bottom\" });"
+      }
+    }
+  }
+}

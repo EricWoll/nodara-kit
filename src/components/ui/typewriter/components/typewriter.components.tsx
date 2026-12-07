@@ -1,3 +1,4 @@
+// @docs-page
 "use client";
 
 import React from "react";
@@ -12,6 +13,9 @@ type TypewriterProps = React.HTMLAttributes<HTMLParagraphElement> & {
 
 /**
  * Typewriter text animation component.
+ *
+ * Unstyled: a plain `<p>`. Style hooks: `data-slot="typewriter"`, `data-running`, `data-complete`, `data-reversing`
+ * and `data-is-paused`.
  *
  * @param {string} text - The text to animate
  * @param {Omit<UseTypewriterOptions, 'text'>} options - Typewriter animation options
@@ -39,6 +43,7 @@ function Typewriter({ text, options, ...props }: TypewriterProps) {
 
     return (
         <p
+            data-slot="typewriter"
             data-is-paused={typewriter.isPaused}
             data-running={!typewriter.isPaused && !typewriter.isComplete}
             data-reversing={typewriter.isReversing}

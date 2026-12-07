@@ -1,0 +1,44 @@
+{
+  "interfaces": {
+    "ProgressProps": {
+      "file": "components/ui/progress/progress.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"role\" | \"children\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "number | null",
+          "required": false,
+          "default": null,
+          "description": "How much is done, from 0 to `max`. Out-of-range values are clamped. Leave it out (or pass `null`) while you don't know yet: the bar then pulses, and screen readers announce \"busy\" instead of a number."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "description": "The value that means \"finished\"."
+        },
+        {
+          "name": "indicatorClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Classes for the filled part (colour, rounding, transition)."
+        }
+      ]
+    }
+  },
+  "components": {
+    "Progress": {
+      "file": "components/ui/progress/progress.components.tsx",
+      "description": "A progress bar. `className` styles the track, `indicatorClassName` the fill. Unstyled: give the track a height and both a colour. Give it an accessible name with `aria-label` or `aria-labelledby`, and `aria-valuetext` if \"40\" is not what a person should hear (\"3 of 8 files\"). The fill is moved with `transform`, not by animating `width`, so updating it many times a second doesn't trigger layout. It fills from the right in right-to-left layouts. Style hooks: `data-slot` (`progress` for the track, `progress-indicator` for the fill) and `data-state=\"indeterminate|loading|complete\"` on the track (the fill has it while indeterminate). The fill's `--offset` (percent short of full) is set inline.",
+      "tags": {
+        "example": "// Waiting for the server to say how far along it is <Progress aria-label=\"Importing\" />"
+      }
+    }
+  }
+}

@@ -1,19 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "challenges",
-  "homepage": "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev",
+  "homepage": "http://localhost:5000",
   "items": [
     {
       "name": "accordion",
       "type": "registry:ui",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/collapseAble.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/itemsToRender.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/isElement.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/composeEventHandler.json"
+        "http://localhost:5000/components/collapsible.json",
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/tools/merge-refs.json"
       ],
       "files": [
         {
@@ -26,9 +23,14 @@
       "name": "autocomplete",
       "type": "registry:ui",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/dropdown.json"
+        "http://localhost:5000/components/dropdown.json",
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-anchored-position.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/hooks/use-outside-press.json",
+        "http://localhost:5000/hooks/use-popover-visibility.json",
+        "http://localhost:5000/tools/cn.json",
+        "http://localhost:5000/tools/merge-refs.json"
       ],
       "files": [
         {
@@ -38,21 +40,50 @@
       ]
     },
     {
-      "name": "collapseAble",
+      "name": "breadcrumb",
       "type": "registry:ui",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/createId.json"
+        "http://localhost:5000/components/dropdown.json",
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/tools/cn.json",
+        "http://localhost:5000/tools/merge-refs.json"
       ],
       "files": [
         {
-          "path": "src/components/ui/collapseAble/collapseAble.components.tsx",
+          "path": "src/components/ui/breadcrumb/breadcrumb.components.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "src/components/ui/collapseAble/collapseAble.contexts.tsx",
-          "type": "registry:item"
+          "path": "src/components/ui/breadcrumb/breadcrumb.contexts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/breadcrumb/breadcrumb.hooks.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/breadcrumb/breadcrumb.tools.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/tools/match-media.json",
+        "http://localhost:5000/tools/merge-refs.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/collapsible/collapsible.components.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -60,26 +91,15 @@
       "name": "dialog",
       "type": "registry:ui",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/portal.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useBodyScrollLock.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useKeyboard.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/createId.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/contexts/dismissableLayer.json"
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/hooks/use-modal-dialog.json",
+        "http://localhost:5000/tools/cn.json"
       ],
       "files": [
         {
           "path": "src/components/ui/dialog/dialog.components.tsx",
           "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/dialog/dialog.contexts.tsx",
-          "type": "registry:item"
         }
       ]
     },
@@ -87,9 +107,8 @@
       "name": "drawer",
       "type": "registry:ui",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/portal.json"
+        "http://localhost:5000/hooks/use-modal-dialog.json",
+        "http://localhost:5000/tools/cn.json"
       ],
       "files": [
         {
@@ -102,17 +121,13 @@
       "name": "dropdown",
       "type": "registry:ui",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/portal.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useAutoPosition.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/mergeRefs.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useKeyboard.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/contexts/dismissableLayer.json"
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-anchored-position.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/hooks/use-outside-press.json",
+        "http://localhost:5000/hooks/use-popover-visibility.json",
+        "http://localhost:5000/tools/cn.json",
+        "http://localhost:5000/tools/merge-refs.json"
       ],
       "files": [
         {
@@ -122,14 +137,57 @@
       ]
     },
     {
-      "name": "navigationBar",
+      "name": "file-drop",
       "type": "registry:ui",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/drawer.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useWindowSize.json"
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/hooks/use-file-drop-target.json",
+        "http://localhost:5000/tools/files.json",
+        "http://localhost:5000/tools/merge-refs.json",
+        "http://localhost:5000/tools/report-error.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/fileDrop/fileDrop.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/fileDrop/fileDrop.contexts.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "http://localhost:5000/engines/keyboard-engine.json",
+        "http://localhost:5000/tools/report-error.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/kbd/kbd.components.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "navigation-bar",
+      "type": "registry:ui",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:5000/components/accordion.json",
+        "http://localhost:5000/components/popover.json",
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/hooks/use-media-query.json",
+        "http://localhost:5000/tools/cn.json",
+        "http://localhost:5000/tools/match-media.json",
+        "http://localhost:5000/tools/merge-refs.json",
+        "http://localhost:5000/tools/scroll-lock.json"
       ],
       "files": [
         {
@@ -138,7 +196,7 @@
         },
         {
           "path": "src/components/ui/navigationBar/navigationBar.contexts.tsx",
-          "type": "registry:item"
+          "type": "registry:ui"
         }
       ]
     },
@@ -146,15 +204,13 @@
       "name": "popover",
       "type": "registry:ui",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useAutoPosition.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/portal.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/hooks/useKeyboard.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/contexts/dismissableLayer.json"
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-anchored-position.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/hooks/use-outside-press.json",
+        "http://localhost:5000/hooks/use-popover-visibility.json",
+        "http://localhost:5000/tools/cn.json",
+        "http://localhost:5000/tools/merge-refs.json"
       ],
       "files": [
         {
@@ -164,24 +220,10 @@
       ]
     },
     {
-      "name": "portal",
-      "type": "registry:ui",
-      "files": [
-        {
-          "path": "src/components/ui/portal/portal.components.tsx",
-          "type": "registry:ui"
-        },
-        {
-          "path": "src/components/ui/portal/portal.contexts.tsx",
-          "type": "registry:item"
-        }
-      ]
-    },
-    {
       "name": "progress",
       "type": "registry:ui",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json"
+        "http://localhost:5000/tools/cn.json"
       ],
       "files": [
         {
@@ -191,12 +233,80 @@
       ]
     },
     {
-      "name": "searchbar",
+      "name": "resizable",
       "type": "registry:ui",
-      "dependencies": ["lucide-react"],
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-drag.json",
+        "http://localhost:5000/tools/cn.json",
+        "http://localhost:5000/tools/merge-refs.json",
+        "http://localhost:5000/tools/report-error.json"
+      ],
       "files": [
         {
-          "path": "src/components/ui/searchbar/searchbar.components.tsx",
+          "path": "src/components/ui/resizable/resizable.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/resizable/resizable.contexts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/resizable/resizable.store.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/resizable/resizable.tools.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resize-box",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/hooks/use-drag.json",
+        "http://localhost:5000/tools/cn.json",
+        "http://localhost:5000/tools/merge-refs.json",
+        "http://localhost:5000/tools/report-error.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/resizeBox/resizeBox.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/resizeBox/resizeBox.contexts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/resizeBox/resizeBox.store.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/resizeBox/resizeBox.tools.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "search-bar",
+      "type": "registry:ui",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/tools/merge-refs.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/searchBar/searchBar.components.tsx",
           "type": "registry:ui"
         }
       ]
@@ -205,9 +315,8 @@
       "name": "select",
       "type": "registry:ui",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/components/dropdown.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json"
+        "http://localhost:5000/components/dropdown.json",
+        "http://localhost:5000/hooks/use-controllable-state.json"
       ],
       "files": [
         {
@@ -216,7 +325,54 @@
         },
         {
           "path": "src/components/ui/select/select.contexts.tsx",
-          "type": "registry:item"
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slot",
+      "type": "registry:ui",
+      "registryDependencies": [
+        "http://localhost:5000/tools/cn.json",
+        "http://localhost:5000/tools/merge-refs.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/slot/slot.components.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sortable",
+      "type": "registry:ui",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/tools/cn.json",
+        "http://localhost:5000/tools/drag.json",
+        "http://localhost:5000/tools/merge-refs.json",
+        "http://localhost:5000/tools/report-error.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/sortable/sortable.components.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/sortable/sortable.contexts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/sortable/sortable.store.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/sortable/sortable.tools.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -224,7 +380,10 @@
       "name": "tabs",
       "type": "registry:ui",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/itemsToRender.json"
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/hooks/use-controllable-state.json",
+        "http://localhost:5000/tools/cn.json",
+        "http://localhost:5000/tools/merge-refs.json"
       ],
       "files": [
         {
@@ -234,27 +393,49 @@
       ]
     },
     {
-      "name": "typewriter",
+      "name": "toast",
       "type": "registry:ui",
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/cnTool.json"
+        "http://localhost:5000/components/slot.json",
+        "http://localhost:5000/tools/cn.json"
       ],
       "files": [
         {
-          "path": "src/components/ui/typewriter/components/typewriter.components.tsx",
+          "path": "src/components/ui/toast/toast.components.tsx",
           "type": "registry:ui"
         },
+        {
+          "path": "src/components/ui/toast/toast.contexts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/toast/toast.hooks.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/toast/toast.store.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "typewriter",
+      "type": "registry:ui",
+      "files": [
         {
           "path": "src/components/ui/typewriter/components/animatedCursor.components.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "src/components/ui/typewriter/css/cursorBlink.typeWriter.css",
-          "type": "registry:style"
+          "path": "src/components/ui/typewriter/components/typewriter.components.tsx",
+          "type": "registry:ui"
         },
         {
           "path": "src/components/ui/typewriter/hooks/useTypewriterEffect.hooks.tsx",
-          "type": "registry:hook"
+          "type": "registry:ui"
         }
       ]
     }

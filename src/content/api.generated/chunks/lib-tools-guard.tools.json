@@ -1,0 +1,25 @@
+{
+  "interfaces": {},
+  "components": {
+    "optional": {
+      "file": "lib/tools/guard.tools.ts",
+      "description": "Accepts the value or `undefined`, i.e. a missing key.",
+      "tags": {}
+    },
+    "arrayOf": {
+      "file": "lib/tools/guard.tools.ts",
+      "description": "",
+      "tags": {}
+    },
+    "shape": {
+      "file": "lib/tools/guard.tools.ts",
+      "description": "Object with at least these keys. Extra keys are allowed (and ignored).",
+      "tags": {}
+    },
+    "assertIs": {
+      "file": "lib/tools/guard.tools.ts",
+      "description": "Throws `message` unless `value` passes `guard`. Narrows `value` afterwards.",
+      "tags": {}
+    }
+  }
+}

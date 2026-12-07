@@ -1,0 +1,72 @@
+{
+  "interfaces": {
+    "KbdProps": {
+      "file": "components/ui/kbd/kbd.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"kbd\">, \"children\">"
+      ],
+      "native": "kbd",
+      "props": [
+        {
+          "name": "binding",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The keys to show: `\"mod+shift+k\"`, `\"g i\"`."
+        },
+        {
+          "name": "command",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Show the keys of a command instead, as they are now: the user's, if they changed them. Nothing is shown while it has none."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Which of the command's bindings, when it has several."
+        },
+        {
+          "name": "platform",
+          "type": "KeyboardPlatform",
+          "required": false,
+          "default": "the engine's, which is this browser's",
+          "description": "The keyboard to print for: `⌘K` on a Mac, `Ctrl+K` elsewhere."
+        },
+        {
+          "name": "separator",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\"+\" except on a Mac, where there is none",
+          "description": "Between the keys of a chord."
+        },
+        {
+          "name": "sequenceSeparator",
+          "type": "ReactNode",
+          "required": false,
+          "default": "\" \"",
+          "description": "Between the chords of a sequence."
+        },
+        {
+          "name": "fallback",
+          "type": "ReactNode",
+          "required": false,
+          "default": "nothing",
+          "description": "Shown when there are no keys to show."
+        }
+      ]
+    }
+  },
+  "components": {
+    "Kbd": {
+      "file": "components/ui/kbd/kbd.components.tsx",
+      "description": "A shortcut as it is printed on keys: `⌘⇧K` on a Mac, `Ctrl+Shift+K` elsewhere, `G` then `I`. Give it the `binding`, or the `command` and it shows the keys the command has now, and follows when the user rebinds it. A text that isn't a binding shows the `fallback` and is reported (`reportError`), once. It is unstyled. Each key is a `<kbd>` of its own inside one `<kbd>`, which is how HTML spells a combination (style `kbd` as keycaps, or `[data-key]`). Style hooks: `data-slot` (`kbd`, `kbd-keys`, `kbd-chord`, `kbd-key`, `kbd-separator`, `kbd-spoken`), `data-platform`, `data-binding`, and `data-kind` on each key. A screen reader hears the words (`Command Shift K`), not the symbols. Rendered on a server it shows the non-Mac keys, and corrects itself on the client.",
+      "tags": {
+        "example": "<Kbd binding=\"mod+k\" className=\"rounded border px-1 text-xs\" /> <button>Save <Kbd command=\"file.save\" /></button>"
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "interfaces": {
+    "KeyboardEngineProviderProps": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardProvider.tsx",
+      "description": "",
+      "extends": [
+        "KeyboardEngineOptions"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "engine",
+          "type": "KeyboardEngine",
+          "required": false,
+          "default": null,
+          "description": "An engine you made. Without it, the provider makes one from the options, once."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "KeyboardEngineProvider": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardProvider.tsx",
+      "description": "Gives the shortcuts beneath it an engine of their own, where the shared one on the window is not what you want: another `platform` (to show Mac keys, in a test), a listener on something other than the window, a longer wait for sequences, an app that is one of several on a page. It is optional. Hooks that find no provider use the shared engine, so shortcuts from anywhere in an app reach one keymap. The engine listens only while something is registered, so a provider that unmounts leaves nothing behind.",
+      "tags": {
+        "example": "<KeyboardEngineProvider sequenceTimeout={1500}> <App /> </KeyboardEngineProvider>"
+      }
+    },
+    "useKeyboardEngineContext": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardProvider.tsx",
+      "description": "The engine of the nearest `<KeyboardEngineProvider>`, or the shared one of the window. It is how to reach `list`, `run`, `override` and the rest from a component.",
+      "tags": {
+        "example": "const engine = useKeyboardEngineContext(); <button onClick={() => engine.run(\"palette.open\")}>Commands</button>"
+      }
+    }
+  }
+}

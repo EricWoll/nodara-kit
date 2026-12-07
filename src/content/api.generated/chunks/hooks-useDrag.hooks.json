@@ -1,0 +1,59 @@
+{
+  "interfaces": {
+    "UseDragOptions": {
+      "file": "hooks/useDrag.hooks.ts",
+      "description": "",
+      "extends": [
+        "Omit<DragOptions, \"element\">"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Ignore presses."
+        }
+      ]
+    },
+    "UseDragResult": {
+      "file": "hooks/useDrag.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "props",
+          "type": "{ onPointerDown: (event: PointerEvent<HTMLElement>) => void }",
+          "required": true,
+          "default": null,
+          "description": "Spread onto the element you want to be draggable."
+        },
+        {
+          "name": "isDragging",
+          "type": "() => boolean",
+          "required": true,
+          "default": null,
+          "description": "Whether a drag is under way. Read it from a handler or an effect: it doesn't re-render."
+        },
+        {
+          "name": "cancel",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "End the drag now, as cancelled (`reason: \"stopped\"`)."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useDrag": {
+      "file": "hooks/useDrag.hooks.ts",
+      "description": "Makes any element draggable with a pointer: a mouse, a finger or a pen. The hook is the React side of `startDrag` (`@/lib/tools/drag.tools`), which does the hard part: pointer capture, a guaranteed single `onEnd`, the page lock, Escape to cancel, and callbacks that can throw without breaking anything. The hook never re-renders (nothing is state: `onMove` is yours to apply, to the DOM or to a store, as often as you like), always calls your latest callbacks so closures are never stale, and ends the drag as cancelled if the element unmounts, while your refs are still attached. It does nothing for a press that a handler before it already cancelled (`event.defaultPrevented`). `onStart` can refuse a press by returning `false`. `onEnd` always follows an accepted start, with `cancelled` telling you whether to keep or undo the result. Give the element `touch-action: none` (`touch-none` in Tailwind), or a touch drag will scroll the page instead.",
+      "tags": {
+        "example": "// Next to your own pointer handler: call both. <div onPointerDown={(event) => { track(event); drag.props.onPointerDown(event); }} />"
+      }
+    }
+  }
+}

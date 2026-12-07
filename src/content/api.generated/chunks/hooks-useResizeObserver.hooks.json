@@ -1,0 +1,134 @@
+{
+  "interfaces": {
+    "ElementSize": {
+      "file": "hooks/useResizeObserver.hooks.ts",
+      "description": "Width and height of an element, in CSS px.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "width",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "Pool": {
+      "file": "hooks/useResizeObserver.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "observer",
+          "type": "ResizeObserver",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "listeners",
+          "type": "Map<Element, Set<Listener>>",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "UseResizeObserverOptions": {
+      "file": "hooks/useResizeObserver.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "box",
+          "type": "ObservedBox",
+          "required": false,
+          "default": "\"content-box\"",
+          "description": "Which box to watch. `\"content-box\"` is the room inside padding; `\"border-box\"` includes padding and border."
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Pause observing without unmounting."
+        }
+      ]
+    },
+    "UseElementSizeOptions": {
+      "file": "hooks/useResizeObserver.hooks.ts",
+      "description": "",
+      "extends": [
+        "UseResizeObserverOptions"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "axis",
+          "type": "\"both\" | \"width\" | \"height\"",
+          "required": false,
+          "default": "\"both\"",
+          "description": "Which dimension to re-render for. `\"width\"` ignores height-only changes (and the other way round), which matters when an element grows with its content."
+        },
+        {
+          "name": "round",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Round to whole pixels, so sub-pixel layout noise does not re-render."
+        },
+        {
+          "name": "initial",
+          "type": "ElementSize",
+          "required": false,
+          "default": "{ width: 0, height: 0 }",
+          "description": "What to report before the element is measured (on the server)."
+        }
+      ]
+    },
+    "UseElementSizeResult": {
+      "file": "hooks/useResizeObserver.hooks.ts",
+      "description": "",
+      "extends": [
+        "ElementSize"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "ref",
+          "type": "RefCallback<Element>",
+          "required": true,
+          "default": null,
+          "description": "Put it on the element to measure."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useResizeObserver": {
+      "file": "hooks/useResizeObserver.hooks.ts",
+      "description": "Calls `onResize` whenever the element's size changes, and once when it is first measured, without re-rendering anything. Use it for work that is not state: drawing to a canvas, telling a chart to redraw, writing a CSS variable. Every hook shares one `ResizeObserver` per box type, and `onResize` may be a new function on every render: the latest one is always called, so there is nothing to memoize. Sizes are exact (they can be fractional). A vertical writing mode is not handled: width is the inline size. Returns a ref callback. Combine it with other refs using `mergeRefs`.",
+      "tags": {
+        "example": "const ref = useResizeObserver<HTMLCanvasElement>(({ width, height }) => { chart.resize(width, height); }); return <canvas ref={ref} />;"
+      }
+    },
+    "useElementSize": {
+      "file": "hooks/useResizeObserver.hooks.ts",
+      "description": "The size of an element, as state. It is measured before the first paint and then kept current. The component only re-renders when the size (of the watched `axis`) really changes.",
+      "tags": {
+        "example": "const { ref, width } = useElementSize({ axis: \"width\" }); return ( <div ref={ref}> {width < 480 ? <Compact /> : <Full />} </div> );"
+      }
+    }
+  }
+}

@@ -1,0 +1,867 @@
+{
+  "items": {
+    "components/accordion": {
+      "kind": "components",
+      "name": "accordion",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/accordion/accordion.components.tsx"
+      ],
+      "needs": [
+        "components/collapsible",
+        "components/slot",
+        "hooks/use-controllable-state",
+        "tools/merge-refs"
+      ],
+      "npm": []
+    },
+    "components/autocomplete": {
+      "kind": "components",
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/autocomplete/autocomplete.components.tsx"
+      ],
+      "needs": [
+        "components/dropdown",
+        "components/slot",
+        "hooks/use-anchored-position",
+        "hooks/use-controllable-state",
+        "hooks/use-outside-press",
+        "hooks/use-popover-visibility",
+        "tools/cn",
+        "tools/merge-refs"
+      ],
+      "npm": []
+    },
+    "components/breadcrumb": {
+      "kind": "components",
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/breadcrumb/breadcrumb.components.tsx",
+        "components/ui/breadcrumb/breadcrumb.contexts.tsx",
+        "components/ui/breadcrumb/breadcrumb.hooks.ts",
+        "components/ui/breadcrumb/breadcrumb.tools.ts"
+      ],
+      "needs": [
+        "components/dropdown",
+        "components/slot",
+        "hooks/use-controllable-state",
+        "tools/cn",
+        "tools/merge-refs"
+      ],
+      "npm": [
+        "lucide-react"
+      ]
+    },
+    "components/collapsible": {
+      "kind": "components",
+      "name": "collapsible",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/collapsible/collapsible.components.tsx"
+      ],
+      "needs": [
+        "components/slot",
+        "hooks/use-controllable-state",
+        "tools/match-media",
+        "tools/merge-refs"
+      ],
+      "npm": []
+    },
+    "components/dialog": {
+      "kind": "components",
+      "name": "dialog",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/dialog/dialog.components.tsx"
+      ],
+      "needs": [
+        "components/slot",
+        "hooks/use-controllable-state",
+        "hooks/use-modal-dialog",
+        "tools/cn"
+      ],
+      "npm": []
+    },
+    "components/drawer": {
+      "kind": "components",
+      "name": "drawer",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/drawer/drawer.components.tsx"
+      ],
+      "needs": [
+        "hooks/use-modal-dialog",
+        "tools/cn"
+      ],
+      "npm": []
+    },
+    "components/dropdown": {
+      "kind": "components",
+      "name": "dropdown",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/dropdown/dropdown.components.tsx"
+      ],
+      "needs": [
+        "components/slot",
+        "hooks/use-anchored-position",
+        "hooks/use-controllable-state",
+        "hooks/use-outside-press",
+        "hooks/use-popover-visibility",
+        "tools/cn",
+        "tools/merge-refs"
+      ],
+      "npm": []
+    },
+    "components/file-drop": {
+      "kind": "components",
+      "name": "file-drop",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/fileDrop/fileDrop.components.tsx",
+        "components/ui/fileDrop/fileDrop.contexts.tsx"
+      ],
+      "needs": [
+        "components/slot",
+        "hooks/use-controllable-state",
+        "hooks/use-file-drop-target",
+        "tools/files",
+        "tools/merge-refs",
+        "tools/report-error"
+      ],
+      "npm": []
+    },
+    "components/kbd": {
+      "kind": "components",
+      "name": "kbd",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/kbd/kbd.components.tsx"
+      ],
+      "needs": [
+        "engines/keyboard-engine",
+        "tools/report-error"
+      ],
+      "npm": []
+    },
+    "components/navigation-bar": {
+      "kind": "components",
+      "name": "navigation-bar",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/navigationBar/navigationBar.components.tsx",
+        "components/ui/navigationBar/navigationBar.contexts.tsx"
+      ],
+      "needs": [
+        "components/accordion",
+        "components/popover",
+        "components/slot",
+        "hooks/use-controllable-state",
+        "hooks/use-media-query",
+        "tools/cn",
+        "tools/match-media",
+        "tools/merge-refs",
+        "tools/scroll-lock"
+      ],
+      "npm": [
+        "lucide-react"
+      ]
+    },
+    "components/popover": {
+      "kind": "components",
+      "name": "popover",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/popover/popover.components.tsx"
+      ],
+      "needs": [
+        "components/slot",
+        "hooks/use-anchored-position",
+        "hooks/use-controllable-state",
+        "hooks/use-outside-press",
+        "hooks/use-popover-visibility",
+        "tools/cn",
+        "tools/merge-refs"
+      ],
+      "npm": []
+    },
+    "components/progress": {
+      "kind": "components",
+      "name": "progress",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/progress/progress.components.tsx"
+      ],
+      "needs": [
+        "tools/cn"
+      ],
+      "npm": []
+    },
+    "components/resizable": {
+      "kind": "components",
+      "name": "resizable",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/resizable/resizable.components.tsx",
+        "components/ui/resizable/resizable.contexts.tsx",
+        "components/ui/resizable/resizable.store.ts",
+        "components/ui/resizable/resizable.tools.ts"
+      ],
+      "needs": [
+        "components/slot",
+        "hooks/use-drag",
+        "tools/cn",
+        "tools/merge-refs",
+        "tools/report-error"
+      ],
+      "npm": [
+        "lucide-react"
+      ]
+    },
+    "components/resize-box": {
+      "kind": "components",
+      "name": "resize-box",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/resizeBox/resizeBox.components.tsx",
+        "components/ui/resizeBox/resizeBox.contexts.tsx",
+        "components/ui/resizeBox/resizeBox.store.ts",
+        "components/ui/resizeBox/resizeBox.tools.ts"
+      ],
+      "needs": [
+        "components/slot",
+        "hooks/use-controllable-state",
+        "hooks/use-drag",
+        "tools/cn",
+        "tools/merge-refs",
+        "tools/report-error"
+      ],
+      "npm": []
+    },
+    "components/search-bar": {
+      "kind": "components",
+      "name": "search-bar",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/searchBar/searchBar.components.tsx"
+      ],
+      "needs": [
+        "hooks/use-controllable-state",
+        "tools/merge-refs"
+      ],
+      "npm": [
+        "lucide-react"
+      ]
+    },
+    "components/select": {
+      "kind": "components",
+      "name": "select",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/select/select.components.tsx",
+        "components/ui/select/select.contexts.tsx"
+      ],
+      "needs": [
+        "components/dropdown",
+        "hooks/use-controllable-state"
+      ],
+      "npm": []
+    },
+    "components/slot": {
+      "kind": "components",
+      "name": "slot",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/slot/slot.components.tsx"
+      ],
+      "needs": [
+        "tools/cn",
+        "tools/merge-refs"
+      ],
+      "npm": []
+    },
+    "components/sortable": {
+      "kind": "components",
+      "name": "sortable",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/sortable/sortable.components.tsx",
+        "components/ui/sortable/sortable.contexts.tsx",
+        "components/ui/sortable/sortable.store.ts",
+        "components/ui/sortable/sortable.tools.ts"
+      ],
+      "needs": [
+        "components/slot",
+        "hooks/use-controllable-state",
+        "tools/cn",
+        "tools/drag",
+        "tools/merge-refs",
+        "tools/report-error"
+      ],
+      "npm": [
+        "lucide-react"
+      ]
+    },
+    "components/tabs": {
+      "kind": "components",
+      "name": "tabs",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/tabs/tabs.components.tsx"
+      ],
+      "needs": [
+        "components/slot",
+        "hooks/use-controllable-state",
+        "tools/cn",
+        "tools/merge-refs"
+      ],
+      "npm": []
+    },
+    "components/toast": {
+      "kind": "components",
+      "name": "toast",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/toast/toast.components.tsx",
+        "components/ui/toast/toast.contexts.tsx",
+        "components/ui/toast/toast.hooks.ts",
+        "components/ui/toast/toast.store.ts"
+      ],
+      "needs": [
+        "components/slot",
+        "tools/cn"
+      ],
+      "npm": [
+        "lucide-react"
+      ]
+    },
+    "components/typewriter": {
+      "kind": "components",
+      "name": "typewriter",
+      "type": "registry:ui",
+      "files": [
+        "components/ui/typewriter/components/animatedCursor.components.tsx",
+        "components/ui/typewriter/components/typewriter.components.tsx",
+        "components/ui/typewriter/hooks/useTypewriterEffect.hooks.tsx"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "hooks/use-anchored-position": {
+      "kind": "hooks",
+      "name": "use-anchored-position",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useAnchoredPosition.hooks.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "hooks/use-controllable-state": {
+      "kind": "hooks",
+      "name": "use-controllable-state",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useControllableState.hooks.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "hooks/use-drag": {
+      "kind": "hooks",
+      "name": "use-drag",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useDrag.hooks.ts"
+      ],
+      "needs": [
+        "tools/drag"
+      ],
+      "npm": []
+    },
+    "hooks/use-file-drop-target": {
+      "kind": "hooks",
+      "name": "use-file-drop-target",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useFileDropTarget.hooks.ts"
+      ],
+      "needs": [
+        "tools/files"
+      ],
+      "npm": []
+    },
+    "hooks/use-keyboard": {
+      "kind": "hooks",
+      "name": "use-keyboard",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useKeyboard.hooks.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "hooks/use-media-query": {
+      "kind": "hooks",
+      "name": "use-media-query",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useMediaQuery.hooks.ts"
+      ],
+      "needs": [
+        "tools/match-media"
+      ],
+      "npm": []
+    },
+    "hooks/use-modal-dialog": {
+      "kind": "hooks",
+      "name": "use-modal-dialog",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useModalDialog.hooks.ts"
+      ],
+      "needs": [
+        "tools/match-media",
+        "tools/scroll-lock"
+      ],
+      "npm": []
+    },
+    "hooks/use-object-url": {
+      "kind": "hooks",
+      "name": "use-object-url",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useObjectUrl.hooks.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "hooks/use-outside-press": {
+      "kind": "hooks",
+      "name": "use-outside-press",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useOutsidePress.hooks.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "hooks/use-popover-visibility": {
+      "kind": "hooks",
+      "name": "use-popover-visibility",
+      "type": "registry:hook",
+      "files": [
+        "hooks/usePopoverVisibility.hooks.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "hooks/use-resize-observer": {
+      "kind": "hooks",
+      "name": "use-resize-observer",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useResizeObserver.hooks.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "hooks/use-unified-rate-limiter": {
+      "kind": "hooks",
+      "name": "use-unified-rate-limiter",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useUnifiedRateLimiter.hooks.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "hooks/use-window-size": {
+      "kind": "hooks",
+      "name": "use-window-size",
+      "type": "registry:hook",
+      "files": [
+        "hooks/useWindowSize.hooks.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "contexts/basic-json": {
+      "kind": "contexts",
+      "name": "basic-json",
+      "type": "registry:lib",
+      "files": [
+        "lib/contexts/jsonContexts/basicJson.contexts.tsx"
+      ],
+      "needs": [
+        "states/collections",
+        "states/defaultable",
+        "tools/read-json-file"
+      ],
+      "npm": []
+    },
+    "contexts/dismissal": {
+      "kind": "contexts",
+      "name": "dismissal",
+      "type": "registry:lib",
+      "files": [
+        "lib/contexts/reactContexts/dismissal.contexts.tsx"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "engines/keyboard-engine": {
+      "kind": "engines",
+      "name": "keyboard-engine",
+      "type": "registry:lib",
+      "files": [
+        "lib/engines/keyboardEngine/keyboardBindings.ts",
+        "lib/engines/keyboardEngine/keyboardEngine.ts",
+        "lib/engines/keyboardEngine/keyboardWhen.ts",
+        "lib/engines/keyboardEngine/reactKeyboardComponents.tsx",
+        "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+        "lib/engines/keyboardEngine/reactKeyboardProvider.tsx"
+      ],
+      "needs": [
+        "tools/report-error"
+      ],
+      "npm": []
+    },
+    "tools/cn": {
+      "kind": "tools",
+      "name": "cn",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/cn.tools.ts"
+      ],
+      "needs": [],
+      "npm": [
+        "clsx",
+        "tailwind-merge"
+      ]
+    },
+    "tools/drag": {
+      "kind": "tools",
+      "name": "drag",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/drag.tools.ts"
+      ],
+      "needs": [
+        "tools/drag-lock",
+        "tools/report-error"
+      ],
+      "npm": []
+    },
+    "tools/drag-lock": {
+      "kind": "tools",
+      "name": "drag-lock",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/dragLock.tools.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/files": {
+      "kind": "tools",
+      "name": "files",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/files.tools.ts"
+      ],
+      "needs": [
+        "tools/report-error"
+      ],
+      "npm": []
+    },
+    "tools/guard": {
+      "kind": "tools",
+      "name": "guard",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/guard.tools.ts"
+      ],
+      "needs": [
+        "tools/primitives"
+      ],
+      "npm": []
+    },
+    "tools/download-json-file": {
+      "kind": "tools",
+      "name": "download-json-file",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/json/downloadJsonFile.tools.json.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/json-search": {
+      "kind": "tools",
+      "name": "json-search",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/json/jsonSearch.tools.json.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/read-json-file": {
+      "kind": "tools",
+      "name": "read-json-file",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/json/readJsonFile.tools.json.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/match-media": {
+      "kind": "tools",
+      "name": "match-media",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/matchMedia.tools.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/primitives": {
+      "kind": "tools",
+      "name": "primitives",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/primitives.tools.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/compose-event-handler": {
+      "kind": "tools",
+      "name": "compose-event-handler",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/react/composeEventHandler.tools.react.tsx"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/get-keyboard-navigate-able": {
+      "kind": "tools",
+      "name": "get-keyboard-navigate-able",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/react/getKeyboardNavigateAble.tools.react.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/is-element": {
+      "kind": "tools",
+      "name": "is-element",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/react/isElement.tools.react.tsx"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/items-to-render": {
+      "kind": "tools",
+      "name": "items-to-render",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/react/itemsToRender.tools.react.tsx"
+      ],
+      "needs": [
+        "tools/is-element"
+      ],
+      "npm": []
+    },
+    "tools/merge-refs": {
+      "kind": "tools",
+      "name": "merge-refs",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/react/mergeRefs.tools.react.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/report-error": {
+      "kind": "tools",
+      "name": "report-error",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/reportError.tools.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "tools/scroll-lock": {
+      "kind": "tools",
+      "name": "scroll-lock",
+      "type": "registry:lib",
+      "files": [
+        "lib/tools/scrollLock.tools.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "states/collections": {
+      "kind": "states",
+      "name": "collections",
+      "type": "registry:lib",
+      "files": [
+        "lib/state/collections.state.ts"
+      ],
+      "needs": [],
+      "npm": []
+    },
+    "states/defaultable": {
+      "kind": "states",
+      "name": "defaultable",
+      "type": "registry:lib",
+      "files": [
+        "lib/state/defaultable.state.ts"
+      ],
+      "needs": [],
+      "npm": []
+    }
+  },
+  "files": {
+    "components/ui/accordion/accordion.components.tsx": "components/accordion",
+    "components/ui/autocomplete/autocomplete.components.tsx": "components/autocomplete",
+    "components/ui/breadcrumb/breadcrumb.components.tsx": "components/breadcrumb",
+    "components/ui/breadcrumb/breadcrumb.contexts.tsx": "components/breadcrumb",
+    "components/ui/breadcrumb/breadcrumb.hooks.ts": "components/breadcrumb",
+    "components/ui/breadcrumb/breadcrumb.tools.ts": "components/breadcrumb",
+    "components/ui/collapsible/collapsible.components.tsx": "components/collapsible",
+    "components/ui/dialog/dialog.components.tsx": "components/dialog",
+    "components/ui/drawer/drawer.components.tsx": "components/drawer",
+    "components/ui/dropdown/dropdown.components.tsx": "components/dropdown",
+    "components/ui/fileDrop/fileDrop.components.tsx": "components/file-drop",
+    "components/ui/fileDrop/fileDrop.contexts.tsx": "components/file-drop",
+    "components/ui/kbd/kbd.components.tsx": "components/kbd",
+    "components/ui/navigationBar/navigationBar.components.tsx": "components/navigation-bar",
+    "components/ui/navigationBar/navigationBar.contexts.tsx": "components/navigation-bar",
+    "components/ui/popover/popover.components.tsx": "components/popover",
+    "components/ui/progress/progress.components.tsx": "components/progress",
+    "components/ui/resizable/resizable.components.tsx": "components/resizable",
+    "components/ui/resizable/resizable.contexts.tsx": "components/resizable",
+    "components/ui/resizable/resizable.store.ts": "components/resizable",
+    "components/ui/resizable/resizable.tools.ts": "components/resizable",
+    "components/ui/resizeBox/resizeBox.components.tsx": "components/resize-box",
+    "components/ui/resizeBox/resizeBox.contexts.tsx": "components/resize-box",
+    "components/ui/resizeBox/resizeBox.store.ts": "components/resize-box",
+    "components/ui/resizeBox/resizeBox.tools.ts": "components/resize-box",
+    "components/ui/searchBar/searchBar.components.tsx": "components/search-bar",
+    "components/ui/select/select.components.tsx": "components/select",
+    "components/ui/select/select.contexts.tsx": "components/select",
+    "components/ui/slot/slot.components.tsx": "components/slot",
+    "components/ui/sortable/sortable.components.tsx": "components/sortable",
+    "components/ui/sortable/sortable.contexts.tsx": "components/sortable",
+    "components/ui/sortable/sortable.store.ts": "components/sortable",
+    "components/ui/sortable/sortable.tools.ts": "components/sortable",
+    "components/ui/tabs/tabs.components.tsx": "components/tabs",
+    "components/ui/toast/toast.components.tsx": "components/toast",
+    "components/ui/toast/toast.contexts.tsx": "components/toast",
+    "components/ui/toast/toast.hooks.ts": "components/toast",
+    "components/ui/toast/toast.store.ts": "components/toast",
+    "components/ui/typewriter/components/animatedCursor.components.tsx": "components/typewriter",
+    "components/ui/typewriter/components/typewriter.components.tsx": "components/typewriter",
+    "components/ui/typewriter/hooks/useTypewriterEffect.hooks.tsx": "components/typewriter",
+    "hooks/useAnchoredPosition.hooks.ts": "hooks/use-anchored-position",
+    "hooks/useControllableState.hooks.ts": "hooks/use-controllable-state",
+    "hooks/useDrag.hooks.ts": "hooks/use-drag",
+    "hooks/useFileDropTarget.hooks.ts": "hooks/use-file-drop-target",
+    "hooks/useKeyboard.hooks.ts": "hooks/use-keyboard",
+    "hooks/useMediaQuery.hooks.ts": "hooks/use-media-query",
+    "hooks/useModalDialog.hooks.ts": "hooks/use-modal-dialog",
+    "hooks/useObjectUrl.hooks.ts": "hooks/use-object-url",
+    "hooks/useOutsidePress.hooks.ts": "hooks/use-outside-press",
+    "hooks/usePopoverVisibility.hooks.ts": "hooks/use-popover-visibility",
+    "hooks/useResizeObserver.hooks.ts": "hooks/use-resize-observer",
+    "hooks/useUnifiedRateLimiter.hooks.ts": "hooks/use-unified-rate-limiter",
+    "hooks/useWindowSize.hooks.ts": "hooks/use-window-size",
+    "lib/contexts/jsonContexts/basicJson.contexts.tsx": "contexts/basic-json",
+    "lib/contexts/reactContexts/dismissal.contexts.tsx": "contexts/dismissal",
+    "lib/engines/keyboardEngine/keyboardBindings.ts": "engines/keyboard-engine",
+    "lib/engines/keyboardEngine/keyboardEngine.ts": "engines/keyboard-engine",
+    "lib/engines/keyboardEngine/keyboardWhen.ts": "engines/keyboard-engine",
+    "lib/engines/keyboardEngine/reactKeyboardComponents.tsx": "engines/keyboard-engine",
+    "lib/engines/keyboardEngine/reactKeyboardHook.ts": "engines/keyboard-engine",
+    "lib/engines/keyboardEngine/reactKeyboardProvider.tsx": "engines/keyboard-engine",
+    "lib/tools/cn.tools.ts": "tools/cn",
+    "lib/tools/drag.tools.ts": "tools/drag",
+    "lib/tools/dragLock.tools.ts": "tools/drag-lock",
+    "lib/tools/files.tools.ts": "tools/files",
+    "lib/tools/guard.tools.ts": "tools/guard",
+    "lib/tools/json/downloadJsonFile.tools.json.ts": "tools/download-json-file",
+    "lib/tools/json/jsonSearch.tools.json.ts": "tools/json-search",
+    "lib/tools/json/readJsonFile.tools.json.ts": "tools/read-json-file",
+    "lib/tools/matchMedia.tools.ts": "tools/match-media",
+    "lib/tools/primitives.tools.ts": "tools/primitives",
+    "lib/tools/react/composeEventHandler.tools.react.tsx": "tools/compose-event-handler",
+    "lib/tools/react/getKeyboardNavigateAble.tools.react.ts": "tools/get-keyboard-navigate-able",
+    "lib/tools/react/isElement.tools.react.tsx": "tools/is-element",
+    "lib/tools/react/itemsToRender.tools.react.tsx": "tools/items-to-render",
+    "lib/tools/react/mergeRefs.tools.react.ts": "tools/merge-refs",
+    "lib/tools/reportError.tools.ts": "tools/report-error",
+    "lib/tools/scrollLock.tools.ts": "tools/scroll-lock",
+    "lib/state/collections.state.ts": "states/collections",
+    "lib/state/defaultable.state.ts": "states/defaultable"
+  },
+  "pages": [
+    "components/ui/accordion/accordion.components.tsx",
+    "components/ui/autocomplete/autocomplete.components.tsx",
+    "components/ui/breadcrumb/breadcrumb.components.tsx",
+    "components/ui/collapsible/collapsible.components.tsx",
+    "components/ui/dialog/dialog.components.tsx",
+    "components/ui/drawer/drawer.components.tsx",
+    "components/ui/dropdown/dropdown.components.tsx",
+    "components/ui/fileDrop/fileDrop.components.tsx",
+    "components/ui/navigationBar/navigationBar.components.tsx",
+    "components/ui/popover/popover.components.tsx",
+    "components/ui/progress/progress.components.tsx",
+    "components/ui/resizable/resizable.components.tsx",
+    "components/ui/resizeBox/resizeBox.components.tsx",
+    "components/ui/searchBar/searchBar.components.tsx",
+    "components/ui/select/select.components.tsx",
+    "components/ui/slot/slot.components.tsx",
+    "components/ui/sortable/sortable.components.tsx",
+    "components/ui/tabs/tabs.components.tsx",
+    "components/ui/toast/toast.components.tsx",
+    "components/ui/typewriter/components/typewriter.components.tsx",
+    "hooks/useAnchoredPosition.hooks.ts",
+    "hooks/useControllableState.hooks.ts",
+    "hooks/useDrag.hooks.ts",
+    "hooks/useFileDropTarget.hooks.ts",
+    "hooks/useMediaQuery.hooks.ts",
+    "hooks/useModalDialog.hooks.ts",
+    "hooks/useObjectUrl.hooks.ts",
+    "hooks/useOutsidePress.hooks.ts",
+    "hooks/usePopoverVisibility.hooks.ts",
+    "hooks/useResizeObserver.hooks.ts",
+    "hooks/useWindowSize.hooks.ts",
+    "lib/contexts/jsonContexts/basicJson.contexts.tsx",
+    "lib/contexts/reactContexts/dismissal.contexts.tsx",
+    "lib/engines/keyboardEngine/keyboardEngine.ts",
+    "lib/state/collections.state.ts",
+    "lib/state/defaultable.state.ts",
+    "lib/tools/cn.tools.ts",
+    "lib/tools/drag.tools.ts",
+    "lib/tools/dragLock.tools.ts",
+    "lib/tools/files.tools.ts",
+    "lib/tools/guard.tools.ts",
+    "lib/tools/matchMedia.tools.ts",
+    "lib/tools/primitives.tools.ts",
+    "lib/tools/react/mergeRefs.tools.react.ts",
+    "lib/tools/reportError.tools.ts",
+    "lib/tools/scrollLock.tools.ts"
+  ]
+}

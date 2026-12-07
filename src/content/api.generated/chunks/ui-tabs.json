@@ -1,0 +1,192 @@
+{
+  "interfaces": {
+    "TabsContextValue": {
+      "file": "components/ui/tabs/tabs.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The selected tab's value. `\"\"` only if there are no tabs."
+        },
+        {
+          "name": "setValue",
+          "type": "(value: string) => void",
+          "required": true,
+          "default": null,
+          "description": "Select a tab. Fires `onValueChange` if it's a different one."
+        },
+        {
+          "name": "orientation",
+          "type": "Orientation",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "activationMode",
+          "type": "ActivationMode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "baseId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "tabStop",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The tab that holds the list's one tab stop when the selected one can't (disabled, missing). Empty otherwise."
+        }
+      ]
+    },
+    "TabsProps": {
+      "file": "components/ui/tabs/tabs.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"defaultValue\" | \"dir\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Controlled selected tab. Pair it with `onValueChange`."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Initial selected tab when uncontrolled. Leave both this and `value` out and the first enabled tab is selected."
+        },
+        {
+          "name": "onValueChange",
+          "type": "(value: string) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the user picks a different tab. Not called on mount."
+        },
+        {
+          "name": "orientation",
+          "type": "Orientation",
+          "required": false,
+          "default": "\"horizontal\"",
+          "description": "Which arrow keys move between tabs."
+        },
+        {
+          "name": "activationMode",
+          "type": "ActivationMode",
+          "required": false,
+          "default": "\"automatic\"",
+          "description": "- `\"automatic\"`: arrow keys select the tab they land on. - `\"manual\"`: arrow keys only move focus; Enter or Space selects. Use this if showing a panel is slow or has side effects."
+        }
+      ]
+    },
+    "TabsListProps": {
+      "file": "components/ui/tabs/tabs.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"role\">"
+      ],
+      "native": "div",
+      "props": []
+    },
+    "TabsTriggerProps": {
+      "file": "components/ui/tabs/tabs.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"button\">, \"role\" | \"value\" | \"type\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Which <TabsContent> this selects. Unique within one <Tabs>."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Can't be selected or reached with the arrow keys."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Render your own element (e.g. a router <Link>) instead of a <button>."
+        }
+      ]
+    },
+    "TabsContentProps": {
+      "file": "components/ui/tabs/tabs.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"role\" | \"id\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "The <TabsTrigger> that shows this panel."
+        },
+        {
+          "name": "keepMounted",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keep the panel in the DOM, hidden, while another tab is selected. Its state (form inputs, scroll, video) survives, but it keeps rendering. Off, it unmounts and starts fresh each time."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useTabs": {
+      "file": "components/ui/tabs/tabs.components.tsx",
+      "description": "Read and control the nearest <Tabs> from anywhere inside it.",
+      "tags": {}
+    },
+    "Tabs": {
+      "file": "components/ui/tabs/tabs.components.tsx",
+      "description": "Tabs. Put a <TabsList> of <TabsTrigger>s and one <TabsContent> per trigger inside; they pair up by `value`. They can be nested in your own wrappers, wherever you like. Arrow keys, Home and End move between tabs (wrapping, skipping disabled ones). Only the selected tab is in the Tab order, and the panels are wired up with the right ARIA roles and ids. Unstyled. Style hooks: `data-slot` (`tabs`, `tabs-list`, `tabs-trigger`, `tabs-content`), `data-orientation` on every part, `data-state=\"active|inactive\"` on triggers and panels, `data-disabled` on triggers.",
+      "tags": {
+        "example": "// Controlled <Tabs value={tab} onValueChange={setTab}>…</Tabs>"
+      }
+    },
+    "TabsList": {
+      "file": "components/ui/tabs/tabs.components.tsx",
+      "description": "The row (or column) of triggers. Handles the keyboard. Give it an `aria-label` when the page has more than one set of tabs.",
+      "tags": {}
+    },
+    "TabsTrigger": {
+      "file": "components/ui/tabs/tabs.components.tsx",
+      "description": "One tab. Style it with `data-[state=active]:` and `data-[state=inactive]:`, or on `[data-slot=\"tabs-trigger\"]`.",
+      "tags": {}
+    },
+    "TabsContent": {
+      "file": "components/ui/tabs/tabs.components.tsx",
+      "description": "The panel for one tab. Style it with `data-[state=active]:`.",
+      "tags": {}
+    }
+  }
+}

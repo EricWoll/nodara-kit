@@ -1,0 +1,243 @@
+{
+  "interfaces": {
+    "UseKeyboardOptions": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "",
+      "extends": [
+        "Omit<ShortcutDefinition, \"id\" | \"binding\" | \"chord\" | \"handler\" | \"source\" | \"enabled\">"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "target",
+          "type": "EventTarget | null",
+          "required": false,
+          "default": null,
+          "description": "Listen to this element, or document, or any `EventTarget`, in place of the shared engine of the window. `null` listens to nothing (a ref that is not set yet)."
+        },
+        {
+          "name": "engine",
+          "type": "KeyboardEngine",
+          "required": false,
+          "default": null,
+          "description": "An engine to use, in place of the provider's."
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Unload the shortcuts while `false`: they are not registered, and the keys are free."
+        },
+        {
+          "name": "sequenceTimeoutMs",
+          "type": "number",
+          "required": false,
+          "default": "1000",
+          "description": "How long a sequence waits for its next key, in milliseconds."
+        }
+      ]
+    },
+    "UseKeyboardScopeOptions": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "exclusive",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shut out every scope beneath this one (and the global shortcuts, but the ones that say `always`): a modal's."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Turn the scope on only while `true`."
+        },
+        {
+          "name": "engine",
+          "type": "KeyboardEngine",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "UseShortcutRecorderOptions": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "onRecord",
+          "type": "(binding: string | null) => void",
+          "required": false,
+          "default": null,
+          "description": "A shortcut was pressed. `null` when the user cleared it (Backspace or Delete, with nothing else)."
+        },
+        {
+          "name": "onCancel",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": "The user gave up (Escape)."
+        },
+        {
+          "name": "sequence",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Take more than one chord: after a chord, wait for another, and take what was pressed when none comes."
+        },
+        {
+          "name": "timeout",
+          "type": "number",
+          "required": false,
+          "default": "1000",
+          "description": "How long a sequence waits for another chord, in milliseconds."
+        },
+        {
+          "name": "ignoreId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The command being rebound: its own keys are not a conflict with itself."
+        },
+        {
+          "name": "portable",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Write the main modifier as `mod`, so what is recorded works on both kinds of keyboard."
+        },
+        {
+          "name": "engine",
+          "type": "KeyboardEngine",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "UseShortcutRecorderResult": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "recording",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Waiting for keys."
+        },
+        {
+          "name": "preview",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "What has been pressed so far, as a binding; the modifiers held right now (`\"mod+shift\"`) until a key comes with them. Empty when nothing is."
+        },
+        {
+          "name": "conflicts",
+          "type": "CommandInfo[]",
+          "required": true,
+          "default": null,
+          "description": "The commands that already have what has been pressed."
+        },
+        {
+          "name": "start",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "stop",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "useKeyboard": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "Shortcuts for a component, as a map of binding to handler. It is plug and play: nothing to set up, one listener however many components do this, and the shortcuts are there while the component is. A binding is `mod+k` (Command on a Mac, Control elsewhere), `shift+/`, `escape`, a sequence is chords with spaces (`g i`). A value can be the handler, or the handler with what applies to this binding alone. While typing in a field a shortcut is not fired unless it can't be typing: it has Control or Command (not select, copy, paste, undo), or is Escape or a function key, and `allowInInputs` says otherwise. Holding a key is one press, and `repeat: true` lets it fire again (for moving a cursor). A handler that returns `false` is not taking the key: the browser keeps it, and another shortcut with the same binding may. `scope`, `when` and `within` decide what is live at the moment of the key.",
+      "tags": {
+        "example": "// Only while a panel has focus, and only while there is a selection. useKeyboard({ delete: remove, \"mod+d\": duplicate }, { within: panelRef, when: \"hasSelection\" });"
+      }
+    },
+    "useShortcuts": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "Registers shortcuts for as long as the component is mounted: the engine's own way in, with the definitions written out. Pass `enabled: false` to unload them. Give it the same array each render, or a new one, as you like: what is registered follows `id`, `binding`, `scope` and `on`, and the rest (handlers, `when`, `title`) is kept current without being re-registered.",
+      "tags": {
+        "example": "useShortcuts(engine, [ { id: \"dialog.toggle\", chord: [{ key: \"g\" }, { key: \"d\", alt: true }], handler: () => setOpen((open) => !open) }, ]);"
+      }
+    },
+    "useShortcut": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "One shortcut, for a component that has just one.",
+      "tags": {
+        "example": "useShortcut(\"mod+s\", save, { title: \"Save\", preventDefault: true });"
+      }
+    },
+    "useKeyboardScope": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "Turns a scope on while the component is mounted (and `active`). Shortcuts registered with `scope: name` apply only then, and the scope that was turned on last is asked first. An `exclusive` scope is how a modal keeps the page's shortcuts from firing behind it.",
+      "tags": {
+        "example": "function Modal() { useKeyboardScope(\"modal\", { exclusive: true }); useKeyboard({ escape: close }, { scope: \"modal\" }); }"
+      }
+    },
+    "useKeyboardContext": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "Says what is true, for `when` to read, while the component is mounted: `{ hasSelection: selected.length > 0 }`. The values are primitives. When one changes, the engine and what lists its commands (`useKeyboardCommands`) follow. Two components that set the same key: the one that set it last wins, until it goes.",
+      "tags": {
+        "example": "useKeyboardContext({ hasSelection: selected.length > 0, readOnly }); useShortcut(\"delete\", remove, { when: \"hasSelection && !readOnly\" });"
+      }
+    },
+    "useKeyboardPending": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "The sequence that has begun, and what can come next: `null` when none has. It is what a \"which key?\" hint shows after `g`. It re-renders when a sequence begins, goes on or ends, and not for any other key.",
+      "tags": {
+        "example": "const pending = useKeyboardPending(); return pending && <p>{pending.keys.join(\" \")} … {pending.options.map((o) => o.binding).join(\", \")}</p>;"
+      }
+    },
+    "useKeyboardCommands": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "The commands of the keymap, with the keys they have now, for a command palette or a list of shortcuts. It follows the keymap: a shortcut that mounts or unmounts, a scope or a context that changes, a key the user rebinds. `available` is what can run now, so a palette can show only those. Availability that is a function (`when: () => …`) is read when the list is made, and the list is made when the keymap changes; for a palette that should follow your state, set it as context (`useKeyboardContext`).",
+      "tags": {
+        "example": "const commands = useKeyboardCommands({ available: true }); return commands.map((c) => <button key={c.id} onClick={() => engine.run(c.id)}>{c.title} {c.display[0]}</button>);"
+      }
+    },
+    "useCommand": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "One command, with the keys it has now: what a menu item shows next to its name. `undefined` while nothing has registered it.",
+      "tags": {
+        "example": "const save = useCommand(\"file.save\"); return <button>Save {save?.display[0]}</button>;"
+      }
+    },
+    "useKeyHeld": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "Whether a key is down: `\"shift\"`, `\"alt\"`, `\"mod\"`, a letter, or a code (`\"KeyK\"`). It is what \"hold Alt to see the shortcuts\" is made of. The engine listens for held keys only while something uses this, and forgets them all when the window loses focus. It re-renders when this key goes down or up, and for no other.",
+      "tags": {
+        "example": "const showHints = useKeyHeld(\"alt\");"
+      }
+    },
+    "useShortcutRecorder": {
+      "file": "lib/engines/keyboardEngine/reactKeyboardHook.ts",
+      "description": "The \"press the shortcut you want\" field. While it records, every key is taken (so Tab or Escape don't leave the field, the browser's own shortcuts don't run, and the engine's don't fire); it says what has been pressed, who has it already, and tells you when the user is done.",
+      "tags": {
+        "example": "const recorder = useShortcutRecorder({ ignoreId: command.id, onRecord: (binding) => engine.override(command.id, binding), }); return <button onClick={recorder.start}>{recorder.recording ? recorder.preview || \"Press keys…\" : \"Change\"}</button>;"
+      }
+    }
+  }
+}

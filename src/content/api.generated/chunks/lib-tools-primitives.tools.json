@@ -1,0 +1,25 @@
+{
+  "interfaces": {},
+  "components": {
+    "newId": {
+      "file": "lib/tools/primitives.tools.ts",
+      "description": "crypto.randomUUID() only exists in secure contexts (https / localhost). Plenty of internal tools are served over plain http on an intranet, where it is undefined and the app dies. Don't rely on it blindly.",
+      "tags": {}
+    },
+    "isRecord": {
+      "file": "lib/tools/primitives.tools.ts",
+      "description": "",
+      "tags": {}
+    },
+    "asString": {
+      "file": "lib/tools/primitives.tools.ts",
+      "description": "",
+      "tags": {}
+    },
+    "asArray": {
+      "file": "lib/tools/primitives.tools.ts",
+      "description": "",
+      "tags": {}
+    }
+  }
+}

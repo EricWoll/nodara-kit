@@ -1,0 +1,40 @@
+/* Drawer: the docs site look. A panel is 20rem wide (high, from the top or bottom) and never over 85% of the window. */
+@layer components {
+  [data-slot="drawer"] {
+    @apply text-inherit;
+  }
+
+  [data-slot="drawer-backdrop"] {
+    @apply bg-black/40 opacity-0 transition-opacity ease-in-out motion-reduce:transition-none;
+    transition-duration: var(--duration);
+  }
+
+  [data-slot="drawer"][data-state="open"] [data-slot="drawer-backdrop"] {
+    @apply opacity-100;
+  }
+
+  [data-slot="drawer-panel"] {
+    @apply bg-white shadow-xl transition-[translate] ease-in-out motion-reduce:transition-none;
+    transition-duration: var(--duration);
+  }
+
+  [data-slot="drawer-panel"][data-side="left"] {
+    @apply w-[20rem] max-w-[85vw] -translate-x-full;
+  }
+
+  [data-slot="drawer-panel"][data-side="right"] {
+    @apply w-[20rem] max-w-[85vw] translate-x-full;
+  }
+
+  [data-slot="drawer-panel"][data-side="top"] {
+    @apply h-[20rem] max-h-[85dvh] -translate-y-full;
+  }
+
+  [data-slot="drawer-panel"][data-side="bottom"] {
+    @apply h-[20rem] max-h-[85dvh] translate-y-full;
+  }
+
+  [data-slot="drawer"][data-state="open"] [data-slot="drawer-panel"] {
+    @apply translate-x-0 translate-y-0;
+  }
+}

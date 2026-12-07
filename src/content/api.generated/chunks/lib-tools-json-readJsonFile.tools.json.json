@@ -1,0 +1,20 @@
+{
+  "interfaces": {},
+  "components": {
+    "readFileAsText": {
+      "file": "lib/tools/json/readJsonFile.tools.json.ts",
+      "description": "Blob.text() is the platform's promise-based FileReader. It also rejects with a real error instead of a ProgressEvent. (Very old jsdom lacks it; polyfill or upgrade in tests.)",
+      "tags": {}
+    },
+    "parseJSON": {
+      "file": "lib/tools/json/readJsonFile.tools.json.ts",
+      "description": "JSON.parse throws \"Unexpected token < in JSON at position 0\". Users deserve better.",
+      "tags": {}
+    },
+    "readJSONFile": {
+      "file": "lib/tools/json/readJsonFile.tools.json.ts",
+      "description": "Reads and parses a JSON file. Returns `unknown` on purpose: run it through a normalizer/validator rather than casting it to a type you hope it is.",
+      "tags": {}
+    }
+  }
+}

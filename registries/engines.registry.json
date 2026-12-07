@@ -1,23 +1,38 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "challenges",
-  "homepage": "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev",
+  "name": "nodara-kit",
+  "homepage": "https://nodara-kit.netlify.app",
   "items": [
     {
-      "name": "keyboardEngine",
+      "name": "keyboard-engine",
       "type": "registry:lib",
+      "registryDependencies": [
+        "https://nodara-kit.netlify.app/tools/report-error.json"
+      ],
       "files": [
+        {
+          "path": "src/lib/engines/keyboardEngine/keyboardBindings.ts",
+          "type": "registry:lib"
+        },
         {
           "path": "src/lib/engines/keyboardEngine/keyboardEngine.ts",
           "type": "registry:lib"
         },
         {
+          "path": "src/lib/engines/keyboardEngine/keyboardWhen.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/engines/keyboardEngine/reactKeyboardComponents.tsx",
+          "type": "registry:lib"
+        },
+        {
           "path": "src/lib/engines/keyboardEngine/reactKeyboardHook.ts",
-          "type": "registry:hook"
+          "type": "registry:lib"
         },
         {
           "path": "src/lib/engines/keyboardEngine/reactKeyboardProvider.tsx",
-          "type": "registry:item"
+          "type": "registry:lib"
         }
       ]
     }

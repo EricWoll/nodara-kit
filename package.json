@@ -1,38 +1,51 @@
 {
-    "name": "my-app",
-    "version": "0.1.0",
+    "name": "workspace",
+    "version": "1.0.0",
     "private": true,
+    "type": "module",
     "scripts": {
-        "dev": "next dev",
-        "build": "next build",
-        "start": "next start",
-        "lint": "eslint",
-        "registry:build": "npm run registry:components && npm run registry:hooks && npm run registry:contexts && npm run registry:engines && npm run registry:tools",
-        "registry:components": "shadcn build ./registries/components.registry.json --output ./public/components",
-        "registry:hooks": "shadcn build ./registries/hooks.registry.json --output ./public/hooks",
-        "registry:contexts": "shadcn build ./registries/contexts.registry.json --output ./public/contexts",
-        "registry:engines": "shadcn build ./registries/engines.registry.json --output ./public/engines",
-        "registry:tools": "shadcn build ./registries/tools.registry.json --output ./public/tools"
+        "dev": "next dev -p 5000 -H 0.0.0.0",
+        "predev": "npm run extract-api && npm run registry:graph && npm run registry:gen",
+        "build": "npm run prebuild && next build",
+        "prebuild": "npm run extract-api && npm run registry:graph && npm run registry:gen && npm run registry:build",
+        "start": "next start -p 5000 -H 0.0.0.0",
+        "typecheck": "tsc --noEmit",
+        "jslint": "node -e \"JSON.parse(require('fs').readFileSync('/home/runner/workspace/registry.json','utf8'))\"",
+        "extract-api": "node src/scripts/extract-api.mjs",
+        "registry:graph": "node src/scripts/registry.mjs graph --src src --out src/content/registry.generated.json",
+        "registry:gen": "node src/scripts/registry.mjs gen --src src --out registries",
+        "registry:check": "node src/scripts/registry.mjs check --src src --out registries",
+        "registry:build": "npm run registry:check && npm run registry:components && npm run registry:hooks && npm run registry:contexts && npm run registry:engines && npm run registry:tools && npm run registry:states",
+        "registry:components": "npx shadcn@latest build ./registries/components.registry.json --output ./public/components",
+        "registry:hooks": "npx shadcn@latest build ./registries/hooks.registry.json --output ./public/hooks",
+        "registry:contexts": "npx shadcn@latest build ./registries/contexts.registry.json --output ./public/contexts",
+        "registry:engines": "npx shadcn@latest build ./registries/engines.registry.json --output ./public/engines",
+        "registry:tools": "npx shadcn@latest build ./registries/tools.registry.json --output ./public/tools",
+        "registry:states": "npx shadcn@latest build ./registries/states.registry.json --output ./public/states"
     },
+    "keywords": [],
+    "author": "",
     "dependencies": {
+        "@fontsource-variable/bricolage-grotesque": "^5.2.0",
+        "@fontsource-variable/jetbrains-mono": "^5.2.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
-        "lucide-react": "^1.8.0",
-        "next": "^16.2.4",
+        "lucide-react": "^1.55.0",
+        "next": "^16.5.0",
         "react": "19.2.3",
         "react-dom": "19.2.3",
-        "shadcn": "^4.3.0",
-        "tailwind-merge": "^3.5.0",
-        "tw-animate-css": "^1.4.0"
+        "shiki": "^4.5.0",
+        "tailwind-merge": "^3.7.0"
     },
     "devDependencies": {
-        "@tailwindcss/postcss": "^4",
-        "@types/node": "^20",
-        "@types/react": "^19",
-        "@types/react-dom": "^19",
-        "eslint": "^9",
-        "eslint-config-next": "16.1.1",
-        "tailwindcss": "^4",
-        "typescript": "^5"
+        "@tailwindcss/postcss": "^4.3.3",
+        "@types/node": "^22.0.0",
+        "@types/react": "^19.2.0",
+        "@types/react-dom": "^19.2.0",
+        "tailwindcss": "^4.3.3",
+        "typescript": "^5.9.3"
+    },
+    "engines": {
+        "node": "^20.19.0 || >=22.12.0"
     }
 }

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-media-query",
+  "registryDependencies": [
+    "http://localhost:5000/tools/match-media.json"
+  ],
+  "files": [
+    {
+      "path": "src/hooks/useMediaQuery.hooks.ts",
+      "content": "// @docs-page\n\"use client\";\n\nimport { useCallback, useRef, useSyncExternalStore } from \"react\";\n\nimport { matchMediaSafe } from \"@/lib/tools/matchMedia.tools\";\n\n/**\n * Subscribes to a CSS media query.\n *\n * Built on `useSyncExternalStore`, so it is tear-free and hydration-safe: the\n * server (and the hydration pass) use `serverFallback`, then React re-renders\n * with the real value without a mismatch warning. It only re-renders when the\n * boolean actually flips, not on every resize event.\n *\n * The `MediaQueryList` is created once per query and reused: reading the\n * value on a render costs a property read, not a new `matchMedia()` call.\n *\n * @param query          Any media query, e.g. `\"(min-width: 48rem)\"`.\n * @param serverFallback Value to assume when there is no `window`. @default false\n *\n * @example\n * const isWide = useMediaQuery(\"(min-width: 80rem)\");\n * const reducedMotion = useMediaQuery(\"(prefers-reduced-motion: reduce)\");\n */\nexport function useMediaQuery(query: string, serverFallback = false): boolean {\n    const cache = useRef<{ query: string; list: MediaQueryList | null } | null>(null);\n\n    const getList = useCallback((): MediaQueryList | null => {\n        if (cache.current?.query !== query) {\n            cache.current = { query, list: matchMediaSafe(query) };\n        }\n        return cache.current.list;\n    }, [query]);\n\n    const subscribe = useCallback(\n        (onChange: () => void) => {\n            const list = getList();\n            list?.addEventListener(\"change\", onChange);\n            return () => list?.removeEventListener(\"change\", onChange);\n        },\n        [getList],\n    );\n\n    return useSyncExternalStore(\n        subscribe,\n        () => getList()?.matches ?? false,\n        () => serverFallback,\n    );\n}\n\nexport default useMediaQuery;\n",
+      "type": "registry:hook"
+    }
+  ],
+  "type": "registry:hook"
+}

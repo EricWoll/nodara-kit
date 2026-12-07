@@ -1,34 +1,56 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "challenges",
-  "homepage": "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev",
+  "homepage": "http://localhost:5000",
   "items": [
     {
-      "name": "useBodyScrollLock",
+      "name": "use-anchored-position",
       "type": "registry:hook",
       "files": [
         {
-          "path": "src/hooks/bodyScrollLock/useBodyScrollLock.hooks.ts",
-          "type": "registry:hook"
-        },
-        {
-          "path": "src/hooks/bodyScrollLock/bodyScrollLock.styles.css",
-          "type": "registry:style"
-        }
-      ]
-    },
-    {
-      "name": "useAutoPosition",
-      "type": "registry:hook",
-      "files": [
-        {
-          "path": "src/hooks/useAutoPosition.hooks.ts",
+          "path": "src/hooks/useAnchoredPosition.hooks.ts",
           "type": "registry:hook"
         }
       ]
     },
     {
-      "name": "useKeyboard",
+      "name": "use-controllable-state",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/useControllableState.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-drag",
+      "type": "registry:hook",
+      "registryDependencies": [
+        "http://localhost:5000/tools/drag.json"
+      ],
+      "files": [
+        {
+          "path": "src/hooks/useDrag.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-file-drop-target",
+      "type": "registry:hook",
+      "registryDependencies": [
+        "http://localhost:5000/tools/files.json"
+      ],
+      "files": [
+        {
+          "path": "src/hooks/useFileDropTarget.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-keyboard",
       "type": "registry:hook",
       "files": [
         {
@@ -38,7 +60,84 @@
       ]
     },
     {
-      "name": "useWindowSize",
+      "name": "use-media-query",
+      "type": "registry:hook",
+      "registryDependencies": [
+        "http://localhost:5000/tools/match-media.json"
+      ],
+      "files": [
+        {
+          "path": "src/hooks/useMediaQuery.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-modal-dialog",
+      "type": "registry:hook",
+      "registryDependencies": [
+        "http://localhost:5000/tools/match-media.json",
+        "http://localhost:5000/tools/scroll-lock.json"
+      ],
+      "files": [
+        {
+          "path": "src/hooks/useModalDialog.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-object-url",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/useObjectUrl.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-outside-press",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/useOutsidePress.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-popover-visibility",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/usePopoverVisibility.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-resize-observer",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/useResizeObserver.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-unified-rate-limiter",
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "src/hooks/useUnifiedRateLimiter.hooks.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "use-window-size",
       "type": "registry:hook",
       "files": [
         {

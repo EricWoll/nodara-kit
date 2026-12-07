@@ -1,0 +1,484 @@
+{
+  "interfaces": {
+    "DragStartEvent": {
+      "file": "lib/tools/drag.tools.ts",
+      "description": "What `startDrag` needs from the press that begins a drag. A DOM `PointerEvent` and a React `PointerEvent` both fit.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "button",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isPrimary",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "pointerId",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "pointerType",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "clientX",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "clientY",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "shiftKey",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "altKey",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ctrlKey",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "metaKey",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "currentTarget",
+          "type": "EventTarget | null",
+          "required": true,
+          "default": null,
+          "description": "The element the press landed on (the one the handler is attached to)."
+        },
+        {
+          "name": "preventDefault",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DragRect": {
+      "file": "lib/tools/drag.tools.ts",
+      "description": "A rectangle in viewport coordinates, like the one `getBoundingClientRect()` returns.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "left",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "top",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "right",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "bottom",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DragPoint": {
+      "file": "lib/tools/drag.tools.ts",
+      "description": "Where the pointer is, and how far it has come.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "element",
+          "type": "HTMLElement",
+          "required": true,
+          "default": null,
+          "description": "The element being dragged."
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Pointer position, in viewport coordinates. Always the pointer's own, whatever `bounds`, `axis` and `snap` say."
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "startX",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Where the drag started."
+        },
+        {
+          "name": "startY",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "dx",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "How far to move: the distance from the start, after `axis`, `snap` and `bounds` have had their say. Positive is right and down. Apply this, not `x - startX`, to the thing you move."
+        },
+        {
+          "name": "dy",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "pointerId",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "pointerType",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "shiftKey",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "The modifier keys held at this event."
+        },
+        {
+          "name": "altKey",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ctrlKey",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "metaKey",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "DragEnd": {
+      "file": "lib/tools/drag.tools.ts",
+      "description": "",
+      "extends": [
+        "DragPoint"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "reason",
+          "type": "DragEndReason",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "cancelled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "`true` for `\"cancel\"`, `\"escape\"` and `\"stopped\"`: the drag should be undone, not kept."
+        }
+      ]
+    },
+    "DragOptions": {
+      "file": "lib/tools/drag.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "element",
+          "type": "HTMLElement",
+          "required": false,
+          "default": null,
+          "description": "The element to capture the pointer on and focus. Defaults to the event's `currentTarget`."
+        },
+        {
+          "name": "cursor",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The cursor to show over the whole page while dragging, so it doesn't flicker over other elements. It is on every element, the dragged one and any link or button with a cursor of its own included (see `lockDragCursor`)."
+        },
+        {
+          "name": "lockPage",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Stop the page selecting text during the drag, and show `cursor`."
+        },
+        {
+          "name": "primaryOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Start only from a primary pointer: the first finger, not a second one. Leave it off to let two fingers drag two different elements at once."
+        },
+        {
+          "name": "cancelOnEscape",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Escape cancels the drag, and is kept from anything else listening (an enclosing dialog)."
+        },
+        {
+          "name": "preventDefault",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Cancel the press's default action, which would otherwise start a text selection."
+        },
+        {
+          "name": "focus",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Move focus to the element when the drag starts."
+        },
+        {
+          "name": "bounds",
+          "type": "DragBounds | false",
+          "required": false,
+          "default": "\"scroll\"",
+          "description": "Keep what you move inside an area: an element (its padding box), a ref to one, a function that returns one, a rectangle in viewport coordinates, `\"parent\"` (the moving element's parent), `\"viewport\"` or `\"scroll\"`. `dx` and `dy` stop growing when the moving element's edges reach the area, and the pointer is free to carry on. The area is measured when the drag starts. An element bigger than the area can travel between the two positions where its edges touch it, so a large image can be panned inside a small frame. One that starts outside can only move towards the area. Every drag has its own `bounds`, so containers are separate by nature: give each its own. Left out, it is `\"scroll\"`: the scrollable area of the nearest ancestor that clips the element, or of the page. A moved element counts towards that area even when all it has is a `translate`, so one dragged past the end of a scrolling list gives the list a scrollbar, and a page that was not scrolling one. Inside it the element goes anywhere it could be without that. An element that is `position: fixed` is not in any scroll area, so it is not held at all. Pass `false` for no limit, to let the element leave and make its container scroll (a drag that also scrolls what it is in should work out its own: see `Sortable`)."
+        },
+        {
+          "name": "target",
+          "type": "DragSource<Element>",
+          "required": false,
+          "default": "the pressed element",
+          "description": "The element you move, when it isn't the one pressed: a grip on a card. Its size and position when the drag starts are what `bounds` holds inside the area. Also `\"parent\"`'s starting point."
+        },
+        {
+          "name": "axis",
+          "type": "DragAxis",
+          "required": false,
+          "default": "\"both\"",
+          "description": "Move along one axis only. The other `d` stays 0."
+        },
+        {
+          "name": "snap",
+          "type": "DragSnap",
+          "required": false,
+          "default": null,
+          "description": "Round the distance moved to a grid, in px. It snaps the distance, so the element should start on the grid. Applied before `bounds`, which a snap never goes past: at an edge the element sits on the edge."
+        },
+        {
+          "name": "threshold",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "How far in px the pointer must move before a drag starts. A press released before that is a click: `onStart` and `onEnd` never run, nothing is locked or marked, and the click goes on as normal. With a threshold `startDrag` returns the session at once, since the drag isn't accepted yet: `onStart` runs when the distance is reached and can still refuse it. `session.started` tells which. `dx` and `dy` still count from the press."
+        },
+        {
+          "name": "capture",
+          "type": "DragSource<Element>",
+          "required": false,
+          "default": "the pressed element",
+          "description": "Capture the pointer on this element instead of `element`: one that stays in the document while the pressed one is moved or re-rendered, such as the container of a list that is being reordered."
+        },
+        {
+          "name": "onStart",
+          "type": "(point: DragPoint) => boolean | void",
+          "required": false,
+          "default": null,
+          "description": "Called as the drag starts. Return `false` to refuse it: nothing else happens."
+        },
+        {
+          "name": "onMove",
+          "type": "(point: DragPoint) => void",
+          "required": false,
+          "default": null,
+          "description": "Called on every pointer move."
+        },
+        {
+          "name": "onEnd",
+          "type": "(end: DragEnd) => void",
+          "required": false,
+          "default": null,
+          "description": "Called once, however the drag ended. Always called if `onStart` didn't refuse."
+        }
+      ]
+    },
+    "DragSession": {
+      "file": "lib/tools/drag.tools.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "pointerId",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Whether the press is still going: waiting for the `threshold`, or dragging."
+        },
+        {
+          "name": "started",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Whether it has become a drag (past the `threshold`, and `onStart` accepted it). `onEnd` is owed from then on."
+        },
+        {
+          "name": "cancel",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "End the drag as cancelled (`reason: \"stopped\"`). Does nothing if it already ended."
+        }
+      ]
+    },
+    "Limits": {
+      "file": "lib/tools/drag.tools.ts",
+      "description": "How far the moving element can go each way from where it started. Always includes 0.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "minX",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "maxX",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "minY",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "maxY",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ScrollArea": {
+      "file": "lib/tools/drag.tools.ts",
+      "description": "The scrollable area of the nearest ancestor that clips an element, or of the page when none does: what the element makes bigger by being somewhere. A transform doesn't move anything in the layout, but it counts as much as a position does (and keeps counting when the ancestor clips it): drag one past the end of a scrolling list and the list gets a scrollbar, and an autoscroll that follows the pointer makes it longer for as long as the pointer stays there.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "measure",
+          "type": "(moving?: HTMLElement) => void",
+          "required": true,
+          "default": null,
+          "description": "Measures its size again, for when the layout changed. Pass the element that is being moved to leave out the `translate` it has: it is the size of the area without that element's move that the element has to stay inside."
+        },
+        {
+          "name": "box",
+          "type": "() => DragRect",
+          "required": true,
+          "default": null,
+          "description": "Where it is, in viewport coordinates. Read it when it is needed: it moves as its container scrolls."
+        }
+      ]
+    }
+  },
+  "components": {
+    "scrollAreaOf": {
+      "file": "lib/tools/drag.tools.ts",
+      "description": "The scroll area an element is in, or `null` if it is in none.",
+      "tags": {}
+    },
+    "startDrag": {
+      "file": "lib/tools/drag.tools.ts",
+      "description": "Starts a pointer drag from a press, on any element, with no framework. Call it from a `pointerdown` handler. It takes care of what every drag needs and is easy to get wrong. The pointer is captured, so moves keep arriving when it leaves the element, the window, or passes over an iframe. `onEnd` runs exactly once, whether the pointer was released, the browser cancelled or took it away, Escape was pressed, or `cancel()` was called; listeners, capture, focus and the page lock are all released before it runs, so a callback that throws strands nothing. The page is locked while the drag lasts (`cursor`, no text selection), counted so overlapping drags restore it properly. Escape cancels and reaches nothing else. Other pointers are ignored, so a second finger can't disturb the drag. Callbacks that throw are reported with `reportError` and the drag carries on. `data-dragging` is set on the element for styling. `dx` and `dy` can be held to one axis, to a grid, and inside an area (`axis`, `snap`, `bounds`), so a draggable stays in its container and two containers never affect each other. Unless you say otherwise it also stays in the scrollable area of what it is in, so dragging never makes a container scroll (`bounds: false` turns that off). The pointer's own position (`x`, `y`) is never altered. Moves are not throttled: one `onMove` per pointer event. Do your own `requestAnimationFrame` batching if the work is heavy. With a `threshold`, a press only becomes a drag once the pointer has moved that far, so a click on a draggable still is a click. Without one the drag starts at the press.",
+      "tags": {
+        "returns": "The running drag, or `null` if it did not start: not the main button, `onStart` returned `false` or threw, or the pointer could not be captured. (With a `threshold` those are only known later, so the session comes back at once and `session.started` tells whether the press became a drag.)",
+        "example": "element.addEventListener(\"pointerdown\", (event) => { const origin = { x: element.offsetLeft, y: element.offsetTop }; startDrag(event, { cursor: \"grabbing\", onMove: ({ dx, dy }) => { element.style.left = `${origin.x + dx}px`; element.style.top = `${origin.y + dy}px`; }, onEnd: ({ cancelled }) => { if (cancelled) element.style.left = element.style.top = \"\"; }, }); });"
+      }
+    }
+  }
+}

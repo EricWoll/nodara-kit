@@ -1,0 +1,6 @@
+/* Collapsible: the docs site look. The slide itself is the component's (`duration`); only the cursor is a look. */
+@layer components {
+  [data-slot~="collapsible-trigger"] {
+    @apply cursor-pointer data-disabled:cursor-not-allowed;
+  }
+}

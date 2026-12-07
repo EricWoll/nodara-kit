@@ -1,0 +1,27 @@
+/*
+ * Typewriter: the docs site look.
+ * The library types the text and sets `data-blinking` on the cursor; the character cell and the blink are here.
+ */
+@keyframes cursor-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@layer components {
+  [data-slot="animated-cursor"] {
+    @apply inline-block w-[1ch];
+  }
+
+  [data-slot="animated-cursor"][data-visible="false"] {
+    @apply opacity-0;
+  }
+
+  [data-slot="animated-cursor"][data-blinking="true"] {
+    @apply animate-[cursor-blink_1s_steps(1)_infinite];
+  }
+}

@@ -1,48 +1,25 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "challenges",
-  "homepage": "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev",
+  "name": "nodara-kit",
+  "homepage": "https://nodara-kit.netlify.app",
   "items": [
     {
-      "name": "advancedJsonContext",
-      "type": "registry:item",
+      "name": "basic-json",
+      "type": "registry:lib",
       "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/readJsonFile.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/persistenceTypes.json"
+        "https://nodara-kit.netlify.app/states/collections.json",
+        "https://nodara-kit.netlify.app/states/defaultable.json",
+        "https://nodara-kit.netlify.app/tools/read-json-file.json"
       ],
       "files": [
         {
-          "path": "src/lib/contexts/jsonContexts/advanced.jsonContexts.tsx",
-          "type": "registry:item"
-        },
-        {
-          "path": "src/lib/contexts/jsonContexts/jsonFileError.error.ts",
-          "type": "registry:item"
+          "path": "src/lib/contexts/jsonContexts/basicJson.contexts.tsx",
+          "type": "registry:lib"
         }
       ]
     },
     {
-      "name": "simpleJsonContext",
-      "type": "registry:item",
-      "registryDependencies": [
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/readJsonFile.json",
-
-        "https://2e7afd31-49b5-4b54-bda4-ff3409f4bf10-00-23mxre3l3d6qg.spock.replit.dev/tools/persistenceTypes.json"
-      ],
-      "files": [
-        {
-          "path": "src/lib/contexts/jsonContexts/simple.jsonContexts.tsx",
-          "type": "registry:item"
-        },
-        {
-          "path": "src/lib/contexts/jsonContexts/jsonFileError.error.ts",
-          "type": "registry:item"
-        }
-      ]
-    },
-    {
-      "name": "dismissableLayer",
+      "name": "dismissal",
       "type": "registry:lib",
       "files": [
         {

@@ -1,180 +1,97 @@
+// @docs-page
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useSyncExternalStore } from "react";
 
-const DEFAULT_IS_CLIENT = typeof window !== "undefined";
-
-export type WindowSize = {
-  width: number;
-  height: number;
-};
-
-/**
- * Tailwind-style breakpoint keys.
- */
-export type Breakpoint = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
-
-export type WindowSizeResult<S = WindowSize> = {
-  wSize: S;
-  isPortrait: boolean;
-  isMobile: boolean;
-  breakpoint: Breakpoint;
-  aspectRatio: number | undefined;
-};
-
-export type UseWindowSizeOptions<S = WindowSize> = {
-  /**
-   * @default { width: 0, height: 0 }
-   */
-  fallback?: WindowSize;
-
-  /**
-   * @example
-   * const { value: width } = useWindowSize({ selector: (s) => s.width });
-   */
-  selector?: (size: WindowSize) => S;
-
-  /**
-   * Coarse the update rate with an additional debounce (ms) on top of the rAF
-   * throttle. Useful for expensive downstream computations.
-   *
-   * @default 0  (rAF throttle only)
-   */
-  debounceMs?: number;
-
-  /**
-   * Useful in tests that simulate an SSR environment inside JSDOM.
-   *
-   * @default true  (in a browser); false (in Node / SSR)
-   */
-  isClient?: boolean;
-};
-
-const BREAKPOINTS: { key: Breakpoint; minWidth: number }[] = [
-  { key: "2xl", minWidth: 1536 },
-  { key: "xl", minWidth: 1280 },
-  { key: "lg", minWidth: 1024 },
-  { key: "md", minWidth: 768 },
-  { key: "sm", minWidth: 640 },
-  { key: "xs", minWidth: 0 },
-];
-
-function resolveBreakpoint(width: number): Breakpoint {
-  return BREAKPOINTS.find((bp) => width >= bp.minWidth)?.key ?? "xs";
+export interface WindowSize {
+    width: number;
+    height: number;
 }
 
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+/** Tailwind's default breakpoint names. */
+export type Breakpoint = "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
+
+/** What the server (and the hydration pass) sees. */
+const SERVER_SIZE: WindowSize = Object.freeze({ width: 0, height: 0 });
 
 /**
- * Returns the current viewport size plus derived helpers. SSR-safe.
- *
- * @example — full size
- * const { wSize, isMobile, breakpoint } = useWindowSize();
- *
- * @example — width only (no re-render on height change)
- * const { wSize: width } = useWindowSize({ selector: (s) => s.width });
- *
- * @example — SSR with assumed dimensions
- * const { wSize } = useWindowSize({ fallback: { width: 1280, height: 800 } });
+ * `useSyncExternalStore` requires getSnapshot to return the *same reference*
+ * while nothing changed, otherwise React loops forever. Cache the object and
+ * only replace it when a dimension really differs.
  */
-function useWindowSize<S = WindowSize>(
-  options: UseWindowSizeOptions<S> = {},
-): WindowSizeResult<S> {
-  const {
-    fallback = { width: 0, height: 0 },
-    selector,
-    debounceMs = 0,
-    isClient = DEFAULT_IS_CLIENT,
-  } = options;
+let cached: WindowSize = SERVER_SIZE;
 
-  const selectorRef = useRef(selector);
-  selectorRef.current = selector;
+function getSnapshot(): WindowSize {
+    const { innerWidth: width, innerHeight: height } = window;
 
-  const frameRef = useRef<number>(0);
-  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mountedRef = useRef(false);
-
-  const [size, setSize] = useState<WindowSize>(
-    isClient
-      ? { width: window.innerWidth, height: window.innerHeight }
-      : fallback,
-  );
-
-  const measure = useCallback((): WindowSize => {
-    // accounts for virtual keyboard and pinch-zoom (visualViewport).
-    if (window.visualViewport) {
-      return {
-        width: Math.round(window.visualViewport.width),
-        height: Math.round(window.visualViewport.height),
-      };
+    if (cached.width !== width || cached.height !== height) {
+        cached = { width, height };
     }
-    return {
-      width: window.innerWidth,
-      height: window.innerHeight,
-    };
-  }, []);
 
-  const scheduleUpdate = useCallback(() => {
-    cancelAnimationFrame(frameRef.current);
-    frameRef.current = requestAnimationFrame(() => {
-      if (!mountedRef.current) return;
+    return cached;
+}
 
-      if (debounceMs > 0) {
-        if (debounceTimerRef.current !== null) {
-          clearTimeout(debounceTimerRef.current);
-        }
-        debounceTimerRef.current = setTimeout(() => {
-          if (mountedRef.current) setSize(measure());
-        }, debounceMs);
-      } else {
-        setSize(measure());
-      }
-    });
-  }, [measure, debounceMs]);
+function subscribe(onChange: () => void): () => void {
+    window.addEventListener("resize", onChange);
+    return () => window.removeEventListener("resize", onChange);
+}
 
-  useIsomorphicLayoutEffect(() => {
-    if (!isClient) return;
+/**
+ * Current viewport size. SSR-safe (reports 0×0 until hydrated).
+ *
+ * Pass a `selector` to subscribe to a derived value. The component re-renders
+ * only when the selected value changes, so `(s) => s.width` really does ignore
+ * height changes.
+ *
+ * The selector MUST return a primitive (or otherwise referentially stable)
+ * value. Returning a fresh object or array each call re-renders forever.
+ *
+ * @example
+ * const { width, height } = useWindowSize();
+ * const width = useWindowSize((s) => s.width);
+ * const isPortrait = useWindowSize((s) => s.height > s.width);
+ */
+export function useWindowSize(): WindowSize;
+export function useWindowSize<T>(selector: (size: WindowSize) => T): T;
+export function useWindowSize<T>(
+    selector?: (size: WindowSize) => T,
+): WindowSize | T {
+    return useSyncExternalStore(
+        subscribe,
+        () => (selector ? selector(getSnapshot()) : getSnapshot()),
+        () => (selector ? selector(SERVER_SIZE) : SERVER_SIZE),
+    );
+}
 
-    mountedRef.current = true;
+const BREAKPOINTS = [
+    ["2xl", 1536],
+    ["xl", 1280],
+    ["lg", 1024],
+    ["md", 768],
+    ["sm", 640],
+] as const;
 
-    // Take an immediate measurement to sync before paint.
-    setSize(measure());
+/**
+ * The Tailwind breakpoint a width falls in, for code that has a width but no
+ * hook: `resolveBreakpoint(element.clientWidth)`. It uses Tailwind's default
+ * widths (640, 768, 1024, 1280 and 1536px). If your theme changes them, change
+ * the table above to match.
+ */
+export function resolveBreakpoint(width: number): Breakpoint {
+    for (const [name, minWidth] of BREAKPOINTS) {
+        if (width >= minWidth) return name;
+    }
+    return "xs";
+}
 
-    window.addEventListener("resize", scheduleUpdate, { passive: true });
-
-    // covers mobile virtual keyboard + pinch-zoom gaps.
-    const vv = window.visualViewport;
-    vv?.addEventListener("resize", scheduleUpdate);
-    vv?.addEventListener("scroll", scheduleUpdate);
-
-    return () => {
-      mountedRef.current = false;
-      cancelAnimationFrame(frameRef.current);
-      if (debounceTimerRef.current !== null) {
-        clearTimeout(debounceTimerRef.current);
-      }
-      window.removeEventListener("resize", scheduleUpdate);
-      vv?.removeEventListener("resize", scheduleUpdate);
-      vv?.removeEventListener("scroll", scheduleUpdate);
-    };
-  }, [isClient, measure, scheduleUpdate]);
-
-  const isPortrait = size.height > size.width;
-  const isMobile = size.width < 768;
-  const breakpoint = resolveBreakpoint(size.width);
-  const aspectRatio =
-    isClient && size.height !== 0 ? size.width / size.height : undefined;
-
-  const wSize = (selectorRef.current ? selectorRef.current(size) : size) as S;
-
-  return { wSize, isPortrait, isMobile, breakpoint, aspectRatio };
+/**
+ * Current Tailwind breakpoint name. Re-renders only when the name changes.
+ *
+ * @example
+ * const breakpoint = useBreakpoint(); // "xs" | "sm" | "md" | "lg" | "xl" | "2xl"
+ */
+export function useBreakpoint(): Breakpoint {
+    return useWindowSize((size) => resolveBreakpoint(size.width));
 }
 
 export default useWindowSize;

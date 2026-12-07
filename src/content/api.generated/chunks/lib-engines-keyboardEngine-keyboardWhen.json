@@ -1,0 +1,62 @@
+{
+  "interfaces": {
+    "KeyboardContextReader": {
+      "file": "lib/engines/keyboardEngine/keyboardWhen.ts",
+      "description": "What a `when` reads the context through.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "get",
+          "type": "(key: string) => ContextValue",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "Token": {
+      "file": "lib/engines/keyboardEngine/keyboardWhen.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "kind",
+          "type": "\"name\" | \"string\" | \"number\" | \"op\" | \"end\"",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "at",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  },
+  "components": {
+    "compileWhen": {
+      "file": "lib/engines/keyboardEngine/keyboardWhen.ts",
+      "description": "A condition as a function of the context. Throws `WhenSyntaxError` for text that isn't one. Results are remembered, so asking again for the same text costs a lookup.",
+      "tags": {
+        "example": "const when = compileWhen(\"hasSelection && !readOnly\"); when({ get: (key) => ({ hasSelection: true })[key] }); // true"
+      }
+    },
+    "whenKeys": {
+      "file": "lib/engines/keyboardEngine/keyboardWhen.ts",
+      "description": "The names a condition reads, for a tool that wants to know what a keymap depends on.",
+      "tags": {}
+    }
+  }
+}

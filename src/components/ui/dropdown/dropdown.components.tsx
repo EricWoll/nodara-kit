@@ -1,728 +1,1148 @@
+// @docs-page
 "use client";
 
 import {
-  Children,
-  cloneElement,
-  createContext,
-  isValidElement,
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type HTMLAttributes,
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactElement,
-  type ReactNode,
-  type Ref,
+    createContext,
+    use,
+    useCallback,
+    useEffect,
+    useId,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    type ComponentProps,
+    type KeyboardEvent,
+    type MouseEvent,
+    type PointerEvent,
+    type ReactNode,
+    type Ref,
+    type RefObject,
 } from "react";
-import { Portal } from "@/components/ui/portal/portal.components";
+
 import { cn } from "@/lib/tools/cn.tools";
-import {
-  useAutoPosition,
-  type Align,
-  type Placement,
-  type PositionStrategy,
-} from "@/hooks/useAutoPosition.hooks";
 import { mergeRefs } from "@/lib/tools/react/mergeRefs.tools.react";
-import { useKeyboard } from "@/hooks/useKeyboard.hooks";
-import { useDismissableLayer } from "@/lib/contexts/reactContexts/dismissal.contexts";
+import { Slot } from "@/components/ui/slot/slot.components";
+import { useControllableState } from "@/hooks/useControllableState.hooks";
+import {
+    useAnchoredPosition,
+    type Align,
+    type Side,
+} from "@/hooks/useAnchoredPosition.hooks";
+import { useOutsidePress } from "@/hooks/useOutsidePress.hooks";
+import { usePopoverVisibility } from "@/hooks/usePopoverVisibility.hooks";
 
-type ItemRecord = {
-  id: string;
-  element: HTMLElement;
-  disabled: boolean;
-  text: () => string;
-};
-type DropdownContextValue = {
-  isOpen: boolean;
-  setOpen(next: boolean): void;
-  close(): void;
-  toggle(): void;
-  triggerId: string;
-  contentId: string;
-  triggerRef: React.RefObject<HTMLElement | null>;
-  contentRef: React.RefObject<HTMLDivElement | null>;
-  highlightedId: string | null;
-  setHighlightedId(id: string | null): void;
-  register(item: ItemRecord): () => void;
-  items(): ItemRecord[];
-  disabled: boolean;
-  usePortal: boolean;
-  portalLayerName: string;
-  portalZIndex: number;
-};
-const Context = createContext<DropdownContextValue | null>(null);
-export function useDropdown() {
-  const value = useContext(Context);
-  if (!value) throw new Error("Dropdown components must be inside <Dropdown>");
-  return value;
+export type { Align, Side };
+
+/* -------------------------------------------------------------------------- */
+/*  DOM helpers                                                               */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * The DOM is the source of truth for items. There is no registry and no
+ * "highlighted" state: the highlighted item is simply the focused one, so
+ * moving through a menu never re-renders it.
+ */
+const CONTENT_SELECTOR = "[data-dropdown-content]";
+const ITEM_SELECTOR = "[data-dropdown-item]:not([data-disabled])";
+
+/** Enabled items owned by `content`, in DOM order, excluding nested menus. */
+function getItems(content: HTMLElement | null): HTMLElement[] {
+    if (!content) return [];
+
+    return Array.from(content.querySelectorAll<HTMLElement>(ITEM_SELECTOR)).filter(
+        (item) => item.closest(CONTENT_SELECTOR) === content,
+    );
 }
 
-export type DropdownProps = {
-  children: ReactNode;
-  open?: boolean;
-  onOpenChange?(open: boolean): void;
-  defaultOpen?: boolean;
-  disabled?: boolean;
-  ignoreElementRefs?: React.RefObject<HTMLElement | null>[];
-  usePortal?: boolean;
-  portalLayerName?: string;
-  portalZIndex?: number;
-};
-function Dropdown({
-  children,
-  open: controlled,
-  onOpenChange,
-  defaultOpen = false,
-  disabled = false,
-  ignoreElementRefs = [],
-  usePortal = true,
-  portalLayerName = "dropdown",
-  portalZIndex = 100,
-}: DropdownProps) {
-  const triggerId = useId(),
-    contentId = useId();
-
-  const triggerRef = useRef<HTMLElement | null>(null),
-    contentRef = useRef<HTMLDivElement | null>(null);
-
-  const [internal, setInternal] = useState(defaultOpen),
-    isOpen = controlled ?? internal;
-
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
-  const registry = useRef(new Map<string, ItemRecord>());
-
-  const ignoreRef = useRef(ignoreElementRefs);
-  ignoreRef.current = ignoreElementRefs;
-
-  const onChangeRef = useRef(onOpenChange);
-  onChangeRef.current = onOpenChange;
-
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (controlled === undefined) setInternal(next);
-      onChangeRef.current?.(next);
-    },
-    [controlled],
-  );
-  const close = useCallback(() => setOpen(false), [setOpen]);
-  const toggle = useCallback(() => setOpen(!isOpen), [isOpen, setOpen]);
-
-  const register = useCallback((item: ItemRecord) => {
-    registry.current.set(item.id, item);
-    return () => registry.current.delete(item.id);
-  }, []);
-
-  const items = useCallback(
-    () =>
-      [...registry.current.values()]
-        .filter((x) => x.element.isConnected && !x.disabled)
-        .sort((a, b) =>
-          a.element.compareDocumentPosition(b.element) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-            ? -1
-            : 1,
-        ),
-    [],
-  );
-  const getRoots = useCallback(
-    () => [
-      triggerRef.current,
-      contentRef.current,
-      ...ignoreRef.current.map((x) => x.current),
-    ],
-    [],
-  );
-  useDismissableLayer({ enabled: isOpen, getRoots, onDismiss: close });
-
-  useEffect(() => {
-    if (!isOpen) setHighlightedId(null);
-  }, [isOpen]);
-
-  const value = useMemo(
-    () => ({
-      isOpen,
-      setOpen,
-      close,
-      toggle,
-      triggerId,
-      contentId,
-      triggerRef,
-      contentRef,
-      highlightedId,
-      setHighlightedId,
-      register,
-      items,
-      disabled,
-      usePortal,
-      portalLayerName,
-      portalZIndex,
-    }),
-    [
-      isOpen,
-      setOpen,
-      close,
-      toggle,
-      triggerId,
-      contentId,
-      highlightedId,
-      register,
-      items,
-      disabled,
-      usePortal,
-      portalLayerName,
-      portalZIndex,
-    ],
-  );
-  return <Context.Provider value={value}>{children}</Context.Provider>;
+function focusItem(item: HTMLElement | undefined): void {
+    if (!item) return;
+    item.focus({ preventScroll: true });
+    item.scrollIntoView({ block: "nearest" });
 }
 
-export type DropdownTriggerProps = {
-  children: ReactNode;
-  asChild?: boolean;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>;
+/* -------------------------------------------------------------------------- */
+/*  Context                                                                   */
+/* -------------------------------------------------------------------------- */
 
-function Trigger({
-  children,
-  asChild = false,
-  onClick,
-  onKeyDown,
-  disabled,
-  ...rest
-}: DropdownTriggerProps) {
-  const ctx = useDropdown();
-  const blocked = disabled ?? ctx.disabled;
+export type DropdownRole = "menu" | "listbox" | "dialog";
 
-  const handleClick = useCallback(
-    (event: MouseEvent<HTMLElement>) => {
-      (onClick as React.MouseEventHandler<HTMLElement> | undefined)?.(event);
+type FocusTarget = "content" | "first" | "last" | "none";
 
-      if (event.defaultPrevented || blocked) return;
+interface DropdownContextValue {
+    isOpen: boolean;
+    role: DropdownRole;
+    disabled: boolean;
 
-      ctx.toggle();
-    },
-    [blocked, ctx, onClick],
-  );
+    /** True for a <Dropdown> nested inside another menu's <Dropdown.Content>. */
+    isSub: boolean;
+    triggerId: string;
+    contentId: string;
+    triggerRef: RefObject<HTMLElement | null>;
+    contentRef: RefObject<HTMLDivElement | null>;
 
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLElement>) => {
-      (onKeyDown as React.KeyboardEventHandler<HTMLElement> | undefined)?.(
-        event,
-      );
+    /** The parent menu's content, for a submenu. `null` otherwise. */
+    parentContentRef: RefObject<HTMLDivElement | null> | null;
 
-      if (event.defaultPrevented || blocked) return;
+    /** Where focus goes when the content opens. Read once, then reset. */
+    focusOnOpenRef: RefObject<FocusTarget>;
 
-      if (
-        event.key === "ArrowDown" ||
-        event.key === "ArrowUp" ||
-        event.key === "Enter" ||
-        event.key === " "
-      ) {
-        event.preventDefault();
-        ctx.setOpen(true);
+    /** Return focus to the trigger after hiding. Read once, then reset. */
+    restoreFocusRef: RefObject<boolean>;
 
-        requestAnimationFrame(() => {
-          ctx.contentRef.current?.focus();
-        });
-      }
-    },
-    [blocked, ctx, onKeyDown],
-  );
+    open: (focus?: FocusTarget) => void;
 
-  const triggerProps = {
-    id: ctx.triggerId,
-    "aria-haspopup": "menu" as const,
-    "aria-expanded": ctx.isOpen,
-    "aria-controls": ctx.isOpen ? ctx.contentId : undefined,
-    "data-open": ctx.isOpen,
-    "data-disabled": blocked || undefined,
-    onClick: handleClick,
-    onKeyDown: handleKeyDown,
-  };
+    /** Close, and put focus back on the trigger if it was inside the content. */
+    close: () => void;
 
-  if (asChild) {
-    const child = Children.only(children);
+    /** Close this menu and every menu it is nested in. Used when an item is chosen. */
+    closeAll: () => void;
 
-    if (!isValidElement(child)) {
-      throw new Error(
-        "<Dropdown.Trigger asChild> requires exactly one valid React element.",
-      );
+    /** Close without touching focus (outside clicks, anchor scrolled away). */
+    dismiss: () => void;
+}
+
+const DropdownContext = createContext<DropdownContextValue | null>(null);
+
+/** Read and control the nearest <Dropdown> from anywhere inside it. */
+export function useDropdown(): DropdownContextValue {
+    const value = use(DropdownContext);
+
+    if (!value) {
+        throw new Error("Dropdown parts must be rendered inside <Dropdown>.");
     }
 
-    return cloneElement(child as ReactElement<Record<string, unknown>>, {
-      ...rest,
-      ...triggerProps,
-      ref: mergeRefs(
-        ctx.triggerRef,
-        (child as ReactElement<{ ref?: Ref<HTMLElement> }>).props.ref,
-      ),
-    });
-  }
-
-  return (
-    <button
-      {...rest}
-      {...triggerProps}
-      ref={ctx.triggerRef as React.RefObject<HTMLButtonElement>}
-      type="button"
-      disabled={blocked}
-    >
-      {children}
-    </button>
-  );
+    return value;
 }
 
-export type DropdownContentProps = {
-  children: ReactNode;
-  className?: string;
-  placement?: Placement | Placement[];
-  align?: Align;
-  strategy?: PositionStrategy;
-  gap?: number;
-  viewportPadding?: number;
-  role?: "menu" | "listbox" | "dialog";
-  matchTriggerWidth?: boolean;
-  style?: React.CSSProperties;
-};
-function Content({
-  children,
-  className,
-  placement = ["bottom", "top", "right", "left"],
-  align = "start",
-  strategy = "fixed",
-  gap = 8,
-  viewportPadding = 8,
-  role = "menu",
-  matchTriggerWidth = true,
-  style,
-}: DropdownContentProps) {
-  const ctx = useDropdown();
-  const search = useRef("");
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+/* -------------------------------------------------------------------------- */
+/*  Dropdown (root)                                                           */
+/* -------------------------------------------------------------------------- */
 
-  const { updatePosition } = useAutoPosition(ctx.triggerRef, ctx.contentRef, {
-    enabled: ctx.isOpen,
-    placement,
-    align,
-    strategy,
-    gap,
-    viewportPadding,
-    onClose: ctx.close,
-  });
+export interface DropdownProps {
+    children: ReactNode;
 
-  useLayoutEffect(() => {
-    if (!ctx.isOpen) return;
+    /** Controlled open state. */
+    open?: boolean;
 
-    let frameId: number | null = null;
-    let cancelled = false;
+    /** Initial open state when uncontrolled. @default false */
+    defaultOpen?: boolean;
 
-    const initialize = () => {
-      if (cancelled) return;
+    /** Called whenever it opens or closes. */
+    onOpenChange?: (open: boolean) => void;
 
-      const trigger = ctx.triggerRef.current;
-      const content = ctx.contentRef.current;
+    /** Prevent opening. @default false */
+    disabled?: boolean;
 
-      if (!trigger || !content) {
-        frameId = requestAnimationFrame(initialize);
-        return;
-      }
+    /**
+     * What the popup is. Sets the ARIA roles and decides whether arrow-key
+     * navigation applies: `"dialog"` is for free-form content with its own tab
+     * order.
+     *
+     * @default "menu"
+     */
+    role?: DropdownRole;
+}
 
-      if (matchTriggerWidth) {
-        content.style.width = `${Math.round(
-          trigger.getBoundingClientRect().width,
-        )}px`;
-      } else {
-        content.style.width = "";
-      }
+/**
+ * A popup anchored to a trigger. It renders in the browser's top layer via the
+ * Popover API, in place, with no portal and no z-index. Anything shown *after*
+ * it (a nested <Dropdown>, a tooltip popover, a modal <Dialog>/<Drawer>)
+ * stacks above it automatically, and it keeps working inside a modal
+ * <dialog>, where a portaled menu would be inert.
+ *
+ * @example
+ * <Dropdown>
+ *     <Dropdown.Trigger>Account</Dropdown.Trigger>
+ *     <Dropdown.Content>
+ *         <Dropdown.Label>Signed in as ada@example.com</Dropdown.Label>
+ *         <Dropdown.Item onSelect={openProfile}>Profile</Dropdown.Item>
+ *         <Dropdown.Separator />
+ *         <Dropdown.Item onSelect={signOut}>Sign out</Dropdown.Item>
+ *     </Dropdown.Content>
+ * </Dropdown>
+ *
+ * @example
+ * // Submenu: nest a <Dropdown> inside the content and use SubTrigger
+ * <Dropdown.Content>
+ *     <Dropdown.Item>Open</Dropdown.Item>
+ *     <Dropdown>
+ *         <Dropdown.SubTrigger>Share</Dropdown.SubTrigger>
+ *         <Dropdown.Content>
+ *             <Dropdown.Item>Email</Dropdown.Item>
+ *         </Dropdown.Content>
+ *     </Dropdown>
+ * </Dropdown.Content>
+ */
+function Dropdown({
+    children,
+    open: controlledOpen,
+    defaultOpen = false,
+    onOpenChange,
+    disabled = false,
+    role = "menu",
+}: DropdownProps) {
+    const triggerId = useId();
+    const contentId = useId();
 
-      updatePosition();
-    };
+    // A <Dropdown> rendered inside a menu's content is a submenu. Inside a
+    // free-form `role="dialog"` content it is just an independent dropdown.
+    const parent = use(DropdownContext);
+    const isSub = parent !== null && parent.role === "menu";
 
-    initialize();
+    const triggerRef = useRef<HTMLElement | null>(null);
+    const contentRef = useRef<HTMLDivElement | null>(null);
+    const focusOnOpenRef = useRef<FocusTarget>("content");
+    const restoreFocusRef = useRef(false);
 
-    return () => {
-      cancelled = true;
+    const [isOpen, setOpen] = useControllableState({
+        value: controlledOpen,
+        defaultValue: defaultOpen,
+        onChange: onOpenChange,
+    });
 
-      if (frameId !== null) {
-        cancelAnimationFrame(frameId);
-      }
-
-      const content = ctx.contentRef.current;
-
-      if (content && matchTriggerWidth) {
-        content.style.width = "";
-      }
-    };
-  }, [
-    ctx.isOpen,
-    ctx.triggerRef,
-    ctx.contentRef,
-    matchTriggerWidth,
-    updatePosition,
-  ]);
-
-  const move = (delta: number, edge?: "first" | "last") => {
-    const all = ctx.items();
-    if (!all.length) return;
-    const current = all.findIndex((x) => x.id === ctx.highlightedId);
-    const index =
-      edge === "first"
-        ? 0
-        : edge === "last"
-          ? all.length - 1
-          : (current + delta + all.length) % all.length;
-    const item = all[index];
-    ctx.setHighlightedId(item.id);
-    item.element.focus({ preventScroll: true });
-    item.element.scrollIntoView({ block: "nearest" });
-  };
-
-  const findElement = (id: string | null) => {
-    if (!id || id.trim() === "") return null;
-    const item = ctx.items().find((x) => x.id === id);
-    if (!item) return null;
-    return item.element;
-  };
-
-  // !!! keyboard hook is a work in progress !!!
-  useKeyboard(
-    [
-      {
-        chord: [{ key: "ArrowDown" }],
-        handler: () => move(1),
-        preventDefault: true,
-      },
-      {
-        chord: [{ key: "ArrowUp" }],
-        handler: () => move(-1),
-        preventDefault: true,
-      },
-      {
-        chord: [{ key: "Escape" }],
-        handler: () => {
-          ctx.close();
-          ctx.triggerRef.current?.focus();
+    const open = useCallback(
+        (focus: FocusTarget = "content") => {
+            if (disabled) return;
+            focusOnOpenRef.current = focus;
+            restoreFocusRef.current = false;
+            setOpen(true);
         },
-        preventDefault: true,
-      },
-      {
-        chord: [{ key: "Enter" }],
-        handler: () => {
-          findElement(ctx.highlightedId)?.click();
-        },
-      },
-    ],
-    {
-      target: document.body ?? undefined,
-      when: ctx.isOpen,
-    },
-  );
+        [disabled, setOpen],
+    );
 
-  if (!ctx.isOpen) return null;
-  const node = (
-    <div
-      ref={ctx.contentRef}
-      id={ctx.contentId}
-      role={role}
-      aria-labelledby={ctx.triggerId}
-      tabIndex={-1}
-      data-open="true"
-      className={cn(
-        "pointer-events-auto",
-        "min-w-0",
-        "max-h-[min(320px,var(--dropdown-available-height,calc(100dvh-16px)))]",
-        "overflow-y-auto overflow-x-hidden",
-        "rounded-lg border border-zinc-200",
-        "bg-white p-1 text-sm text-zinc-800 shadow-md outline-none",
-        className,
-      )}
-      style={{ ...style, position: strategy }}
-    >
-      {children}
-    </div>
-  );
-  return ctx.usePortal ? (
-    <Portal layer={ctx.portalLayerName} zIndex={ctx.portalZIndex}>
-      {node}
-    </Portal>
-  ) : (
-    node
-  );
+    const close = useCallback(() => {
+        restoreFocusRef.current =
+            contentRef.current?.contains(document.activeElement) ?? false;
+        setOpen(false);
+    }, [setOpen]);
+
+    const dismiss = useCallback(() => {
+        restoreFocusRef.current = false;
+        setOpen(false);
+    }, [setOpen]);
+
+    const closeAll = useCallback(() => {
+        close();
+        if (isSub) parent?.closeAll();
+    }, [close, isSub, parent]);
+
+    // Light dismiss. The trigger is excluded so its own click can toggle
+    // without immediately re-opening. A nested <Dropdown> or anything else
+    // rendered inside the content is part of its DOM subtree: that's "inside".
+    useOutsidePress(
+        isOpen,
+        () => [triggerRef.current, contentRef.current],
+        dismiss,
+    );
+
+    const value = useMemo<DropdownContextValue>(
+        () => ({
+            isOpen,
+            role,
+            disabled,
+            isSub,
+            triggerId,
+            contentId,
+            triggerRef,
+            contentRef,
+            parentContentRef: isSub ? (parent?.contentRef ?? null) : null,
+            focusOnOpenRef,
+            restoreFocusRef,
+            open,
+            close,
+            closeAll,
+            dismiss,
+        }),
+        [
+            isOpen,
+            role,
+            disabled,
+            isSub,
+            parent,
+            triggerId,
+            contentId,
+            open,
+            close,
+            closeAll,
+            dismiss,
+        ],
+    );
+
+    return <DropdownContext value={value}>{children}</DropdownContext>;
 }
 
-export type DropdownItemProps = {
-  children: ReactNode;
-  disabled?: boolean;
-  itemId?: string;
-  onSelect?(e: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>): void;
-  asChild?: boolean;
-} & Omit<HTMLAttributes<HTMLElement>, "onSelect">;
-function Item({
-  children,
-  disabled = false,
-  itemId,
-  onSelect,
-  asChild = false,
-  className,
-  onClick,
-  onMouseEnter,
-  onMouseLeave,
-  role = "menuitem",
-  ...rest
-}: DropdownItemProps) {
-  const ctx = useDropdown(),
-    auto = useId(),
-    id = itemId ?? auto,
-    ref = useRef<HTMLElement | null>(null),
-    active = ctx.highlightedId === id;
-  const register = ctx.register;
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    return register({
-      id,
-      element: el,
-      disabled,
-      text: () => el.textContent?.trim().toLocaleLowerCase() ?? "",
-    });
-  }, [register, id, disabled]);
-  const select = (e: any) => {
-    onClick?.(e);
-    if (e.defaultPrevented || disabled) return;
-    onSelect?.(e);
-    if (!e.defaultPrevented) ctx.close();
-  };
-  const props = {
-    ...rest,
-    "data-item-id": id,
-    "data-highlighted": active || undefined,
-    "data-disabled": disabled || undefined,
-    "aria-disabled": disabled || undefined,
-    tabIndex: -1,
-    onClick: select,
-    onMouseEnter: (e: any) => {
-      if (!disabled) ctx.setHighlightedId(id);
-      onMouseEnter?.(e);
-    },
-    onMouseLeave: (e: any) => {
-      onMouseLeave?.(e);
-    },
-    onFocus: () => {
-      if (!disabled) ctx.setHighlightedId(id);
-    },
-    className: cn(
-      "flex w-full select-none items-center gap-2 rounded-md px-2.5 py-1.5 outline-none data-[highlighted]:bg-zinc-100 data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-      disabled ? "cursor-default" : "cursor-pointer",
-      className,
-    ),
-  };
-  if (asChild) {
-    const child = Children.only(children);
-    if (!isValidElement(child))
-      throw new Error("Item asChild requires one element");
-    return cloneElement(child as ReactElement<any>, {
-      ...props,
-      ref: mergeRefs(ref, (child as any).ref),
-    });
-  }
-  return (
-    <div {...props} ref={ref as React.RefObject<HTMLDivElement>} role={role}>
-      {children}
-    </div>
-  );
+Dropdown.displayName = "Dropdown";
+
+/* -------------------------------------------------------------------------- */
+/*  Trigger                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export interface DropdownTriggerProps
+    extends Omit<ComponentProps<"button">, "id"> {
+    /** Render your own element (e.g. your <Button>) instead of a <button>. */
+    asChild?: boolean;
 }
 
-const RadioContext = createContext<{
-  value: string | null;
-  change(v: string): void;
-} | null>(null);
-
-function CheckboxItem({
-  checked: controlled,
-  defaultChecked = false,
-  onCheckedChange,
-  ...props
-}: DropdownItemProps & {
-  checked?: boolean;
-  defaultChecked?: boolean;
-  onCheckedChange?(v: boolean): void;
-}) {
-  const [internal, setInternal] = useState(defaultChecked),
-    checked = controlled ?? internal;
-  return (
-    <Item
-      {...props}
-      role="menuitemcheckbox"
-      aria-checked={checked}
-      onSelect={(e) => {
-        e.preventDefault();
-        const next = !checked;
-        if (controlled === undefined) setInternal(next);
-        onCheckedChange?.(next);
-      }}
-    />
-  );
-}
-
-export type DropdownRadioGroupProps = Omit<
-  React.HTMLAttributes<HTMLDivElement>,
-  "defaultValue" | "onChange"
-> & {
-  children: ReactNode;
-  value?: string | null;
-  defaultValue?: string | null;
-  onValueChange?: (value: string) => void;
-};
-
-function RadioGroup({
-  value: controlledValue,
-  defaultValue = null,
-  onValueChange,
-  children,
-  ...rest
-}: DropdownRadioGroupProps) {
-  const isControlled = controlledValue !== undefined;
-
-  const [uncontrolledValue, setUncontrolledValue] = useState<string | null>(
-    defaultValue,
-  );
-
-  const value = isControlled ? controlledValue : uncontrolledValue;
-
-  const handleValueChange = useCallback(
-    (nextValue: string) => {
-      if (!isControlled) {
-        setUncontrolledValue(nextValue);
-      }
-
-      onValueChange?.(nextValue);
-    },
-    [isControlled, onValueChange],
-  );
-
-  const contextValue = useMemo(
-    () => ({
-      value,
-      change: handleValueChange,
-    }),
-    [value, handleValueChange],
-  );
-
-  return (
-    <RadioContext.Provider value={contextValue}>
-      <div {...rest} role="group">
-        {children}
-      </div>
-    </RadioContext.Provider>
-  );
-}
-
-function RadioItem({ value, ...props }: DropdownItemProps & { value: string }) {
-  const radio = useContext(RadioContext);
-  if (!radio) throw new Error("RadioItem requires RadioGroup");
-  return (
-    <Item
-      {...props}
-      role="menuitemradio"
-      aria-checked={radio.value === value}
-      onSelect={() => radio.change(value)}
-    />
-  );
-}
-
-export type DropdownGroupProps = HTMLAttributes<HTMLDivElement> & {
-  label?: ReactNode;
-  labelClassName?: string;
-};
-
-function Group({
-  label,
-  children,
-  className,
-  labelClassName,
-  ...rest
-}: DropdownGroupProps) {
-  const id = useId();
-  return (
-    <div
-      {...rest}
-      role="group"
-      aria-labelledby={label ? id : undefined}
-      className={className}
-    >
-      {label && (
-        <div
-          id={id}
-          className={cn(
-            "px-2.5 pb-1 pt-2 text-xs font-medium text-zinc-500",
-            labelClassName,
-          )}
-        >
-          {label}
-        </div>
-      )}
-      {children}
-    </div>
-  );
-}
-function Close({
-  children,
-  asChild = false,
-  onClick,
-  ...rest
+/**
+ * The element that opens the dropdown. Click toggles; ArrowDown/ArrowUp open
+ * it and focus the first/last item; Escape closes it.
+ */
+function DropdownTrigger({
+    asChild = false,
+    disabled,
+    onClick,
+    onKeyDown,
+    ref,
+    children,
+    ...props
 }: DropdownTriggerProps) {
-  const ctx = useDropdown();
-  const click = (e: any) => {
-    onClick?.(e);
-    if (!e.defaultPrevented) ctx.close();
-  };
-  if (asChild) {
-    const child = Children.only(children);
-    return cloneElement(child as ReactElement<any>, { onClick: click });
-  }
-  return (
-    <button {...rest} type="button" onClick={click}>
-      {children}
-    </button>
-  );
+    const ctx = useDropdown();
+    const blocked = disabled ?? ctx.disabled;
+
+    const setRef = useMemo(
+        () => mergeRefs<HTMLElement>(ctx.triggerRef, ref as Ref<HTMLElement>),
+        [ctx.triggerRef, ref],
+    );
+
+    const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event);
+        if (event.defaultPrevented || blocked) return;
+
+        if (ctx.isOpen) {
+            ctx.close();
+        } else {
+            // `detail` is 0 for a keyboard-initiated click: land on the first item.
+            ctx.open(event.detail === 0 ? "first" : "content");
+        }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented || blocked) return;
+
+        if (event.key === "Escape" && ctx.isOpen) {
+            event.preventDefault();
+            ctx.close();
+            return;
+        }
+
+        if (ctx.role === "dialog") return;
+
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            const edge = event.key === "ArrowDown" ? "first" : "last";
+
+            if (ctx.isOpen) {
+                const items = getItems(ctx.contentRef.current);
+                focusItem(edge === "first" ? items[0] : items.at(-1));
+            } else {
+                ctx.open(edge);
+            }
+        }
+    };
+
+    const triggerProps = {
+        id: ctx.triggerId,
+        "aria-haspopup": ctx.role,
+        "aria-expanded": ctx.isOpen,
+        "aria-controls": ctx.isOpen ? ctx.contentId : undefined,
+        "data-state": ctx.isOpen ? "open" : "closed",
+        "data-disabled": blocked || undefined,
+        onClick: handleClick,
+        onKeyDown: handleKeyDown,
+    };
+
+    if (asChild) {
+        return (
+            <Slot data-slot="dropdown-trigger" {...props} {...triggerProps} ref={setRef}>
+                {children}
+            </Slot>
+        );
+    }
+
+    return (
+        <button
+            data-slot="dropdown-trigger"
+            {...props}
+            {...triggerProps}
+            ref={setRef}
+            type="button"
+            disabled={blocked}
+        >
+            {children}
+        </button>
+    );
 }
 
-export type DropdownSeparatorProps = HTMLAttributes<HTMLDivElement>;
-function Separator(props: DropdownSeparatorProps) {
-  return (
-    <div
-      {...props}
-      role="separator"
-      className={cn("my-1 h-px bg-zinc-200", props.className)}
-    />
-  );
+DropdownTrigger.displayName = "Dropdown.Trigger";
+
+/* -------------------------------------------------------------------------- */
+/*  Content                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export interface DropdownContentProps
+    extends Omit<ComponentProps<"div">, "role" | "popover" | "id"> {
+    /** Side of the trigger to open on. Flips automatically if it doesn't fit. @default "bottom" ("right" for a submenu) */
+    side?: Side;
+
+    /** Alignment along the trigger's edge. @default "start" */
+    align?: Align;
+
+    /**
+     * Gap between trigger and content, in px. For a submenu, the gap to the
+     * parent menu's edge (not to the row, which sits inside the parent's padding).
+     *
+     * @default 8 (0 for a submenu: flush against the parent)
+     */
+    sideOffset?: number;
+
+    /** Minimum distance kept from the viewport edges, in px. @default 8 */
+    collisionPadding?: number;
+
+    /**
+     * Make the content exactly as wide as its trigger (select-style). For a
+     * submenu, the trigger is the submenu's own row.
+     *
+     * Set `false` to size it to its content instead.
+     *
+     * A width class on `className` (e.g. `w-48`) always wins over this.
+     *
+     * @default true
+     */
+    matchTriggerWidth?: boolean;
 }
 
-export type DropdownLabelProps = HTMLAttributes<HTMLDivElement>;
-function Label(props: DropdownLabelProps) {
-  return (
-    <div
-      {...props}
-      className={cn(
-        "px-2.5 pb-1 pt-2 text-xs font-medium text-zinc-500",
-        props.className,
-      )}
-    />
-  );
+const TYPEAHEAD_RESET_MS = 500;
+
+/**
+ * The popup. Items are only mounted while it is open.
+ *
+ * Keyboard (menu and listbox): ArrowUp/ArrowDown move (wrapping), Home/End
+ * jump, typing jumps to a matching item, Enter/Space select, Escape closes
+ * and returns focus to the trigger, Tab closes.
+ *
+ * Unstyled, apart from what placing it needs. Style hooks: `data-slot` (`dropdown-trigger`, `dropdown-content`,
+ * `dropdown-item`, `dropdown-sub-trigger`, `dropdown-sub-chevron`, `dropdown-checkbox-item`, `dropdown-radio-group`,
+ * `dropdown-radio-item`, `dropdown-group`, `dropdown-label`, `dropdown-separator`, `dropdown-close`; a checkbox,
+ * radio or sub-menu item also carries `dropdown-item`, so select with `~=`), `data-state="open|closed"`,
+ * `data-side="top|bottom|left|right"`, `data-match-trigger-width` (while the content is as wide as its trigger),
+ * and the CSS variables `--anchor-width`, `--available-height`, `--available-width`. The content never grows past the
+ * space available; set `--content-max-height` on it to cap it lower (a `max-h-*` class replaces the limit).
+ */
+function DropdownContent({
+    side,
+    align = "start",
+    sideOffset,
+    collisionPadding = 8,
+    matchTriggerWidth = true,
+    className,
+    children,
+    onKeyDown,
+    onPointerLeave,
+    onBlur,
+    ref,
+    ...props
+}: DropdownContentProps) {
+    const {
+        isOpen,
+        role,
+        isSub,
+        triggerId,
+        contentId,
+        triggerRef,
+        contentRef,
+        parentContentRef,
+        focusOnOpenRef,
+        restoreFocusRef,
+        close,
+        closeAll,
+        dismiss,
+    } = useDropdown();
+
+    const typeahead = useRef({ text: "", timer: 0 });
+
+    const setRef = useMemo(
+        () => mergeRefs<HTMLDivElement>(contentRef, ref),
+        [contentRef, ref],
+    );
+
+    /*
+     * Layout effects run in order and before paint: show → position → focus.
+     * The user never sees the popup at an unpositioned spot.
+     */
+
+    // 1. Mirror React state onto the Popover API.
+    usePopoverVisibility(contentRef, isOpen, () => {
+        if (restoreFocusRef.current) {
+            triggerRef.current?.focus({ preventScroll: true });
+        }
+        restoreFocusRef.current = false;
+    });
+
+    // 2. Place it next to the trigger.
+    useAnchoredPosition(triggerRef, contentRef, {
+        enabled: isOpen,
+        side: side ?? (isSub ? "right" : "bottom"),
+        align,
+        // A submenu sits flush against its parent: no gap, no overlap.
+        sideOffset: sideOffset ?? (isSub ? 0 : 8),
+        collisionPadding,
+        edgeRef: parentContentRef ?? undefined,
+        alignContent: isSub,
+        onAnchorHidden: dismiss,
+    });
+
+    // 3. Move focus in.
+    useLayoutEffect(() => {
+        if (!isOpen) return;
+
+        const content = contentRef.current;
+        if (!content) return;
+
+        const target = focusOnOpenRef.current;
+        focusOnOpenRef.current = "content";
+
+        // Opened by hovering a submenu trigger: focus stays where it is.
+        if (target === "none") return;
+
+        if (role === "dialog") {
+            content.focus({ preventScroll: true });
+            return;
+        }
+
+        const items = getItems(content);
+
+        // A listbox opens on its selected option, like a native <select>.
+        if (role === "listbox" && target !== "last") {
+            const selected = items.find(
+                (item) => item.getAttribute("aria-selected") === "true",
+            );
+            if (selected) {
+                focusItem(selected);
+                return;
+            }
+        }
+
+        if (target === "content") {
+            content.focus({ preventScroll: true });
+            return;
+        }
+
+        focusItem(target === "first" ? items[0] : items.at(-1));
+    }, [isOpen, role, contentRef, focusOnOpenRef]);
+
+    useEffect(() => {
+        const state = typeahead.current;
+        return () => window.clearTimeout(state.timer);
+    }, []);
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented) return;
+
+        const content = event.currentTarget;
+
+        // Keys from a nested menu bubble through this one. Not ours.
+        if ((event.target as Element).closest(CONTENT_SELECTOR) !== content) return;
+
+        if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+            return;
+        }
+
+        if (role === "dialog") return;
+
+        if (event.key === "Tab") {
+            event.preventDefault();
+            closeAll();
+            return;
+        }
+
+        if (isSub && event.key === "ArrowLeft") {
+            event.preventDefault();
+            close();
+            return;
+        }
+
+        const items = getItems(content);
+        if (items.length === 0) return;
+
+        const current = items.indexOf(document.activeElement as HTMLElement);
+
+        switch (event.key) {
+            case "ArrowDown":
+                event.preventDefault();
+                focusItem(items[(current + 1) % items.length]);
+                return;
+
+            case "ArrowUp":
+                event.preventDefault();
+                focusItem(items[current <= 0 ? items.length - 1 : current - 1]);
+                return;
+
+            case "Home":
+                event.preventDefault();
+                focusItem(items[0]);
+                return;
+
+            case "End":
+                event.preventDefault();
+                focusItem(items.at(-1));
+                return;
+        }
+
+        const state = typeahead.current;
+        const isTyping = state.text !== "";
+
+        if ((event.key === "Enter" || (event.key === " " && !isTyping))) {
+            const item = (event.target as Element).closest<HTMLElement>(
+                "[data-dropdown-item]",
+            );
+            if (item) {
+                event.preventDefault();
+                item.click();
+            }
+            return;
+        }
+
+        if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            window.clearTimeout(state.timer);
+            state.text += event.key.toLowerCase();
+            state.timer = window.setTimeout(() => {
+                state.text = "";
+            }, TYPEAHEAD_RESET_MS);
+
+            // Search after the current item first so repeated letters cycle.
+            const ordered = [...items.slice(current + 1), ...items.slice(0, current + 1)];
+            const match = ordered.find((item) =>
+                item.textContent?.trim().toLowerCase().startsWith(state.text),
+            );
+            focusItem(match);
+        }
+    };
+
+    return (
+        <div
+            data-slot="dropdown-content"
+            {...props}
+            ref={setRef}
+            id={contentId}
+            role={role}
+            aria-labelledby={triggerId}
+            popover="manual"
+            tabIndex={-1}
+            data-dropdown-content=""
+            data-state={isOpen ? "open" : "closed"}
+            data-match-trigger-width={matchTriggerWidth || undefined}
+            onKeyDown={handleKeyDown}
+            onPointerLeave={(event) => {
+                onPointerLeave?.(event);
+                // Clear the hover highlight when the pointer leaves the menu.
+                // Only this menu's own items: a focused submenu item stays.
+                const active = document.activeElement;
+                if (
+                    active?.hasAttribute("data-dropdown-item") &&
+                    active.closest(CONTENT_SELECTOR) === event.currentTarget
+                ) {
+                    event.currentTarget.focus({ preventScroll: true });
+                }
+            }}
+            onBlur={(event) => {
+                onBlur?.(event);
+                if (!isSub) return;
+
+                // Focus moved to another item of the parent menu: close.
+                // `null` is the window losing focus, which closes nothing.
+                const next = event.relatedTarget as Node | null;
+                if (!next) return;
+                if (event.currentTarget.contains(next)) return;
+                if (triggerRef.current?.contains(next)) return;
+
+                dismiss();
+            }}
+            className={cn(
+                // Reset the UA popover box (it centres itself). Position is set by useAnchoredPosition.
+                "m-0 inset-auto",
+                matchTriggerWidth && "w-(--anchor-width)",
+                "max-h-[min(var(--content-max-height,100dvh),var(--available-height,100dvh))] max-w-[var(--available-width,100vw)]",
+                "overflow-x-hidden overflow-y-auto overscroll-contain",
+                className,
+            )}
+        >
+            {isOpen && children}
+        </div>
+    );
 }
-Dropdown.Trigger = Trigger;
-Dropdown.Content = Content;
-Dropdown.Item = Item;
-Dropdown.CheckboxItem = CheckboxItem;
-Dropdown.RadioGroup = RadioGroup;
-Dropdown.RadioItem = RadioItem;
-Dropdown.Group = Group;
-Dropdown.Close = Close;
-Dropdown.Separator = Separator;
-Dropdown.Label = Label;
-export { Dropdown };
+
+DropdownContent.displayName = "Dropdown.Content";
+
+/* -------------------------------------------------------------------------- */
+/*  Item                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export interface DropdownItemProps
+    extends Omit<ComponentProps<"div">, "onSelect"> {
+    /** Skip in keyboard navigation and ignore clicks. @default false */
+    disabled?: boolean;
+
+    /**
+     * Runs when the item is chosen by click, Enter, or Space. Call
+     * `event.preventDefault()` to keep the dropdown open.
+     */
+    onSelect?: (event: MouseEvent<HTMLElement>) => void;
+
+    /** Render your own element (e.g. a <Link>) instead of a <div>. */
+    asChild?: boolean;
+}
+
+// A disabled item takes no pointer at all: a link inside it (`asChild`) can't be followed either.
+const ITEM_CLASSES = "data-disabled:pointer-events-none";
+
+/**
+ * One choice. Closes the dropdown when selected. The hovered or
+ * keyboard-focused item is the focused element, so style it with `:focus` (`focus:`).
+ *
+ * @example
+ * <Dropdown.Item onSelect={rename}>Rename</Dropdown.Item>
+ * <Dropdown.Item asChild><Link href="/settings">Settings</Link></Dropdown.Item>
+ */
+function DropdownItem({
+    disabled = false,
+    onSelect,
+    asChild = false,
+    className,
+    onClick,
+    onPointerMove,
+    role,
+    ref,
+    children,
+    ...props
+}: DropdownItemProps) {
+    const ctx = useDropdown();
+
+    const itemProps = {
+        "data-slot": "dropdown-item",
+        ...props,
+        role: role ?? (ctx.role === "listbox" ? "option" : "menuitem"),
+        tabIndex: -1,
+        "data-dropdown-item": "",
+        "data-disabled": disabled || undefined,
+        "aria-disabled": disabled || undefined,
+        onClick: (event: MouseEvent<HTMLDivElement>) => {
+            onClick?.(event);
+            if (event.defaultPrevented || disabled) return;
+
+            onSelect?.(event);
+            if (!event.defaultPrevented) ctx.closeAll();
+        },
+        onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
+            onPointerMove?.(event);
+            if (!disabled && document.activeElement !== event.currentTarget) {
+                event.currentTarget.focus({ preventScroll: true });
+            }
+        },
+        className: cn(ITEM_CLASSES, className),
+    };
+
+    if (asChild) {
+        return (
+            <Slot {...itemProps} ref={ref as Ref<HTMLElement>}>
+                {children}
+            </Slot>
+        );
+    }
+
+    return (
+        <div {...itemProps} ref={ref}>
+            {children}
+        </div>
+    );
+}
+
+DropdownItem.displayName = "Dropdown.Item";
+
+/* -------------------------------------------------------------------------- */
+/*  SubTrigger                                                                */
+/* -------------------------------------------------------------------------- */
+
+export interface DropdownSubTriggerProps
+    extends Omit<ComponentProps<"div">, "id" | "onSelect"> {
+    /** Prevent the submenu from opening. @default false */
+    disabled?: boolean;
+
+    /** Replaces the › arrow. Pass `null` to hide it. */
+    chevron?: ReactNode;
+}
+
+/**
+ * The item that opens a submenu. Render it as the first child of a
+ * <Dropdown> that is nested inside another menu's <Dropdown.Content>.
+ *
+ * Opens on hover, click, Enter, Space, or ArrowRight. ArrowLeft or Escape
+ * closes the submenu and returns to this item. Choosing any item inside it
+ * closes the whole menu. It is a normal item of the parent menu, so arrow
+ * keys and typeahead reach it.
+ *
+ * @example
+ * <Dropdown>
+ *     <Dropdown.SubTrigger>Share</Dropdown.SubTrigger>
+ *     <Dropdown.Content>
+ *         <Dropdown.Item>Email</Dropdown.Item>
+ *     </Dropdown.Content>
+ * </Dropdown>
+ */
+function DropdownSubTrigger({
+    disabled,
+    chevron,
+    className,
+    children,
+    onClick,
+    onKeyDown,
+    onPointerEnter,
+    onPointerMove,
+    onBlur,
+    ref,
+    ...props
+}: DropdownSubTriggerProps) {
+    const ctx = useDropdown();
+    const blocked = disabled ?? ctx.disabled;
+
+    const setRef = useMemo(
+        () => mergeRefs<HTMLElement>(ctx.triggerRef, ref as Ref<HTMLElement>),
+        [ctx.triggerRef, ref],
+    );
+
+    if (!ctx.isSub) {
+        throw new Error(
+            "<Dropdown.SubTrigger> must be used in a <Dropdown> nested inside another <Dropdown.Content>.",
+        );
+    }
+
+    const focusFirst = () => focusItem(getItems(ctx.contentRef.current)[0]);
+
+    return (
+        <div
+            data-slot="dropdown-item dropdown-sub-trigger"
+            {...props}
+            ref={setRef as Ref<HTMLDivElement>}
+            id={ctx.triggerId}
+            role="menuitem"
+            tabIndex={-1}
+            aria-haspopup="menu"
+            aria-expanded={ctx.isOpen}
+            aria-controls={ctx.isOpen ? ctx.contentId : undefined}
+            aria-disabled={blocked || undefined}
+            data-dropdown-item=""
+            data-state={ctx.isOpen ? "open" : "closed"}
+            data-disabled={blocked || undefined}
+            onPointerEnter={(event) => {
+                onPointerEnter?.(event);
+                if (!blocked && !ctx.isOpen) ctx.open("none");
+            }}
+            onPointerMove={(event) => {
+                onPointerMove?.(event);
+                if (!blocked && document.activeElement !== event.currentTarget) {
+                    event.currentTarget.focus({ preventScroll: true });
+                }
+            }}
+            onClick={(event) => {
+                onClick?.(event);
+                if (event.defaultPrevented || blocked) return;
+
+                // `detail` is 0 for keyboard activation: move into the submenu.
+                const fromKeyboard = event.detail === 0;
+                if (ctx.isOpen) {
+                    if (fromKeyboard) focusFirst();
+                } else {
+                    ctx.open(fromKeyboard ? "first" : "none");
+                }
+            }}
+            onKeyDown={(event) => {
+                onKeyDown?.(event);
+                if (event.defaultPrevented || blocked) return;
+
+                if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    if (ctx.isOpen) focusFirst();
+                    else ctx.open("first");
+                    return;
+                }
+
+                // Escape closes just this submenu, not the whole tree.
+                if (event.key === "Escape" && ctx.isOpen) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    ctx.close();
+                }
+            }}
+            onBlur={(event) => {
+                onBlur?.(event);
+                if (!ctx.isOpen) return;
+
+                // Focus went to a sibling item: a hover-opened submenu closes.
+                // Focus going *into* the submenu keeps it open.
+                const next = event.relatedTarget as Node | null;
+                if (!next) return;
+                if (ctx.contentRef.current?.contains(next)) return;
+
+                ctx.dismiss();
+            }}
+            className={cn(ITEM_CLASSES, className)}
+        >
+            {children}
+            {chevron !== null && (
+                <span data-slot="dropdown-sub-chevron" aria-hidden="true">
+                    {chevron ?? (
+                        <svg
+                            data-slot="dropdown-sub-chevron-icon"
+                            viewBox="0 0 20 20"
+                            width="1em"
+                            height="1em"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <path d="M7 5l5 5-5 5" />
+                        </svg>
+                    )}
+                </span>
+            )}
+        </div>
+    );
+}
+
+DropdownSubTrigger.displayName = "Dropdown.SubTrigger";
+
+/* -------------------------------------------------------------------------- */
+/*  Checkbox / Radio                                                          */
+/* -------------------------------------------------------------------------- */
+
+export interface DropdownCheckboxItemProps extends DropdownItemProps {
+    checked?: boolean;
+    defaultChecked?: boolean;
+    onCheckedChange?: (checked: boolean) => void;
+}
+
+/** A toggle item. Stays open after selection so several can be changed. */
+function DropdownCheckboxItem({
+    checked: controlledChecked,
+    defaultChecked = false,
+    onCheckedChange,
+    onSelect,
+    ...props
+}: DropdownCheckboxItemProps) {
+    const [checked, setChecked] = useControllableState({
+        value: controlledChecked,
+        defaultValue: defaultChecked,
+        onChange: onCheckedChange,
+    });
+
+    return (
+        <DropdownItem
+            data-slot="dropdown-item dropdown-checkbox-item"
+            {...props}
+            role="menuitemcheckbox"
+            aria-checked={checked}
+            data-state={checked ? "checked" : "unchecked"}
+            onSelect={(event) => {
+                onSelect?.(event);
+                event.preventDefault();
+                setChecked(!checked);
+            }}
+        />
+    );
+}
+
+DropdownCheckboxItem.displayName = "Dropdown.CheckboxItem";
+
+interface RadioContextValue {
+    value: string | null;
+    change: (value: string) => void;
+}
+
+const RadioContext = createContext<RadioContextValue | null>(null);
+
+export interface DropdownRadioGroupProps
+    extends Omit<ComponentProps<"div">, "defaultValue" | "onChange"> {
+    value?: string | null;
+    defaultValue?: string | null;
+    onValueChange?: (value: string) => void;
+}
+
+/** Groups <Dropdown.RadioItem>s so exactly one is selected. */
+function DropdownRadioGroup({
+    value: controlledValue,
+    defaultValue = null,
+    onValueChange,
+    children,
+    ...props
+}: DropdownRadioGroupProps) {
+    const [value, setValue] = useControllableState<string | null>({
+        value: controlledValue,
+        defaultValue,
+        onChange: (next) => {
+            if (next !== null) onValueChange?.(next);
+        },
+    });
+
+    const context = useMemo(() => ({ value, change: setValue }), [value, setValue]);
+
+    return (
+        <RadioContext value={context}>
+            <div data-slot="dropdown-radio-group" {...props} role="group">
+                {children}
+            </div>
+        </RadioContext>
+    );
+}
+
+DropdownRadioGroup.displayName = "Dropdown.RadioGroup";
+
+export interface DropdownRadioItemProps extends DropdownItemProps {
+    value: string;
+}
+
+/** One option inside a <Dropdown.RadioGroup>. Closes the dropdown when chosen. */
+function DropdownRadioItem({ value, onSelect, ...props }: DropdownRadioItemProps) {
+    const radio = use(RadioContext);
+
+    if (!radio) {
+        throw new Error("<Dropdown.RadioItem> must be inside <Dropdown.RadioGroup>.");
+    }
+
+    return (
+        <DropdownItem
+            data-slot="dropdown-item dropdown-radio-item"
+            {...props}
+            role="menuitemradio"
+            aria-checked={radio.value === value}
+            data-state={radio.value === value ? "checked" : "unchecked"}
+            onSelect={(event) => {
+                onSelect?.(event);
+                radio.change(value);
+            }}
+        />
+    );
+}
+
+DropdownRadioItem.displayName = "Dropdown.RadioItem";
+
+/* -------------------------------------------------------------------------- */
+/*  Structure: Group, Label, Separator, Close                                 */
+/* -------------------------------------------------------------------------- */
+
+export interface DropdownLabelProps extends ComponentProps<"div"> {}
+
+/** A non-interactive heading inside the content. */
+function DropdownLabel(props: DropdownLabelProps) {
+    return <div data-slot="dropdown-label" {...props} />;
+}
+
+DropdownLabel.displayName = "Dropdown.Label";
+
+export interface DropdownGroupProps extends ComponentProps<"div"> {
+    /** Optional heading, linked to the group for screen readers. */
+    label?: ReactNode;
+    labelClassName?: string;
+}
+
+/** Groups related items, optionally under a heading. */
+function DropdownGroup({
+    label,
+    labelClassName,
+    children,
+    ...props
+}: DropdownGroupProps) {
+    const labelId = useId();
+
+    return (
+        <div data-slot="dropdown-group" {...props} role="group" aria-labelledby={label ? labelId : undefined}>
+            {label && (
+                <div data-slot="dropdown-label" id={labelId} className={labelClassName}>
+                    {label}
+                </div>
+            )}
+            {children}
+        </div>
+    );
+}
+
+DropdownGroup.displayName = "Dropdown.Group";
+
+export interface DropdownSeparatorProps extends ComponentProps<"div"> {}
+
+function DropdownSeparator(props: DropdownSeparatorProps) {
+    return <div data-slot="dropdown-separator" {...props} role="separator" />;
+}
+
+DropdownSeparator.displayName = "Dropdown.Separator";
+
+export interface DropdownCloseProps extends ComponentProps<"button"> {
+    asChild?: boolean;
+}
+
+/** Closes the dropdown when clicked. Handy in `role="dialog"` content. */
+function DropdownClose({
+    asChild = false,
+    onClick,
+    children,
+    ...props
+}: DropdownCloseProps) {
+    const { close } = useDropdown();
+
+    const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) close();
+    };
+
+    if (asChild) {
+        return (
+            <Slot data-slot="dropdown-close" {...props} onClick={handleClick}>
+                {children}
+            </Slot>
+        );
+    }
+
+    return (
+        <button data-slot="dropdown-close" {...props} type="button" onClick={handleClick}>
+            {children}
+        </button>
+    );
+}
+
+DropdownClose.displayName = "Dropdown.Close";
+
+/* -------------------------------------------------------------------------- */
+/*  Compound export                                                           */
+/* -------------------------------------------------------------------------- */
+
+Dropdown.Trigger = DropdownTrigger;
+Dropdown.Content = DropdownContent;
+Dropdown.Item = DropdownItem;
+Dropdown.SubTrigger = DropdownSubTrigger;
+Dropdown.CheckboxItem = DropdownCheckboxItem;
+Dropdown.RadioGroup = DropdownRadioGroup;
+Dropdown.RadioItem = DropdownRadioItem;
+Dropdown.Group = DropdownGroup;
+Dropdown.Label = DropdownLabel;
+Dropdown.Separator = DropdownSeparator;
+Dropdown.Close = DropdownClose;
+
+export {
+    Dropdown,
+    DropdownTrigger,
+    DropdownContent,
+    DropdownItem,
+    DropdownSubTrigger,
+    DropdownCheckboxItem,
+    DropdownRadioGroup,
+    DropdownRadioItem,
+    DropdownGroup,
+    DropdownLabel,
+    DropdownSeparator,
+    DropdownClose,
+};

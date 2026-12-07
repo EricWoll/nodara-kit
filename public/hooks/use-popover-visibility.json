@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-popover-visibility",
+  "files": [
+    {
+      "path": "src/hooks/usePopoverVisibility.hooks.ts",
+      "content": "// @docs-page\n\"use client\";\n\nimport { useEffectEvent, useLayoutEffect, type RefObject } from \"react\";\n\n/**\n * Mirrors an `open` boolean onto an element with the `popover` attribute, so\n * it shows in the browser's top layer: above every z-index and every\n * stacking context, and above anything top-layered *earlier* (e.g. a modal\n * `<dialog>`). Anything shown later stacks above it.\n *\n * Use `popover=\"manual\"` on the element. This hook owns open and close, so the\n * browser's own light dismiss would only fight it.\n *\n * Runs in a layout effect, before paint. `onHidden` fires right after the\n * element has actually been hidden, which is the moment to restore focus.\n *\n * @example\n * <div ref={ref} popover=\"manual\">...</div>\n * usePopoverVisibility(ref, open, () => trigger.focus());\n */\nexport function usePopoverVisibility(\n    ref: RefObject<HTMLElement | null>,\n    open: boolean,\n    onHidden?: () => void,\n): void {\n    const handleHidden = useEffectEvent(() => onHidden?.());\n\n    useLayoutEffect(() => {\n        const element = ref.current;\n        if (!element) return;\n\n        if (open) {\n            if (!element.matches(\":popover-open\")) element.showPopover();\n            return;\n        }\n\n        if (element.matches(\":popover-open\")) {\n            element.hidePopover();\n            handleHidden();\n        }\n    }, [open, ref]);\n}\n",
+      "type": "registry:hook"
+    }
+  ],
+  "type": "registry:hook"
+}

@@ -1,0 +1,182 @@
+{
+  "interfaces": {
+    "CollapsibleContextValue": {
+      "file": "components/ui/collapsible/collapsible.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Whether the content is showing (or, while it closes, was until a moment ago)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "The trigger doesn't toggle. A part of your own should respect it: `setOpen` and `toggle` always work, so code can still open it."
+        },
+        {
+          "name": "setOpen",
+          "type": "(open: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": "Open or close it. Fires `onOpenChange` if that is a change."
+        },
+        {
+          "name": "toggle",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Open it if it is closed, close it if it is open."
+        },
+        {
+          "name": "contentId",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "`id` of the content, for `aria-controls`."
+        },
+        {
+          "name": "triggerRef",
+          "type": "RefObject<HTMLElement | null>",
+          "required": true,
+          "default": null,
+          "description": "The trigger. Focus goes back to it when closing would otherwise drop focus from inside the content."
+        }
+      ]
+    },
+    "CollapsibleProps": {
+      "file": "components/ui/collapsible/collapsible.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Controlled open state. Pair it with `onOpenChange`."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Initial open state when uncontrolled."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "required": false,
+          "default": null,
+          "description": "Called when the user (or `setOpen`) asks for a different state. Not called on mount."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "The trigger can't be used. Content that is open stays open."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render your own element (a `<section>`, an `<li>`) instead of a <div>."
+        }
+      ]
+    },
+    "CollapsibleTriggerProps": {
+      "file": "components/ui/collapsible/collapsible.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"button\">, \"type\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render your own element (e.g. your <Button>) instead of a <button>."
+        }
+      ]
+    },
+    "CollapsibleContentProps": {
+      "file": "components/ui/collapsible/collapsible.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"id\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "keepMounted",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keep the content in the DOM, hidden, while closed. What it holds (form input, scroll, a playing video) survives, but it renders and runs effects whether or not anyone opens it. Off, it is not rendered until opened and starts fresh each time, so heavy content costs nothing while closed."
+        },
+        {
+          "name": "hiddenUntilFound",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keep it hidden in the way that the browser's find-in-page (and a link to an `#anchor` inside it) can still see: it opens itself when something in it is found. Implies `keepMounted`. Browsers without `hidden=\"until-found\"` keep it hidden until it is opened."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": "200",
+          "description": "How long opening and closing take, in milliseconds. `0` for none. It is also none when the person has asked for reduced motion. Closing waits for any CSS animation or transition on the content too, so with `duration={0}` your own `data-[state=closed]:` classes can do the animating."
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render your own element (a `<ul>`, a `<section>`) instead of a <div>."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useCollapsible": {
+      "file": "components/ui/collapsible/collapsible.components.tsx",
+      "description": "Read and control the nearest <Collapsible> from anywhere inside it.",
+      "tags": {}
+    },
+    "Collapsible": {
+      "file": "components/ui/collapsible/collapsible.components.tsx",
+      "description": "One section that shows and hides. Put a <CollapsibleTrigger> and a <CollapsibleContent> inside; they can be anywhere in it, wrapped in your own layout. The trigger is a real `<button>` with `aria-expanded` and `aria-controls`, so Enter, Space and screen readers work with nothing added. Closed content is not rendered at all (see `keepMounted` on the content), and opening and closing slide, unless the person asks for reduced motion. Unstyled. Style hooks on every part: `data-slot` (`collapsible`, `collapsible-trigger`, `collapsible-content`), `data-state=\"open|closed\"` and `data-disabled`.",
+      "tags": {
+        "example": "// Controlled <Collapsible open={open} onOpenChange={setOpen}>…</Collapsible>"
+      }
+    },
+    "CollapsibleTrigger": {
+      "file": "components/ui/collapsible/collapsible.components.tsx",
+      "description": "The button that opens and closes the content. It is `aria-expanded`, and `aria-controls` points at the content while that is open. Give an icon-only trigger an `aria-label`. Disabled with `<Collapsible disabled>`.",
+      "tags": {
+        "example": "// Your own button, keeping its look and behaviour <CollapsibleTrigger asChild> <Button variant=\"ghost\">Details</Button> </CollapsibleTrigger>"
+      }
+    },
+    "CollapsibleContent": {
+      "file": "components/ui/collapsible/collapsible.components.tsx",
+      "description": "What opens and closes. Style it with `data-[state=open]:` and `data-[state=closed]:`. Put padding on this element or inside it, not margins: padding is animated with the height, margins are not. It has no role. If it is a landmark people should find, make it one: `<CollapsibleContent role=\"region\" aria-label=\"Shipping\">`. If focus is inside when it closes, focus returns to the trigger instead of being lost.",
+      "tags": {
+        "example": "// Keep a half-written reply while it is folded away <CollapsibleContent keepMounted><textarea /></CollapsibleContent>"
+      }
+    }
+  }
+}

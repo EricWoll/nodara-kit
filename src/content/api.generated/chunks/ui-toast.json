@@ -1,0 +1,1532 @@
+{
+  "interfaces": {
+    "ToasterProps": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "",
+      "extends": [
+        "Omit<ComponentProps<\"div\">, \"children\">"
+      ],
+      "native": "div",
+      "props": [
+        {
+          "name": "store",
+          "type": "ToastStore",
+          "required": false,
+          "default": null,
+          "description": "The store to show. Leave out to use the one `toast()` writes to."
+        },
+        {
+          "name": "position",
+          "type": "ToastPosition",
+          "required": false,
+          "default": "\"bottom-right\"",
+          "description": "Where toasts appear unless a toast says otherwise."
+        },
+        {
+          "name": "visibleToasts",
+          "type": "number",
+          "required": false,
+          "default": "3",
+          "description": "Most toasts on screen at once, per position. More than this are pushed out or queued (see `overflow`)."
+        },
+        {
+          "name": "overflow",
+          "type": "\"evict\" | \"queue\"",
+          "required": false,
+          "default": "\"evict\"",
+          "description": "What to do with toasts beyond `visibleToasts`. - `\"evict\"`: close the oldest one that has a time limit, so the newest is always seen. A toast set to stay (`duration: Infinity`) is never evicted. - `\"queue\"`: hold the new one back until there's room. Nothing is lost, but it can be a while."
+        },
+        {
+          "name": "duration",
+          "type": "number | \"auto\"",
+          "required": false,
+          "default": "\"auto\"",
+          "description": "How long a toast stays, in ms, unless it sets its own. `\"auto\"` is four seconds plus time to read long text, and more for errors and toasts with a button. `Infinity` keeps everything until dismissed."
+        },
+        {
+          "name": "layout",
+          "type": "\"stack\" | \"list\"",
+          "required": false,
+          "default": "\"stack\"",
+          "description": "- `\"stack\"`: toasts pile up like a deck and spread out while the pointer or keyboard focus is on them. - `\"list\"`: always spread out."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": false,
+          "default": "12",
+          "description": "Space between spread-out toasts, in px."
+        },
+        {
+          "name": "offset",
+          "type": "Offset | { top?: Offset; right?: Offset; bottom?: Offset; left?: Offset }",
+          "required": false,
+          "default": "16",
+          "description": "Distance from the window edge. A number is px."
+        },
+        {
+          "name": "mobileOffset",
+          "type": "Offset",
+          "required": false,
+          "default": "16",
+          "description": "Distance from the edges on small screens (under 640px, where toasts span the width)."
+        },
+        {
+          "name": "width",
+          "type": "number | string",
+          "required": false,
+          "default": "\"22rem\"",
+          "description": "Width of a toast. A number is px. It is also the CSS variable `--toast-width`."
+        },
+        {
+          "name": "closeButton",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show a close button on every toast."
+        },
+        {
+          "name": "progress",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show a countdown bar on every toast."
+        },
+        {
+          "name": "swipeDirections",
+          "type": "readonly SwipeDirection[]",
+          "required": false,
+          "default": null,
+          "description": "Which ways a toast can be swiped away. Default depends on the position: right → right, left → left, top → up, bottom → down."
+        },
+        {
+          "name": "hotkey",
+          "type": "string | false",
+          "required": false,
+          "default": "\"F8\"",
+          "description": "Pressing this focuses the newest toast, which also spreads the stack and holds the timers. Escape then closes it. `\"F8\"`, `\"Alt+T\"`, … or `false`."
+        },
+        {
+          "name": "pauseOnHover",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Hold the timers while the pointer is on the stack."
+        },
+        {
+          "name": "pauseOnHidden",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Hold the timers while the tab or window is in the background."
+        },
+        {
+          "name": "labels",
+          "type": "Partial<ToastLabels>",
+          "required": false,
+          "default": null,
+          "description": "Translate or rename the text it shows and announces."
+        },
+        {
+          "name": "icons",
+          "type": "Partial<Record<ToastType, ReactNode>>",
+          "required": false,
+          "default": null,
+          "description": "Swap the default icon for a type."
+        },
+        {
+          "name": "classNames",
+          "type": "ToastClassNames",
+          "required": false,
+          "default": null,
+          "description": "Class names for the parts of every toast."
+        }
+      ]
+    },
+    "ToastListProps": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "position",
+          "type": "ToastPosition",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "toasts",
+          "type": "readonly ToastRecord[]",
+          "required": true,
+          "default": null,
+          "description": "Newest first."
+        },
+        {
+          "name": "gap",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "swipeDirections",
+          "type": "readonly SwipeDirection[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onPointerEnter",
+          "type": "(event: PointerEvent) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onPointerLeave",
+          "type": "(event: PointerEvent) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onFocus",
+          "type": "(event: FocusEvent<HTMLElement>) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onBlur",
+          "type": "(event: FocusEvent<HTMLElement>) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ToastItemProps": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "toast",
+          "type": "ToastRecord",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "0 is the newest. -1 while closing: it keeps the place it had."
+        },
+        {
+          "name": "side",
+          "type": "\"top\" | \"bottom\"",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "position",
+          "type": "ToastPosition",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "swipeDirections",
+          "type": "readonly SwipeDirection[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ToastIconProps": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"span\">"
+      ],
+      "native": "span",
+      "props": []
+    },
+    "ToastTitleProps": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": []
+    },
+    "ToastDescriptionProps": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"div\">"
+      ],
+      "native": "div",
+      "props": []
+    },
+    "ToastActionProps": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Render your own element (a router `<Link>`, say) instead of a `<button>`."
+        }
+      ]
+    },
+    "ToastCancelProps": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        }
+      ]
+    },
+    "ToastCloseProps": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "",
+      "extends": [
+        "ComponentProps<\"button\">"
+      ],
+      "native": "button",
+      "props": [
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        }
+      ]
+    },
+    "ToastLabels": {
+      "file": "components/ui/toast/toast.contexts.tsx",
+      "description": "Text the toaster says out loud or shows. Translate it here.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "region",
+          "type": "string",
+          "required": true,
+          "default": "\"Notifications\"",
+          "description": "Name of the notifications landmark."
+        },
+        {
+          "name": "close",
+          "type": "string",
+          "required": true,
+          "default": "\"Close notification\"",
+          "description": "The close button."
+        },
+        {
+          "name": "success",
+          "type": "string",
+          "required": true,
+          "default": "\"Success\"",
+          "description": "Read before a success toast."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "required": true,
+          "default": "\"Error\"",
+          "description": ""
+        },
+        {
+          "name": "warning",
+          "type": "string",
+          "required": true,
+          "default": "\"Warning\"",
+          "description": ""
+        },
+        {
+          "name": "info",
+          "type": "string",
+          "required": true,
+          "default": "\"Information\"",
+          "description": ""
+        },
+        {
+          "name": "loading",
+          "type": "string",
+          "required": true,
+          "default": "\"Loading\"",
+          "description": ""
+        },
+        {
+          "name": "repeated",
+          "type": "(count: number) => string",
+          "required": true,
+          "default": "(n) => `Repeated ${n} times`",
+          "description": "Read after the title of a toast that fired several times."
+        }
+      ]
+    },
+    "ToastViewportContextValue": {
+      "file": "components/ui/toast/toast.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "store",
+          "type": "ToastStore",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "labels",
+          "type": "ToastLabels",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "icons",
+          "type": "Partial<Record<ToastType, ReactNode>>",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "type": "ToastClassNames | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "closeButton",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "progress",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "announce",
+          "type": "(text: string, assertive: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": "Say something to screen readers."
+        }
+      ]
+    },
+    "ToastItemContextValue": {
+      "file": "components/ui/toast/toast.contexts.tsx",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "toast",
+          "type": "ToastRecord",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "dismiss",
+          "type": "(reason?: ToastCloseReason) => void",
+          "required": true,
+          "default": "reason \"user\"",
+          "description": "Close this toast."
+        },
+        {
+          "name": "update",
+          "type": "(patch: ToastPatch) => void",
+          "required": true,
+          "default": null,
+          "description": "Change this toast in place (merges)."
+        },
+        {
+          "name": "classNames",
+          "type": "ToastClassNames",
+          "required": true,
+          "default": null,
+          "description": "Class names from the Toaster and from this toast, merged."
+        }
+      ]
+    },
+    "UseSwipeDismissOptions": {
+      "file": "components/ui/toast/toast.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "directions",
+          "type": "readonly SwipeDirection[]",
+          "required": true,
+          "default": null,
+          "description": "Which ways it can be thrown away."
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Turn the gesture off."
+        },
+        {
+          "name": "onDismiss",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Thrown far enough, or fast enough."
+        },
+        {
+          "name": "onActiveChange",
+          "type": "(active: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": "A drag started (`true`) or ended (`false`). Hold timers while it's true."
+        }
+      ]
+    },
+    "ParsedHotkey": {
+      "file": "components/ui/toast/toast.hooks.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "alt",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "ctrl",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "shift",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "meta",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ToastClassNames": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "Class names for each part of the default toast. All optional.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "toast",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The outer `<li>` (`data-slot=\"toast\"`): it is placed and stacked by the Toaster, the rest is yours."
+        },
+        {
+          "name": "card",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The card inside it (`toast-card`): background, border, radius, shadow."
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The row inside the card (`toast-content`)."
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "body",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The column holding the title and description."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "actions",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The wrapper around the action and cancel buttons."
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "cancel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "close",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The \"×3\" badge shown for duplicates."
+        },
+        {
+          "name": "progress",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "The countdown bar."
+        }
+      ]
+    },
+    "ToastActionOptions": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onClick",
+          "type": "(event: MouseEvent<HTMLElement>, toast: ToastRecord) => void",
+          "required": false,
+          "default": null,
+          "description": "Runs on click. The toast closes afterwards; call `event.preventDefault()` to keep it open (a \"Retry\" that shows a spinner, say)."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Render a link instead of a button."
+        }
+      ]
+    },
+    "ToastCancelOptions": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onClick",
+          "type": "(event: MouseEvent<HTMLElement>, toast: ToastRecord) => void",
+          "required": false,
+          "default": null,
+          "description": "Runs on click. The toast always closes afterwards."
+        }
+      ]
+    },
+    "ToastRenderContext": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "What a `toast.custom()` render function receives.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "toast",
+          "type": "ToastRecord",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "dismiss",
+          "type": "(reason?: ToastCloseReason) => void",
+          "required": true,
+          "default": "reason \"user\"",
+          "description": "Close this toast."
+        },
+        {
+          "name": "update",
+          "type": "(patch: ToastPatch) => void",
+          "required": true,
+          "default": null,
+          "description": "Change this toast in place (merges)."
+        }
+      ]
+    },
+    "ToastOptions": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "ToastId",
+          "required": false,
+          "default": null,
+          "description": "Name a toast to update it instead of stacking a new one. Calling `toast()` again with a live id *replaces* its content in place (it keeps its spot in the stack, and its timer restarts)."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "type",
+          "type": "ToastType",
+          "required": false,
+          "default": "\"default\"",
+          "description": ""
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode | false",
+          "required": false,
+          "default": null,
+          "description": "Replace the icon for this toast, or pass `false` for none."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "How long it stays, in ms. `Infinity` keeps it until it is dismissed. Left out, the duration is worked out from the `<Toaster>`'s `duration`: by default 4 s, longer for errors, toasts with an action, and long text, and endless for `\"loading\"`."
+        },
+        {
+          "name": "action",
+          "type": "ToastActionOptions",
+          "required": false,
+          "default": null,
+          "description": "A button. Pressing it closes the toast."
+        },
+        {
+          "name": "cancel",
+          "type": "ToastCancelOptions",
+          "required": false,
+          "default": null,
+          "description": "A second, quieter button."
+        },
+        {
+          "name": "position",
+          "type": "ToastPosition",
+          "required": false,
+          "default": "the Toaster's `position`",
+          "description": "Where it appears."
+        },
+        {
+          "name": "closeButton",
+          "type": "boolean",
+          "required": false,
+          "default": "the Toaster's `closeButton`",
+          "description": "Show a close button."
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Whether people can close it themselves (swipe, Escape, close button)."
+        },
+        {
+          "name": "important",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Interrupt screen readers instead of waiting for a pause. Errors always do. Use sparingly."
+        },
+        {
+          "name": "progress",
+          "type": "boolean",
+          "required": false,
+          "default": "the Toaster's `progress`",
+          "description": "Show the countdown bar."
+        },
+        {
+          "name": "dedupe",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "If a live toast with the same type, title and description already exists, count it (\"×2\") and restart its timer instead of stacking another."
+        },
+        {
+          "name": "onClose",
+          "type": "(toast: ToastRecord, reason: ToastCloseReason) => void",
+          "required": false,
+          "default": null,
+          "description": "Called once when it starts closing, with the reason."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "type": "ToastClassNames",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "data",
+          "type": "unknown",
+          "required": false,
+          "default": null,
+          "description": "Anything you like. Read it back in a custom renderer or `useToasts()`."
+        }
+      ]
+    },
+    "ToastRecord": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "A toast as it is stored: every default resolved. Don't build these yourself.",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "id",
+          "type": "ToastId",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "type",
+          "type": "ToastType",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode | false | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "action",
+          "type": "ToastActionOptions | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "cancel",
+          "type": "ToastCancelOptions | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "render",
+          "type": "ToastRender | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "position",
+          "type": "ToastPosition | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "closeButton",
+          "type": "boolean | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "important",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "progress",
+          "type": "boolean | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "dedupe",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onClose",
+          "type": "ToastOptions[\"onClose\"]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "classNames",
+          "type": "ToastClassNames | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "data",
+          "type": "unknown",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "durationOption",
+          "type": "number | undefined",
+          "required": true,
+          "default": null,
+          "description": "The duration you asked for, if any."
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "The duration in use, in ms. `Infinity` means it stays."
+        },
+        {
+          "name": "revision",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Bumps whenever the toast is replaced, updated or duplicated."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "1, or how many times a `dedupe` toast has fired."
+        },
+        {
+          "name": "state",
+          "type": "\"open\" | \"closing\"",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "queued",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "Waiting for room (`overflow=\"queue\"`). Not shown, timer not running."
+        },
+        {
+          "name": "closeReason",
+          "type": "ToastCloseReason | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "createdAt",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "`Date.now()` when it was first shown."
+        }
+      ]
+    },
+    "ToastSnapshot": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "toasts",
+          "type": "readonly ToastRecord[]",
+          "required": true,
+          "default": null,
+          "description": "Oldest first. Includes toasts that are closing or queued."
+        },
+        {
+          "name": "paused",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": "True while the timers are held (hover, focus, drag, hidden tab, `toast.pause()`)."
+        }
+      ]
+    },
+    "ToastStoreConfig": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "duration",
+          "type": "number | \"auto\"",
+          "required": true,
+          "default": null,
+          "description": "Default duration for toasts that don't set one. `\"auto\"` scales with the type and the amount of text."
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": "Most toasts shown at once, per position."
+        },
+        {
+          "name": "overflow",
+          "type": "\"evict\" | \"queue\"",
+          "required": true,
+          "default": null,
+          "description": "What happens to toasts beyond `limit`: push out the oldest, or wait in line."
+        },
+        {
+          "name": "position",
+          "type": "ToastPosition",
+          "required": true,
+          "default": null,
+          "description": "Where toasts without a `position` go (used to apply `limit` per position)."
+        }
+      ]
+    },
+    "ToastStore": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "getSnapshot",
+          "type": "() => ToastSnapshot",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getServerSnapshot",
+          "type": "() => ToastSnapshot",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "subscribe",
+          "type": "(listener: () => void) => () => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "add",
+          "type": "(input: ToastOptions & { render?: ToastRender }) => ToastId",
+          "required": true,
+          "default": null,
+          "description": "Show a toast, or replace the live one with the same `id`. Returns its id."
+        },
+        {
+          "name": "update",
+          "type": "(id: ToastId, patch: ToastPatch) => boolean",
+          "required": true,
+          "default": null,
+          "description": "Merge changes into a live toast. Returns false if there isn't one."
+        },
+        {
+          "name": "dismiss",
+          "type": "(id?: ToastId, reason?: ToastCloseReason) => void",
+          "required": true,
+          "default": null,
+          "description": "Close one toast, or every toast when no id is given."
+        },
+        {
+          "name": "remove",
+          "type": "(id: ToastId) => void",
+          "required": true,
+          "default": null,
+          "description": "Delete a toast right now, skipping its exit animation. <Toaster> calls this."
+        },
+        {
+          "name": "pause",
+          "type": "(reason?: string) => void",
+          "required": true,
+          "default": null,
+          "description": "Hold every timer. Several reasons can hold at once; all must be released."
+        },
+        {
+          "name": "resume",
+          "type": "(reason?: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "configure",
+          "type": "(config: Partial<ToastStoreConfig>) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "getConfig",
+          "type": "() => ToastStoreConfig",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "get",
+          "type": "(id: ToastId) => ToastRecord | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "TimerState": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "revision",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "duration",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "remaining",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "startedAt",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "handle",
+          "type": "ReturnType<typeof setTimeout> | undefined",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    "ToastPromiseOptions": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "",
+      "extends": [
+        "Omit<ToastOptions, \"title\" | \"type\">"
+      ],
+      "native": null,
+      "props": [
+        {
+          "name": "loading",
+          "type": "ToastMessage",
+          "required": true,
+          "default": null,
+          "description": "Shown while waiting. Text, or options for the loading toast."
+        },
+        {
+          "name": "success",
+          "type": "ToastPromiseMessage<Value>",
+          "required": false,
+          "default": null,
+          "description": "Shown when it resolves. Text, options, or a function of the result. Leave out to just close the toast."
+        },
+        {
+          "name": "error",
+          "type": "ToastPromiseMessage<unknown>",
+          "required": false,
+          "default": null,
+          "description": "Shown when it rejects. Text, options, or a function of the error. Leave out to just close the toast."
+        },
+        {
+          "name": "finally",
+          "type": "() => void",
+          "required": false,
+          "default": null,
+          "description": "Runs after either outcome."
+        }
+      ]
+    },
+    "ToastApi": {
+      "file": "components/ui/toast/toast.store.ts",
+      "description": "",
+      "extends": [],
+      "native": null,
+      "props": [
+        {
+          "name": "success",
+          "type": "(message: ToastMessage, options?: ToastOptions) => ToastId",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "error",
+          "type": "(message: ToastMessage, options?: ToastOptions) => ToastId",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "warning",
+          "type": "(message: ToastMessage, options?: ToastOptions) => ToastId",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "info",
+          "type": "(message: ToastMessage, options?: ToastOptions) => ToastId",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "loading",
+          "type": "(message: ToastMessage, options?: ToastOptions) => ToastId",
+          "required": true,
+          "default": null,
+          "description": "Shows a spinner and stays until you update or dismiss it."
+        },
+        {
+          "name": "custom",
+          "type": "(render: ToastRender, options?: ToastOptions) => ToastId",
+          "required": true,
+          "default": null,
+          "description": "Draw the toast yourself. It still stacks, times out, swipes and announces."
+        },
+        {
+          "name": "promise",
+          "type": "<Value>( promise: Promise<Value> | (() => Promise<Value>), options: ToastPromiseOptions<Value>, ) => ToastPromise<Value>",
+          "required": true,
+          "default": null,
+          "description": "Follow a promise: a loading toast that becomes a success or error toast. Returns the promise (so you can still `await` it) with the toast's `id`."
+        },
+        {
+          "name": "update",
+          "type": "(id: ToastId, patch: ToastPatch) => void",
+          "required": true,
+          "default": null,
+          "description": "Merge changes into a live toast."
+        },
+        {
+          "name": "dismiss",
+          "type": "(id?: ToastId) => void",
+          "required": true,
+          "default": null,
+          "description": "Close one toast, or all of them."
+        },
+        {
+          "name": "pause",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": "Hold every timer until `resume()`."
+        },
+        {
+          "name": "resume",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "isActive",
+          "type": "(id: ToastId) => boolean",
+          "required": true,
+          "default": null,
+          "description": "Whether a toast with this id is showing (or waiting to)."
+        },
+        {
+          "name": "store",
+          "type": "ToastStore",
+          "required": true,
+          "default": null,
+          "description": "The store behind this function."
+        }
+      ]
+    }
+  },
+  "components": {
+    "useAnnouncer": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "Toasts appear and vanish, and a live region that is created together with its text is announced unreliably. So two empty live regions (polite and assertive) stay mounted, and each toast's text is appended to one of them.",
+      "tags": {}
+    },
+    "Toaster": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "Renders the toasts. Mount it once, near the root of the app, and call `toast()` from anywhere. It uses the browser's top layer (the Popover API), so toasts sit above everything with no z-index. A modal `<dialog>` makes the rest of the page inert, so while one is open the toaster moves into it and its toasts stay clickable. Toasts are announced to screen readers when they appear (errors and `important` ones interrupt), pause while hovered, focused, dragged or in a background tab, can be swiped away, closed with Escape, and reached with a hotkey. Unstyled: it places the toasts (the corner, the stack, the swipe and the exit pose) and draws nothing else. Every part has a `data-slot` (`toaster` on the region the toasts live in, `toast-list` for one corner, and per toast `toast`, `toast-card`, `toast-inner`, `toast-content`, `toast-icon`, `toast-body`, `toast-title`, `toast-description`, `toast-count`, `toast-actions`, `toast-action`, `toast-cancel`, `toast-close`, `toast-progress`; the default icons are `toast-type-icon`). A toast's `<li>` carries `data-type`, `data-state=\"open|closing\"`, `data-position`, `data-side`, `data-front`, `data-expanded`, `data-dismissible` and `data-swiping`, and these CSS variables: `--i` (its place in the stack), `--toast-width`, `--gap`, `--peek` (how far a stacked toast shows), `--swipe-x`/`--swipe-y` and `--exit-x`/`--exit-y` (where a closing toast goes; both 0 unless you set them). Other props go on the region, so `className`, `style` and `data-*` there can set variables for every toast. Transitions are yours: the toast is removed when its CSS transitions and animations have finished, at once if it has none.",
+      "tags": {
+        "example": "// Anywhere else toast.success(\"Saved\");"
+      }
+    },
+    "ToastList": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "DefaultToastContent": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "The standard layout: icon, title, description, buttons, close button.",
+      "tags": {}
+    },
+    "ToastIcon": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "The type's icon (or the toast's own `icon`), with a hidden label such as \"Success:\" so the type isn't conveyed by colour alone. Renders nothing for a plain toast with no icon.",
+      "tags": {}
+    },
+    "ToastTitle": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "The toast's title. Shows the toast's own `title` unless given children.",
+      "tags": {}
+    },
+    "ToastDescription": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "The toast's description. Shows the toast's own unless given children.",
+      "tags": {}
+    },
+    "ToastCount": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "The \"×3\" badge for a `dedupe` toast that fired three times.",
+      "tags": {}
+    },
+    "ToastAction": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "A button that closes the toast after it runs. Call `event.preventDefault()` in `onClick` to keep the toast open.",
+      "tags": {}
+    },
+    "ToastCancel": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "A quieter button that closes the toast.",
+      "tags": {}
+    },
+    "ToastClose": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "Closes the toast. Draws an × unless given children.",
+      "tags": {}
+    },
+    "ToastProgress": {
+      "file": "components/ui/toast/toast.components.tsx",
+      "description": "A bar that empties as the toast runs out of time. It is animated with the Web Animations API and paused together with the timers, so it never drifts and costs nothing per frame. Rendered automatically when `progress` is on.",
+      "tags": {}
+    },
+    "useToastViewport": {
+      "file": "components/ui/toast/toast.contexts.tsx",
+      "description": "",
+      "tags": {}
+    },
+    "useToastItem": {
+      "file": "components/ui/toast/toast.contexts.tsx",
+      "description": "The toast you are inside of: its data, and `dismiss()` / `update()` for it. Use it in anything you render with `toast.custom()`.",
+      "tags": {
+        "example": "function Undo() { const { toast, dismiss } = useToastItem(); return <button onClick={() => { undo(toast.data); dismiss(); }}>Undo</button>; }"
+      }
+    },
+    "useToasts": {
+      "file": "components/ui/toast/toast.hooks.ts",
+      "description": "Every toast in the store, oldest first, including ones that are closing or queued (check `state` and `queued`). Re-renders when any of them change. Use it for a notification badge, a custom viewport, or tests.",
+      "tags": {
+        "example": "const toasts = useToasts(); const live = toasts.filter((t) => t.state === \"open\" && !t.queued);"
+      }
+    },
+    "useToasterHost": {
+      "file": "components/ui/toast/toast.hooks.ts",
+      "description": "Makes the element toasts render into, and keeps it where it can be used. It lives at the end of `<body>`, except while a modal `<dialog>` is open: the browser makes everything outside a modal dialog inert, toasts included, so you couldn't press their buttons. Then it moves *inside* the dialog (and back when the dialog closes). `onMoved` runs after each move. Returns `null` until mounted, so nothing renders on the server.",
+      "tags": {}
+    },
+    "useStackLayout": {
+      "file": "components/ui/toast/toast.hooks.ts",
+      "description": "Measures the toasts in a list and writes the numbers the CSS needs, as custom properties: `--h` (its own height) and `--y` (how far to move it when the stack is expanded) on each `<li>`, `--front-h` on the list. It writes properties and never reads them back afterwards, so it can't cause layout thrashing, and it re-runs only when a toast resizes (ResizeObserver) or the set of toasts changes (`signature`). React isn't involved: no state, no re-render.",
+      "tags": {}
+    },
+    "useSwipeDismiss": {
+      "file": "components/ui/toast/toast.hooks.ts",
+      "description": "Drag-to-dismiss with pointer events (mouse, touch and pen alike). The element follows the pointer through `--swipe-x` and `--swipe-y` (set directly, with no React state, so it runs at the frame rate). It also gets `data-swiping=\"true\"` while dragging. Moving against the allowed directions resists. On release it either flies off (`--exit-x`/`--exit-y`) or springs back. The click that ends a drag is swallowed. Buttons, links and inputs inside the element never start a drag.",
+      "tags": {}
+    },
+    "useHotkey": {
+      "file": "components/ui/toast/toast.hooks.ts",
+      "description": "Runs `handler` when the combination is pressed anywhere on the page. Write it as `\"F8\"`, `\"Alt+T\"` or `\"Ctrl+Shift+K\"`. Letters and digits match the physical key (`event.code`), so Alt+T works on layouts where Alt changes the typed character. Pass `false` to turn it off.",
+      "tags": {}
+    }
+  }
+}
